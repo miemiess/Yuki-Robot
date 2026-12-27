@@ -122,10 +122,12 @@ class CorridorGuard:
 
     def __init__(self, fab_map: FabMap, robot: Robot, path: tuple[str, ...], *,
                  e_max: float = 0.1, blind_limit_mps: float = 0.3, dt_s: float = 0.1,
-                 reaction_s: float = 0.15, brake_mps2: float = 0.8, slew_mps2: float = 0.45):
+                 reaction_s: float = 0.15, brake_mps2: float = 0.8, slew_mps2: float = 0.45,
+                 obstacle_buffer_m: float = 0.30):
         positive = (dt_s, brake_mps2, slew_mps2, robot.width_m, robot.length_m,
                     robot.max_speed_mps, robot.swept_diameter_m)
-        nonnegative = (e_max, blind_limit_mps, reaction_s, robot.clearance_m, robot.turn_diameter_m)
+        nonnegative = (e_max, blind_limit_mps, reaction_s, robot.clearance_m, robot.turn_diameter_m,
+                       obstacle_buffer_m)
         if (any(not finite_number(x) or x <= 0 for x in positive)
                 or any(not finite_number(x) or x < 0 for x in nonnegative)
                 or slew_mps2 > brake_mps2):
@@ -133,6 +135,7 @@ class CorridorGuard:
         self.validator = ConstraintValidator(fab_map, robot)
         self.robot, self.map = robot, fab_map
         self.e_max, self.blind_limit = e_max, blind_limit_mps
+        self.obstacle_buffer_m = obstacle_buffer_m
         self.dt, self.delay, self.brake, self.slew = dt_s, reaction_s + dt_s, brake_mps2, slew_mps2
         if not isinstance(path, (list, tuple)):
             raise ValueError("expected a sequence of node IDs")
@@ -206,6 +209,15 @@ class CorridorGuard:
                     obstacle = contact if obstacle is None else min(obstacle, contact)
         if obstacle is not None:
             free = min(free, obstacle)
+            # Keep observed clearance intact for the audit. Limit the target
+            # directly from range, since a delayed measurement of speed can
+            # lag several previous deceleration requests. Enter a finite
+            # stop band one full-speed tick before the synthetic stand-off.
+            gap = obstacle - self.obstacle_buffer_m
+            if gap <= self.robot.max_speed_mps * self.dt:
+                cap = 0.0
+            else:
+                cap = min(cap, self._speed_for(gap, reserve=self.dt, comfort=True))
         return free, obstacle, min(cap, self._speed_for(free, reserve=self.dt))
 
     def step(self, frame: Frame, *, alternative: tuple[str, ...] | None = None) -> Audit:

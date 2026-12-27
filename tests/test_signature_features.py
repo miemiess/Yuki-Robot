@@ -2,12 +2,12 @@
 
 import math
 import unittest
-from collections import Counter
-from dataclasses import replace
+from collections import Counter, deque
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from planner.balance_planner import ABSOLUTE_BALANCE, FASTEST, G, BalancePlanner, compare_modes
-from planner.constraints import ConstraintValidator
+from planner.constraints import ConstraintValidator, distance_to_polygon
 from planner.corridor_guard import (
     BALANCED_SAFE_HOLD, ON_TRACK, REROUTE_VERIFIED_CORRIDOR, SPEED_CLAMP_BALANCE,
     CorridorGuard, Frame, Obstacle,
@@ -49,6 +49,44 @@ def simulate(case):
         speed = max(record.command_mps, speed - guard.brake * guard.dt)
         progress += speed * guard.dt
     return guard
+
+
+@dataclass(frozen=True)
+class Motion:
+    """One interval of constant acceleration under a delayed command."""
+
+    tick: int
+    start_m: float
+    end_m: float
+    entry_mps: float
+    exit_mps: float
+    applied_mps: float
+
+
+def simulate_braking():
+    """A stationary disc suddenly enters S1-S3 after one second at 0.8 m/s.
+
+    Sense every 100 ms and delay commands by 150 ms. Integrate the plant
+    twice per tick to resolve the half-tick latency. Continue requesting
+    cruise after the obstacle appears, including the stationary tail.
+    """
+    plan = BalancePlanner(SAMPLE, SOLO).plan("S1", "M2")
+    guard = CorridorGuard(SAMPLE, SOLO.robot, plan.path, dt_s=0.1, reaction_s=0.15)
+    dt = guard.dt / 2
+    progress, speed, cruise = 2.0, 0.8, 0.8
+    pending = deque([cruise] * 3)
+    motion = []
+    for tick in range(50):
+        discs = (Obstacle(0, 5.7005, 0.12),) if tick >= 10 else ()
+        audit = guard.step(Frame(progress, 0.02, speed, cruise, 4, obstacles=discs))
+        for _ in range(2):
+            pending.append(audit.command_mps)
+            applied = pending.popleft()
+            next_speed = min(speed + guard.slew * dt, max(applied, speed - guard.brake * dt))
+            end = progress + (speed + next_speed) * dt / 2
+            motion.append(Motion(tick, progress, end, speed, next_speed, applied))
+            progress, speed = end, next_speed
+    return guard, motion
 
 
 class FormationTests(unittest.TestCase):
@@ -226,6 +264,73 @@ class CorridorTests(unittest.TestCase):
     def guard(self, **kwargs):
         return CorridorGuard(corner(), SOLO.robot, ("S", "J", "G"), **kwargs)
 
+    def test_controllable_intrusion_brakes_to_rest_with_latency(self):
+        guard, motion = simulate_braking()
+        self.assertEqual(guard.path, ("S1", "S3", "M1", "M2"))
+        self.assertEqual(len(guard.audit), 50)
+        seen = guard.audit[10]
+        self.assertAlmostEqual(seen.frame.progress_m, 2.8)
+        self.assertAlmostEqual(seen.frame.speed_mps, 0.8)
+        self.assertAlmostEqual(seen.obstacle_m, 2.0)
+        self.assertAlmostEqual(seen.stopping_m, 0.6)
+        self.assertEqual(guard.observed_lock_ratio, 1)
+        self.assertEqual(guard.max_lateral_error_m, 0.02)
+        self.assertEqual(Counter(a.action for a in guard.audit),
+                         {ON_TRACK: 19, SPEED_CLAMP_BALANCE: 15, BALANCED_SAFE_HOLD: 16})
+        self.assertEqual(guard.verified_movement_ratio, 34 / 50)
+        self.assertGreater(min(a.available_m - a.stopping_m for a in guard.audit), 0.29)
+        self.assertGreater(guard.audit[34].frame.speed_mps, 0)
+        self.assertGreater(guard.audit[38].frame.speed_mps, 0)
+        self.assertTrue(all(a.frame.speed_mps == a.command_mps == 0 for a in guard.audit[39:]))
+        self.assertTrue(all(a.frame.obstacles and a.frame.requested_mps == 0.8 for a in guard.audit[10:]))
+        self.assertAlmostEqual(motion[-1].end_m, guard.audit[-1].frame.progress_m)
+        self.assertGreater(guard.audit[-1].obstacle_m, guard.obstacle_buffer_m)
+
+    def test_actual_braking_trajectory_including_zero_command_motion(self):
+        guard, motion = simulate_braking()
+        edge = SAMPLE.edge_between("S1", "S3")
+        self.assertFalse(edge.blocked or edge.keep_out)
+        self.assertEqual(len(motion), 100)
+        moving = set()
+        for k, m in enumerate(motion):
+            a = guard.audit[m.tick]
+            # Verify the plant independently of the positive-command metric.
+            expected = 0.8 if k < 3 else guard.audit[(k - 3) // 2].command_mps
+            self.assertEqual(m.applied_mps, expected)
+            self.assertAlmostEqual(m.end_m - m.start_m, 0.025 * (m.entry_mps + m.exit_mps))
+            self.assertLessEqual(abs(m.exit_mps - m.entry_mps), 0.8 * 0.05 + 1e-12)
+            if k:
+                self.assertEqual(m.start_m, motion[k - 1].end_m)
+                self.assertEqual(m.entry_mps, motion[k - 1].exit_mps)
+            if k % 2 == 0:
+                self.assertEqual((m.start_m, m.entry_mps), (a.frame.progress_m, a.frame.speed_mps))
+            if m.end_m > m.start_m:
+                moving.add(m.tick)
+            self.assertTrue(0 <= m.start_m <= m.end_m <= edge.length_m)
+            self.assertTrue(a.on_expected_route)
+            self.assertFalse(a.frame.blind or a.frame.keep_out)
+            vmax = max(m.entry_mps, m.exit_mps)
+            self.assertTrue(0 <= min(m.entry_mps, m.exit_mps) <= vmax <= edge.speed_limit_mps)
+            # This entire run is on the northbound chord x=0. Check the
+            # swept interval against map polygons and the inflated disc.
+            error = a.frame.lateral_error_m
+            self.assertLessEqual(abs(error), guard.e_max)
+            self.assertLessEqual(SOLO.robot.required_width_m + 2 * abs(error), edge.aisle_width_m)
+            for zone in SAMPLE.keep_out_zones:
+                distance = distance_to_polygon((-error, m.start_m), (-error, m.end_m), zone.polygon)
+                self.assertGreater(distance, SOLO.robot.required_width_m / 2)
+            for disc in a.frame.obstacles:
+                radius = SOLO.robot.swept_diameter_m / 2 + disc.radius_m
+                self.assertLess(m.end_m, disc.y)
+                self.assertGreater(math.hypot(disc.x + error, disc.y - m.end_m), radius)
+                self.assertAlmostEqual(a.obstacle_m, disc.y - radius - abs(error) - a.frame.progress_m)
+            # Even the highest speed anywhere on this interval can stop
+            # within the shortest remaining verified distance on it.
+            remaining = a.available_m - (m.end_m - a.frame.progress_m)
+            self.assertGreater(remaining - (vmax * 0.25 + vmax**2 / 1.6), 0.25)
+        self.assertEqual(moving, set(range(39)))
+        self.assertEqual(sum(guard.audit[t].command_mps == 0 for t in moving), 5)
+
     def test_clear_disturbed_and_sudden_intrusion(self):
         for case, ratio, error, interventions in [
             ("clear", 1, 0.01, 0), ("disturbed", 1, 0.08, 40), ("intrusion", 0.75, 0.01, 30)
@@ -353,6 +458,23 @@ class CorridorTests(unittest.TestCase):
         self.assertEqual(guard.step(obs).path, rec.path)
         self.assertIsNone(guard.audit[-1].obstacle_m)
 
+    def test_stop_band_only_releases_to_a_clear_alternative(self):
+        path = ("S1", "A1", "M1", "M2")
+        guard = CorridorGuard(SAMPLE, SOLO.robot, path)
+        obstacle = Obstacle(8, 1.15, 0.12)
+        obs = Frame(8, 0, 0, 0.4, 6, obstacles=(obstacle,))
+        alternate = ("A1", "A2", "M2")
+        for discs in [(obstacle,), (obstacle, Obstacle(16, 8, 0.1))]:
+            rec = guard.step(replace(obs, obstacles=discs), alternative=alternate if len(discs) > 1 else None)
+            self.assertTrue(rec.on_expected_route)
+            self.assertEqual(rec.path, path)
+            self.assertEqual(rec.action, BALANCED_SAFE_HOLD)
+            self.assertEqual(rec.command_mps, 0)
+        switched = guard.step(obs, alternative=alternate)
+        self.assertEqual(switched.action, REROUTE_VERIFIED_CORRIDOR)
+        self.assertTrue(switched.verified_movement)
+        self.assertEqual(switched.path, ("S1", *alternate))
+
     def test_reject_bad_alternatives_and_moving_switch(self):
         path = ("S1", "A1", "M1", "M2")
         obs = Frame(8, 0, 0, 0.4, 6, obstacles=(Obstacle(8, 4, 0.3),))
@@ -407,7 +529,7 @@ class CorridorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 CorridorGuard(fab, SOLO.robot, ("S", "J", "G"))
         for kw in (dict(dt_s=0), dict(brake_mps2=0), dict(reaction_s=-1), dict(e_max=math.nan),
-                   dict(blind_limit_mps=True), dict(slew_mps2=1)):
+                   dict(blind_limit_mps=True), dict(slew_mps2=1), dict(obstacle_buffer_m=-1)):
             with self.assertRaises(ValueError):
                 self.guard(**kw)
 
