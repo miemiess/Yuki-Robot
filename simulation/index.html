@@ -2651,6 +2651,17 @@ function geometricShortestPath(startId, goalId) {
   return { edges, distanceM: dist.get(goalId) };
 }
 
+// Several geometric shortest paths can tie. Prefer one the vehicle can drive, so a
+// reported rejection means every shortest path is unusable (same rule as planner/).
+function preferCompliantTie(geoRoute, graph) {
+  const succ = new Map([...graph.succ].map(([s, arcs]) =>
+    [s, arcs.map(arc => ({ ...arc, baseCost: arc.dirEdge ? arc.dirEdge.distM : 0 }))]));
+  const route = runDijkstraCore({ ...graph, succ }, new Set());
+  return route.feasible && route.distanceM <= geoRoute.distanceM + 1e-6
+    ? { edges: route.edges, distanceM: route.distanceM }
+    : geoRoute;
+}
+
 function inspectGeometricConstraints(geoRoute, vehicle, startId, goalId) {
   const reqW = requiredWidth(vehicle);
   const dTurn = turnDiameter(vehicle);
@@ -2875,7 +2886,7 @@ function computePlan() {
   const activeDetour = algoResults[state.algo];
 
   // 3. Geometric shortest path & static spatial constraint check
-  const geoRoute = geometricShortestPath(state.start, state.goal);
+  const geoRoute = preferCompliantTie(geometricShortestPath(state.start, state.goal), graph);
   const constraintInfo = inspectGeometricConstraints(geoRoute, vehicle, state.start, state.goal);
 
   // 4. Wait vs. Detour decision engine
