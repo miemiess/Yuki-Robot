@@ -1,0 +1,47 @@
+name: Deploy robot simulation to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'simulation/index.html'
+      - 'hardware/cad/solo-r3-dd/Solo-R3-DD.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare the static site
+        run: |
+          mkdir -p site/hardware/cad/solo-r3-dd
+          sed 's|href="../hardware/cad/solo-r3-dd/|href="hardware/cad/solo-r3-dd/|' simulation/index.html > site/index.html
+          cp hardware/cad/solo-r3-dd/Solo-R3-DD.html site/hardware/cad/solo-r3-dd/
+          grep -Fq 'href="hardware/cad/solo-r3-dd/Solo-R3-DD.html"' site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

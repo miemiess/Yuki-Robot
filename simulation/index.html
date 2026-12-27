@@ -112,7 +112,10 @@
   .plan-card.current {border-color:#8bb79a;background:#edf7ed}
   .plan-card h3 {font-size:14px;font-weight:800;margin-bottom:2px}
   .plan-card p {font-size:12px;color:var(--muted)}
-  .model-note {padding:9px 0 17px;font-size:11px;color:var(--muted)}
+  .page-footer {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:9px 0 17px;font-size:11px;color:var(--muted)}
+  .page-footer p {flex:1 1 470px}
+  .team-line {display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline}
+  .team-line strong {color:var(--forest);letter-spacing:.035em}
   @media(max-width:1050px) { .wrap {width:calc(100% - 42px)} .workbench {grid-template-columns:minmax(0,2fr) minmax(280px,1fr)} }
   @media(max-width:760px) {
     .wrap {width:calc(100% - 24px)} .top .wrap {height:56px} .top-actions {gap:10px}
@@ -196,7 +199,10 @@
       <article class="plan-card"><h3 data-i="planRobot">实机验证</h3><p data-i="planRobotSub">先单车平衡运输，再测试双车共载。四车矩阵先做仿真。</p></article>
     </div>
   </section>
-  <footer class="model-note" data-i="modelNote">地图、外廓和车速为演示设定。时间从装载点起算，清障时间从车辆抵达决策点起算。仿真按通道宽度和限速规划。</footer>
+  <footer class="page-footer">
+    <p data-i="modelNote">地图、外廓和车速为演示设定。时间从装载点起算，清障时间从车辆抵达决策点起算。仿真按通道宽度和限速规划。</p>
+    <div class="team-line"><span data-i="team">参赛组员</span><strong>LUCA · ZOEY · YUCHEN · AIKO</strong></div>
+  </footer>
 </main>
 <script>
 const copy = {
@@ -209,7 +215,7 @@ const copy = {
     reset:"重置播放", scrub:"模拟时间", playbackRate:"播放速度 6×", decision:"规划决策", switch:"封堵宽通道", clearance:"预计清障时间", short:"短堵 8 s", long:"长堵 45 s",
     cad:"双轮足机械参考", openCad:"查看原版 3D 装配 ↗", planMap:"独立路线模拟", planMapSub:"用同一张地图验证单车、双车、等待和绕行。",
     planRos:"ROS 2 仿真", planRosSub:"复用规划器，验证载台路径、双车同步和故障停车。", planRobot:"实机验证", planRobotSub:"先单车平衡运输，再测试双车共载。四车矩阵先做仿真。",
-    modelNote:"地图、外廓和车速为演示设定。时间从装载点起算，清障时间从车辆抵达决策点起算。仿真按通道宽度和限速规划。",
+    modelNote:"地图、外廓和车速为演示设定。时间从装载点起算，清障时间从车辆抵达决策点起算。仿真按通道宽度和限速规划。", team:"参赛组员",
     throughNarrow:"走窄通道", throughMain:"走宽通道", wait:"等待后通行", detour:"立即绕行", narrow:"窄通道", main:"宽通道", bypass:"绕行通道",
     useNarrow:(required,width)=>`小件搬运需要 ${required} m 净宽，${width} m 的窄通道可通行。`,
     useMain:(required,width)=>`大件搬运需要 ${required} m 净宽，超过窄通道的 ${width} m。`,
@@ -226,7 +232,7 @@ const copy = {
     reset:"Reset playback", scrub:"Simulation time", playbackRate:"Playback speed 6×", decision:"Routing decision", switch:"Block the wide aisle", clearance:"Estimated clearance time", short:"Short · 8 s", long:"Long · 45 s",
     cad:"Wheel-legged CAD reference", openCad:"Open original 3D assembly ↗", planMap:"Standalone route demo", planMapSub:"Test solo and dual transport, waiting, and detours on one map.",
     planRos:"ROS 2 simulation", planRosSub:"Reuse the planner to test load paths, synchronization, and coordinated stops.", planRobot:"Hardware trials", planRobotSub:"Validate solo balance, then shared loads. Simulate the four-robot layout first.",
-    modelNote:"Demo map, footprints, and speeds are illustrative. Trip times start at loading. Clearance time starts at the decision point. The planner checks aisle width and speed limits.",
+    modelNote:"Demo map, footprints, and speeds are illustrative. Trip times start at loading. Clearance time starts at the decision point. The planner checks aisle width and speed limits.", team:"Team",
     throughNarrow:"Use the narrow aisle", throughMain:"Use the wide aisle", wait:"Wait, then continue", detour:"Take the bypass", narrow:"Narrow aisle", main:"Wide aisle", bypass:"Bypass",
     useNarrow:(required,width)=>`The small load needs ${required} m of clearance and fits the ${width} m aisle.`,
     useMain:(required,width)=>`The shared load needs ${required} m of clearance. The narrow aisle provides ${width} m.`,
