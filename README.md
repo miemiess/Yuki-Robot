@@ -1,12 +1,14 @@
 # Yuki-Robot
 
+**简体中文** · [English](README.en.md)
+
 咩咩羊双轮足机器人的 NAISC 2027 Micron 赛道参赛工作区。规划器在同一张厂区地图上比较单车小件运输、双车协作搬运，以及封堵后的等待和绕行。
 
 **参赛组员 · Team**　LUCA · ZOEY · YUCHEN · AIKO
 
 ## 从这里开始
 
-- [在线演示 · GitHub Pages](https://miemiess.github.io/Yuki-Robot/) · [离线 HTML](simulation/index.html)。页面支持中文和英文、三种场景、清障时间滑块、播放和进度拖动。离线使用时先克隆或下载仓库，再用本地浏览器打开 HTML。
+- [中文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [English demo](https://miemiess.github.io/Yuki-Robot/?lang=en) · [离线 HTML](simulation/index.html)。在「编队联动」里点击动作时间轴，可以查看双车直行、枢轴转向和同步等待时各车的模拟速度。离线使用时先克隆或下载仓库，再用本地浏览器打开 HTML。
 - [Micron 开发计划](docs/NAISC-2027-Micron-开发计划.md)。包括独立软件、ROS 2 联调、单车与双车验证，以及决赛安排。
 - [机器人项目原方案](docs/方案企划.md)和[通信协议草案](docs/protocol/README.md)。保留模块化搬运的早期目标及接口背景，早期双板接线数据见对应的硬件版本。
 

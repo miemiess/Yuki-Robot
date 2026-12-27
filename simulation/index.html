@@ -105,6 +105,38 @@
   .reference strong {font-weight:800;display:block;font-size:12px}
   .reference small {display:block;color:var(--muted);font-size:11px;margin:1px 0}
   .reference a {font-size:11px;color:var(--green);font-weight:700;text-underline-offset:2px}
+  .rate {padding:0 3px;border:0;border-radius:3px;background:transparent;color:var(--green);font:700 11px var(--mono);white-space:nowrap}
+  .rate:hover {background:var(--soft)}
+  .coordination {margin-top:15px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+  .coord-head {display:flex;justify-content:space-between;align-items:start;gap:13px;margin-bottom:11px}
+  .coord-head h2 {font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .coord-head p {font-size:12px;color:var(--muted);margin-top:3px}
+  .coord-grid {display:grid;grid-template-columns:minmax(245px,1fr) minmax(0,1.6fr);gap:14px}
+  .rig {display:grid;grid-template-columns:minmax(40px,1fr) minmax(116px,1.5fr) minmax(40px,1fr);grid-template-rows:repeat(3,auto);align-items:center;align-content:center;justify-items:center;min-width:0;min-height:110px;padding:8px;gap:3px;border:1px solid #2e494a;border-radius:9px;background:radial-gradient(#5c807353 1px,transparent 1px) 0 0/12px 12px,var(--map);color:#e5f1e8}
+  .rig-arrow {grid-area:1/3;font:700 27px/1 var(--mono);color:#a6f0ba}
+  .rig-arrow-b {grid-row:3;color:#9dd3ed}
+  .rig-module {grid-area:1/2;display:grid;place-items:center;min-width:69px;min-height:21px;padding:1px 5px;border:1px solid currentColor;border-radius:4px;color:#b7ebc5;background:#284638;font:700 10px var(--mono)}
+  .rig-module-b {grid-row:3;color:#bce7f9;background:#244252}
+  .rig-load {grid-area:2/2;color:#ffdeac;background:#5b4934;border:1px solid #9f794b;border-radius:4px;padding:4px 7px;font-size:11px;font-weight:700;line-height:1.3;text-align:center}
+  .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start}
+  .metrics[data-mode="solo"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric {padding:7px 8px;min-width:0;border:1px solid var(--line);border-radius:7px;background:#f7f8f2}
+  .metric small {display:block;font-size:11px;color:var(--muted)}
+  .metric strong {display:block;margin:4px 0;font:800 clamp(14px,1.7vw,21px)/1.1 var(--mono);letter-spacing:-.04em;white-space:nowrap}
+  .metric strong span {font:650 10px var(--mono);letter-spacing:0;color:var(--muted)}
+  .metric em {display:block;min-height:1.45em;font-style:normal;font-size:11px;font-weight:700;color:var(--green)}
+  .metric-b em {color:#295e76}
+  .coord-note {grid-column:1/-1;min-height:2.8em;color:var(--muted);font-size:12px;margin-top:1px}
+  .timeline-info {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:11px 0 6px;color:var(--muted);font-size:11px}
+  .timeline-info strong {font-size:12px;color:var(--ink)}
+  .timeline {display:flex;gap:3px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:thin}
+  .segment {flex:var(--duration) 0 22px;display:grid;place-items:center;min-width:24px;height:23px;padding:0 3px;border:1px solid #c8dbca;border-radius:4px;background:#eaf3e8;color:#38674f;font:800 11px/1 var(--mono)}
+  .segment[data-action="turn"] {background:#eaf0f5;border-color:#ccdce6;color:#365873}
+  .segment[data-action="wait"] {background:#fff0da;border-color:#e8cfac;color:#7b4516}
+  .segment[aria-current="step"] {border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .segment:hover {filter:brightness(.95)}
+  .segment:focus-visible {outline-offset:-2px}
+  [hidden] {display:none!important}
   .roadmap {padding:23px 0 10px}
   .roadmap h2 {font-size:23px;letter-spacing:-.035em;margin-bottom:9px}
   .plan-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -125,6 +157,7 @@
     .workbench {grid-template-columns:1fr;gap:10px} .map-header {padding:8px 9px} .legend {gap:7px;font-size:10px}
     .map-footer {padding:8px 9px} .side {padding:12px} .play {min-width:88px;padding:7px;font-size:12px}
     .clock {min-width:80px;font-size:10px} .status-line {font-size:11px}
+    .coordination {padding:10px} .coord-grid {grid-template-columns:1fr;gap:8px} .coord-note {min-height:0}
     .plan-grid {gap:6px} .plan-card {padding:8px}.plan-card h3 {font-size:12px}.plan-card p {font-size:11px}
   }
   @media(max-width:415px) { .top-link,.legend .hide-on-phone {display:none} .scenario small {line-height:1.3} .plan-grid {grid-template-columns:1fr} }
@@ -136,6 +169,7 @@
   <div class="wrap">
     <div class="wordmark"><span class="mark">MMY</span><span data-i="brand">咩咩羊机器人</span></div>
     <div class="top-actions">
+      <a class="top-link" href="#coordination" data-i="coordination">编队联动</a>
       <a class="top-link" href="#roadmap" data-i="roadmap">开发路线</a>
       <div class="language" role="group" data-aria="language">
         <button type="button" data-language="zh" aria-pressed="true" aria-label="简体中文">中文</button>
@@ -172,7 +206,7 @@
           <input class="scrubber" id="scrub" type="range" min="0" max="1" value="0" step="any" data-aria="scrub">
           <span class="clock" id="clock"></span>
         </div>
-        <div class="status-line"><strong id="phase"></strong><span data-i="playbackRate">播放速度 6×</span></div>
+        <div class="status-line"><strong id="phase"></strong><button class="rate" id="rate" type="button" data-aria="changeRate"></button></div>
       </div>
     </section>
     <aside class="side" aria-labelledby="decision-heading">
@@ -191,6 +225,29 @@
       </div>
     </aside>
   </div>
+  <section class="coordination" id="coordination" aria-labelledby="coord-title">
+    <div class="coord-head">
+      <div><h2 id="coord-title" data-i="coordination">编队联动</h2><p id="coord-summary"></p></div>
+      <span class="formation" id="coord-formation"></span>
+    </div>
+    <div class="coord-grid">
+      <div class="rig" aria-hidden="true">
+        <span class="rig-module">MMY-A</span>
+        <span class="rig-arrow" id="arrow-a">·</span>
+        <span class="rig-load" id="rig-load"></span>
+        <span class="rig-module rig-module-b" id="rig-b">MMY-B</span>
+        <span class="rig-arrow rig-arrow-b" id="arrow-b">·</span>
+      </div>
+      <div class="metrics" id="metrics">
+        <div class="metric"><small data-i="robotA">A 车纵向速度</small><strong><b id="speed-a">0.00</b> <span>m/s</span></strong><em id="motion-a"></em></div>
+        <div class="metric metric-b" id="metric-b"><small data-i="robotB">B 车纵向速度</small><strong><b id="speed-b">0.00</b> <span>m/s</span></strong><em id="motion-b"></em></div>
+        <div class="metric"><small data-i="heading">载台朝向</small><strong id="heading">0°</strong><em id="turn-rate"></em></div>
+        <p class="coord-note" id="coord-note"></p>
+      </div>
+    </div>
+    <div class="timeline-info"><strong data-i="actionTimeline">动作时间轴</strong><span data-i="seekHint">点击任一动作查看该阶段</span></div>
+    <div class="timeline" id="timeline" role="group" data-aria="actionTimeline"></div>
+  </section>
   <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
     <h2 id="roadmap-title" data-i="roadmap">开发路线</h2>
     <div class="plan-grid">
@@ -212,10 +269,21 @@ const copy = {
     solo:"单车运小件", soloSub:"通过窄通道", duo:"双车协作运大件", duoSub:"沿宽通道搬运", block:"临时封堵", blockSub:"比较等待和绕行",
     mapTitle:"厂区平面图", mapSub:"示例地图 · 装载点 → 交付点", selected:"选定路线", other:"候选路线", obstacle:"临时障碍",
     mapDescription:"从装载点到交付点的厂区平面图。上方是宽通道，中间是窄通道，下方是绕行通道。",
-    reset:"重置播放", scrub:"模拟时间", playbackRate:"播放速度 6×", decision:"规划决策", switch:"封堵宽通道", clearance:"预计清障时间", short:"短堵 8 s", long:"长堵 45 s",
+    reset:"重置播放", scrub:"模拟时间", changeRate:"切换播放倍速", playbackRate:rate=>`播放 ${rate}×`, decision:"规划决策", switch:"封堵宽通道", clearance:"预计清障时间", short:"短堵 8 s", long:"长堵 45 s",
     cad:"双轮足机械参考", openCad:"查看原版 3D 装配 ↗", planMap:"独立路线模拟", planMapSub:"用同一张地图验证单车、双车、等待和绕行。",
     planRos:"ROS 2 仿真", planRosSub:"复用规划器，验证载台路径、双车同步和故障停车。", planRobot:"实机验证", planRobotSub:"先单车平衡运输，再测试双车共载。四车矩阵先做仿真。",
-    modelNote:"地图、外廓和车速为演示设定。时间从装载点起算，清障时间从车辆抵达决策点起算。仿真按通道宽度和限速规划。", team:"参赛组员",
+    modelNote:"地图、外廓和车速均为演示设定。预计到达时间包含直行、转向与等待。清障计时从车辆抵达决策点开始。", team:"参赛组员",
+    coordination:"编队联动", coordSolo:"单车俯视示意 · 模拟速度", coordDuo:"双车同轴并排承托 · 模拟速度",
+    smallLoad:"小件", sharedLoad:"共用载台与大件", robotA:"A 车纵向速度", robotB:"B 车纵向速度", heading:"载台朝向", actionTimeline:"动作时间轴", seekHint:"点击任一动作查看该阶段",
+    stopped:"停驻", forward:"前进", reverse:"后退", turning:"转向中",
+    coordReady:"路线已就绪。点时间轴可检查行进、转向或等待时的编队状态。",
+    coordMove:"同一路段上，A 与 B 以同方向、同速度行驶，载台一起向前。", coordMoveSolo:"单车沿选定路线运输，面板显示此时的模拟速度。",
+    coordTurn:"以载台中心作枢轴，一车前进、一车后退。地图上的虚线圆表示货物外廓按假设尺寸转动所需的空间。",
+    coordTurnSolo:"车辆在转角改变朝向，转向时间已计入到达时间。",
+    coordWait:remaining=>`A 与 B 在决策点同步保持停驻。预计 ${remaining} s 后继续执行路线。`,
+    coordWaitSolo:remaining=>`车辆停在决策点，预计 ${remaining} s 后继续执行路线。`,
+    coordDone:"已到达交付点，编队停止。", coordDoneSolo:"已到达交付点，单车停止。",
+    startMove:"离开装载点", finishMove:"驶入交付点", pivotLeft:"向左枢轴转向", pivotRight:"向右枢轴转向", holdStage:"等待清障", yaw:rate=>`转向 ${rate}°/s`,
     throughNarrow:"走窄通道", throughMain:"走宽通道", wait:"等待后通行", detour:"立即绕行", narrow:"窄通道", main:"宽通道", bypass:"绕行通道",
     useNarrow:(required,width)=>`小件搬运需要 ${required} m 净宽，${width} m 的窄通道可通行。`,
     useMain:(required,width)=>`大件搬运需要 ${required} m 净宽，超过窄通道的 ${width} m。`,
@@ -229,10 +297,21 @@ const copy = {
     solo:"Single robot", soloSub:"Small load · narrow aisle", duo:"Dual robots", duoSub:"Oversized load · wide aisle", block:"Temporary blockage", blockSub:"Compare waiting and detouring",
     mapTitle:"Factory floor plan", mapSub:"Demo map · loading bay → delivery bay", selected:"Selected route", other:"Alternate route", obstacle:"Temporary blockage",
     mapDescription:"Factory floor plan from loading to delivery. The wide aisle is at the top, the narrow aisle in the center, and the bypass at the bottom.",
-    reset:"Reset playback", scrub:"Simulation time", playbackRate:"Playback speed 6×", decision:"Routing decision", switch:"Block the wide aisle", clearance:"Estimated clearance time", short:"Short · 8 s", long:"Long · 45 s",
+    reset:"Reset playback", scrub:"Simulation time", changeRate:"Change playback speed", playbackRate:rate=>`Playback ${rate}×`, decision:"Routing decision", switch:"Block the wide aisle", clearance:"Estimated clearance time", short:"Short · 8 s", long:"Long · 45 s",
     cad:"Wheel-legged CAD reference", openCad:"Open original 3D assembly ↗", planMap:"Standalone route demo", planMapSub:"Test solo and dual transport, waiting, and detours on one map.",
     planRos:"ROS 2 simulation", planRosSub:"Reuse the planner to test load paths, synchronization, and coordinated stops.", planRobot:"Hardware trials", planRobotSub:"Validate solo balance, then shared loads. Simulate the four-robot layout first.",
-    modelNote:"Demo map, footprints, and speeds are illustrative. Trip times start at loading. Clearance time starts at the decision point. The planner checks aisle width and speed limits.", team:"Team",
+    modelNote:"Map, footprints, and speeds are illustrative. Arrival estimates include travel, turns, and waiting. The clearance clock starts when the load reaches the decision point.", team:"Team",
+    coordination:"Formation coordination", coordSolo:"Single-robot top view · simulated speeds", coordDuo:"Side-by-side supports on a shared axle line · simulated speeds",
+    smallLoad:"Small load", sharedLoad:"Shared deck and load", robotA:"Robot A forward speed", robotB:"Robot B forward speed", heading:"Deck heading", actionTimeline:"Action timeline", seekHint:"Select an action to inspect that stage",
+    stopped:"Holding", forward:"Forward", reverse:"Reverse", turning:"Turning",
+    coordReady:"The route is ready. Select a timeline action to inspect travel, a pivot turn, or a planned hold.",
+    coordMove:"A and B travel in the same direction at the same speed, carrying the deck forward together.", coordMoveSolo:"The robot carries the load along the selected route. The panel shows its simulated speed.",
+    coordTurn:"The robots drive in opposite directions to pivot about the center of the deck. The dashed circle shows the space swept by the assumed footprint.",
+    coordTurnSolo:"The robot changes heading at the corner. The turn is included in the arrival estimate.",
+    coordWait:remaining=>`A and B hold together at the decision point. Planned movement resumes in ${remaining} s.`,
+    coordWaitSolo:remaining=>`The robot holds at the decision point. Planned movement resumes in ${remaining} s.`,
+    coordDone:"The formation has stopped at the delivery point.", coordDoneSolo:"The robot has stopped at the delivery point.",
+    startMove:"Leave the loading bay", finishMove:"Enter the delivery bay", pivotLeft:"Pivot left", pivotRight:"Pivot right", holdStage:"Wait for clearance", yaw:rate=>`Turn ${rate}°/s`,
     throughNarrow:"Use the narrow aisle", throughMain:"Use the wide aisle", wait:"Wait, then continue", detour:"Take the bypass", narrow:"Narrow aisle", main:"Wide aisle", bypass:"Bypass",
     useNarrow:(required,width)=>`The small load needs ${required} m of clearance and fits the ${width} m aisle.`,
     useMain:(required,width)=>`The shared load needs ${required} m of clearance. The narrow aisle provides ${width} m.`,
@@ -257,31 +336,40 @@ const passages = [
 ];
 const edges = [...approaches, ...passages.flatMap(lane => lane.nodes.slice(1).map((to,index) => ({...lane,from:lane.nodes[index],to})))];
 const mapScale = 0.05;
-const formations = {solo:{size:"1×1",footprint:0.70,speed:1.20},duo:{size:"1×2",footprint:1.90,speed:1.05}};
+const formations = {
+  solo:{size:"1×1",footprint:0.70,length:0.65,speed:1.20,offset:0},
+  duo:{size:"1×2",footprint:1.90,length:1.65,speed:1.05,offset:0.55}
+};
 const clearancePerSide = 0.20;
+const yawRate = Math.PI/3;
+const turnDiameter = formation => Math.hypot(formation.footprint+2*clearancePerSide,formation.length+2*clearancePerSide);
 const distance = (a,b) => Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])*mapScale;
 const travel = (edge,formation) => distance(edge.from,edge.to)/Math.min(formation.speed,edge.limit);
+const heading = edge => Math.atan2(nodes[edge.to][1]-nodes[edge.from][1],nodes[edge.to][0]-nodes[edge.from][0]);
+const turnAngle = (from,to) => Math.atan2(Math.sin(to-from),Math.cos(to-from));
 
 function shortestRoute(formation, excludedLanes = []) {
-  const best = {start:0};
-  const previous = {};
-  const remaining = new Set(Object.keys(nodes));
-  while (remaining.size) {
-    const current = [...remaining].reduce((a,b) => (best[a] ?? Infinity) <= (best[b] ?? Infinity) ? a : b);
-    remaining.delete(current);
-    if (best[current] === undefined || current === "goal") break;
+  const pending = [{node:"start",last:null,route:[],seconds:0}];
+  const best = new Map();
+  while (pending.length) {
+    pending.sort((a,b)=>b.seconds-a.seconds);
+    const current = pending.pop();
+    if (current.node === "goal") {
+      return {edges:current.route,seconds:current.seconds,lane:current.route[1].id};
+    }
     for (const edge of edges) {
-      if (edge.from !== current || excludedLanes.includes(edge.id) || edge.width < formation.footprint+2*clearancePerSide) continue;
-      const candidate = best[current]+travel(edge,formation);
-      if (candidate < (best[edge.to] ?? Infinity)) {
-        best[edge.to] = candidate;
-        previous[edge.to] = edge;
+      if (edge.from !== current.node || excludedLanes.includes(edge.id) || edge.width < formation.footprint+2*clearancePerSide) continue;
+      const rotation = current.last ? Math.abs(turnAngle(heading(current.last),heading(edge))) : 0;
+      if (rotation>0 && turnDiameter(formation)>Math.min(current.last.width,edge.width)) continue;
+      const candidate = current.seconds+travel(edge,formation)+rotation/yawRate;
+      const key = `${edge.from}:${edge.to}`;
+      if (candidate < (best.get(key) ?? Infinity)) {
+        best.set(key,candidate);
+        pending.push({node:edge.to,last:edge,route:[...current.route,edge],seconds:candidate});
       }
     }
   }
-  const route = [];
-  for (let next = "goal"; previous[next]; next = previous[next].from) route.unshift(previous[next]);
-  return {edges:route, seconds:best.goal ?? Infinity, lane:route[1]?.id};
+  return {edges:[],seconds:Infinity,lane:null};
 }
 
 function planTrip(mode, blocked, clearSeconds) {
@@ -306,14 +394,51 @@ function planTrip(mode, blocked, clearSeconds) {
 const id = name => document.getElementById(name);
 const canvas = id("map");
 const ctx = canvas.getContext("2d");
-const state = {lang:"zh",scene:"solo",mode:"solo",blocked:false,clear:8,elapsed:0,playing:false};
+const initialLanguage = new URLSearchParams(window.location.search).get("lang")==="en" ? "en" : "zh";
+const state = {lang:initialLanguage,scene:"solo",mode:"solo",blocked:false,clear:8,elapsed:0,playing:false,rate:3};
 let plan;
+let stages;
+let stageButtons = [];
 let frame = 0;
 let previousFrame = null;
 const t = key => copy[state.lang][key];
 const seconds = value => `${value.toFixed(1)} s`;
 const viewport = {width:1000,height:519};
 let mapLabelScale = 1;
+
+function buildStages(route,hold,formation) {
+  let end = 0;
+  let angle = 0;
+  const result = [];
+  const append = (action,key,duration,position,next,rotation,speed) => {
+    result.push({action,key,duration,start:end,position,next,angle,rotation,speed});
+    end += duration;
+  };
+  for (const edge of route.edges) {
+    const start = nodes[edge.from];
+    if (hold>0 && edge.from==="junction") append("wait","holdStage",hold,start,start,0,0);
+    const targetAngle = heading(edge);
+    const rotation = turnAngle(angle,targetAngle);
+    if (Math.abs(rotation)>1e-9) {
+      append("turn",rotation<0 ? "pivotLeft" : "pivotRight",Math.abs(rotation)/yawRate,start,start,rotation,0);
+      angle=targetAngle;
+    }
+    const key = edge.id==="entry" ? "startMove" : edge.id==="exit" ? "finishMove" : edge.id;
+    append("move",key,travel(edge,formation),start,nodes[edge.to],0,Math.min(formation.speed,edge.limit));
+  }
+  return result;
+}
+
+function motionAt(time) {
+  const index = time>=plan.chosen.seconds ? -1 : stages.findIndex(stage=>time<stage.start+stage.duration);
+  if (index<0) return {action:"finished",index:-1,x:nodes.goal[0],y:nodes.goal[1],angle:0,speed:0,rotation:0,remaining:0};
+  const stage = stages[index];
+  const passed = Math.max(0,time-stage.start);
+  const part = passed/stage.duration;
+  const [x,y] = stage.position.map((value,axis)=>value+(stage.next[axis]-value)*part);
+  return {action:stage.action,index,x,y,angle:stage.angle+stage.rotation*part,speed:stage.speed,
+    rotation:stage.rotation/stage.duration,remaining:stage.duration-passed};
+}
 
 function translate() {
   document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : "en";
@@ -332,6 +457,7 @@ function recalculate() {
   previousFrame = null;
   cancelAnimationFrame(frame);
   plan = planTrip(state.mode,state.blocked,state.clear);
+  stages = buildStages(plan.chosen,plan.hold,formations[state.mode]);
   renderControls();
   draw();
 }
@@ -376,13 +502,67 @@ function renderControls() {
   id("clearance-value").textContent = `${state.clear} s`;
   document.querySelectorAll("[data-clear]").forEach(button=>button.disabled=!state.blocked);
   id("scrub").max = plan.chosen.seconds;
+  renderTimeline();
   renderPlayback();
+}
+
+function renderTimeline() {
+  const duo = state.mode==="duo";
+  id("coord-summary").textContent = t(duo ? "coordDuo" : "coordSolo");
+  id("coord-formation").textContent = formations[state.mode].size;
+  id("rig-load").textContent = t(duo ? "sharedLoad" : "smallLoad");
+  for (const name of ["rig-b","arrow-b","metric-b"]) id(name).hidden=!duo;
+  id("metrics").dataset.mode=state.mode;
+  stageButtons = stages.map(stage=>{
+    const button = document.createElement("button");
+    button.type="button";
+    button.className="segment";
+    button.dataset.action=stage.action;
+    button.style.setProperty("--duration",String(stage.duration));
+    button.textContent=stage.action==="move" ? "→" : stage.action==="wait" ? "Ⅱ" : stage.rotation<0 ? "↶" : "↷";
+    button.title=`${t(stage.key)} · ${seconds(stage.duration)}`;
+    button.setAttribute("aria-label",button.title);
+    button.addEventListener("click",()=>seek(stage.start+stage.duration/2));
+    return button;
+  });
+  id("timeline").replaceChildren(...stageButtons);
+}
+
+function renderCoordination(motion) {
+  const duo = state.mode==="duo";
+  const ready = state.elapsed===0;
+  const lateral = formations[state.mode].offset;
+  const speed = ready ? 0 : motion.speed;
+  const rotation = ready ? 0 : motion.rotation;
+  const speeds = {a:speed+rotation*lateral,b:speed-rotation*lateral};
+  for (const side of ["a","b"]) {
+    const value = speeds[side];
+    const sign = Math.abs(value)<0.005 ? 0 : Math.sign(value);
+    id(`speed-${side}`).textContent = sign===0 ? "0.00" : `${sign>0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
+    id(`motion-${side}`).textContent = t(sign>0 ? "forward" : sign<0 ? "reverse" : "stopped");
+    id(`arrow-${side}`).textContent = sign>0 ? "→" : sign<0 ? "←" : "·";
+  }
+  const angle = Math.round(motion.angle*180/Math.PI);
+  id("heading").textContent = `${angle}°`;
+  id("turn-rate").textContent = rotation===0 ? "0°/s" : t("yaw")(Math.abs(rotation*180/Math.PI).toFixed(0));
+  let note;
+  if (ready) note = t("coordReady");
+  else if (motion.action==="move") note = t(duo ? "coordMove" : "coordMoveSolo");
+  else if (motion.action==="turn") note = t(duo ? "coordTurn" : "coordTurnSolo");
+  else if (motion.action==="wait") note = t(duo ? "coordWait" : "coordWaitSolo")(motion.remaining.toFixed(1));
+  else note = t(duo ? "coordDone" : "coordDoneSolo");
+  id("coord-note").textContent=note;
+  stageButtons.forEach((button,index)=>{
+    if (index===motion.index) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+  });
 }
 
 function renderPlayback() {
   const finished = state.elapsed >= plan.chosen.seconds;
-  const held = isHolding();
-  const phase = state.elapsed===0 ? "ready" : finished ? "delivered" : held ? "holding" : state.playing ? "moving" : "paused";
+  const motion = motionAt(state.elapsed);
+  const held = motion.action==="wait";
+  const phase = state.elapsed===0 ? "ready" : finished ? "delivered" : held ? "holding" : motion.action==="turn" ? "turning" : state.playing ? "moving" : "paused";
   id("clock").textContent = `${state.elapsed.toFixed(1)} / ${seconds(plan.chosen.seconds)}`;
   id("phase").textContent = t(phase);
   id("phase").classList.toggle("waiting",held);
@@ -390,35 +570,21 @@ function renderPlayback() {
   id("scrub").setAttribute("aria-valuetext",seconds(state.elapsed));
   id("play-icon").textContent = state.playing ? "Ⅱ" : finished ? "↻" : "▶";
   id("play-label").textContent = t(state.playing ? "pause" : finished ? "replay" : "play");
+  id("rate").textContent = t("playbackRate")(state.rate);
+  renderCoordination(motion);
 }
 
-function isHolding() {
-  const arrival = travel(approaches[0],formations[state.mode]);
-  return plan.hold>0 && state.elapsed>=arrival && state.elapsed<arrival+plan.hold;
-}
-
-function positionAt(time) {
-  const formation = formations[state.mode];
-  for (const edge of plan.chosen.edges) {
-    const a = nodes[edge.from], b = nodes[edge.to];
-    const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
-    const duration = travel(edge,formation);
-    if (edge.from==="junction" && plan.hold>0) {
-      if (time < plan.hold) return {x:a[0],y:a[1],angle:0};
-      time -= plan.hold;
-    }
-    if (time <= duration) {
-      const part = Math.max(0,time/duration);
-      return {x:a[0]+(b[0]-a[0])*part,y:a[1]+(b[1]-a[1])*part,angle};
-    }
-    time -= duration;
-  }
-  return {x:nodes.goal[0],y:nodes.goal[1],angle:0};
+function seek(time) {
+  state.playing=false;
+  cancelAnimationFrame(frame);
+  state.elapsed=Math.min(plan.chosen.seconds,time);
+  renderPlayback();
+  draw();
 }
 
 function play(time) {
   if (!state.playing) return;
-  if (previousFrame !== null) state.elapsed = Math.min(plan.chosen.seconds,state.elapsed+(time-previousFrame)*0.006);
+  if (previousFrame !== null) state.elapsed = Math.min(plan.chosen.seconds,state.elapsed+(time-previousFrame)*state.rate/1000);
   previousFrame = time;
   if (state.elapsed>=plan.chosen.seconds) state.playing=false;
   renderPlayback();
@@ -490,17 +656,26 @@ function drawVehicle(position) {
   ctx.translate(x,y);
   ctx.rotate(angle);
   if (duo) rounded(-19,-20,38,40,6,"#a4e7b11c","#a6f0ba");
-  for (const row of duo ? [-12,12] : [0]) {
-    rounded(-12,row-8,23,16,4,"#10272a","#bdf5cc");
-    rounded(-9,row-10,10,4,2,"#57a982");
-    rounded(-9,row+6,10,4,2,"#57a982");
-    rounded(3,row-3,5,6,2,"#d6fce0");
+  const rows = duo ? [-formations.duo.offset/mapScale,formations.duo.offset/mapScale] : [0];
+  for (const [index,row] of rows.entries()) {
+    const color = index===0 ? "#bdf5cc" : "#a9d9f0";
+    rounded(-13,row-8,25,16,4,"#10272a",color);
+    rounded(-10,row-10,10,4,2,color);
+    rounded(-10,row+6,10,4,2,color);
+    drawLine([[8,row-3],[12,row],[8,row+3]],color,1.4);
   }
   const cargoWidth = duo ? 28 : 11;
   const cargoHeight = duo ? 22 : 10;
   rounded(-cargoWidth/2,-cargoHeight/2,cargoWidth,cargoHeight,3,"#f6c884","#ffe5ad");
   drawLine([[-cargoWidth/2+3,0],[cargoWidth/2-3,0]],"#90642e",1.1);
   ctx.restore();
+  if (duo) {
+    for (const [index,row] of rows.entries()) {
+      label(index===0 ? "A" : "B",x-Math.sin(angle)*row+15,y+Math.cos(angle)*row,{
+        size:10,color:index===0 ? "#d7fce0" : "#bce8ff",weight:800
+      });
+    }
+  }
 }
 
 function draw() {
@@ -560,10 +735,16 @@ function draw() {
     ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle="#b8ebc5";ctx.fill();
     ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fillStyle="#205341";ctx.fill();
   }
-  if (isHolding()) {
+  const motion = motionAt(state.elapsed);
+  if (motion.action==="wait") {
     ctx.beginPath();ctx.arc(...nodes.junction,30,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle="#f6c884";ctx.stroke();
   }
-  drawVehicle(positionAt(state.elapsed));
+  if (motion.action==="turn") {
+    ctx.beginPath();
+    ctx.arc(motion.x,motion.y,turnDiameter(formations[state.mode])/(2*mapScale),0,Math.PI*2);
+    ctx.lineWidth=1.5;ctx.strokeStyle="#a9d9f0";ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);
+  }
+  drawVehicle(motion);
 }
 
 document.querySelectorAll("[data-language]").forEach(button=>button.addEventListener("click",()=>{
@@ -591,12 +772,11 @@ document.querySelectorAll("[data-clear]").forEach(button=>button.addEventListene
   recalculate();
 }));
 id("reset").addEventListener("click",recalculate);
-id("scrub").addEventListener("input",event=>{
-  state.playing=false;
-  cancelAnimationFrame(frame);
-  state.elapsed=Math.min(plan.chosen.seconds,Number(event.target.value));
+id("scrub").addEventListener("input",event=>seek(Number(event.target.value)));
+id("rate").addEventListener("click",()=>{
+  const rates = [1,3,6];
+  state.rate=rates[(rates.indexOf(state.rate)+1)%rates.length];
   renderPlayback();
-  draw();
 });
 id("play").addEventListener("click",()=>{
   state.playing=!state.playing;
