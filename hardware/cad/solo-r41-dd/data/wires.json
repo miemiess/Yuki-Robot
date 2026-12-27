@@ -1,0 +1,50 @@
+{
+  "loom": {
+    "XT60_-1": {
+      "length": 90.5,
+      "contacts": []
+    },
+    "XT60_1": {
+      "length": 90.5,
+      "contacts": []
+    },
+    "J110_TTL": {
+      "length": 121.0,
+      "contacts": []
+    },
+    "J111_TTL": {
+      "length": 187.8,
+      "contacts": []
+    },
+    "J112_TTL": {
+      "length": 134.3,
+      "contacts": []
+    },
+    "J113_TTL": {
+      "length": 213.9,
+      "contacts": []
+    },
+    "J3_UVW": {
+      "length": 242.0,
+      "contacts": []
+    },
+    "J4_UVW": {
+      "length": 242.0,
+      "contacts": []
+    },
+    "J5_SSI": {
+      "length": 350.0,
+      "contacts": []
+    },
+    "J6_SSI": {
+      "length": 365.0,
+      "contacts": []
+    },
+    "J8_NC": {
+      "length": 66.3,
+      "contacts": []
+    }
+  },
+  "pairs": [],
+  "service": {}
+}

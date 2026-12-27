@@ -1,0 +1,2 @@
+# Preserve the original R4.1 deliverable bytes for SHA256SUMS.txt.
+/hardware/pcb/v2-midsize/2in1-R4.1/** -text

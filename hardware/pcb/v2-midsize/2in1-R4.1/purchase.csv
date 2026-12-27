@@ -1,0 +1,6 @@
+﻿位号,数量,厂家,完整订货号,本工程立创编号,确认项目,资料
+Q201 Q202,2,Infineon,BSZ040N06LS5ATMA1,C44296906,核原厂、丝印040N06L、PG-TSDSON-8 FL、1脚方向，SMT实时库存未确认。另见同系列供货线索 C3279309，不自动更换库封装。,https://www.infineon.com/part/BSZ040N06LS5
+R202,1,厚声,0603WAF1182T5E,C22861,11.8 kΩ ±1% 0603，反馈下臂,
+R206,1,厚声,0603WAF1603T5E,C22813,160 kΩ ±1% 0603，启动上臂,
+L201,1,Coilcraft,XAL1010-472MED,C19271849,4.7 µH，不要按库封装名称购买 3.3 µH,https://www.coilcraft.com/getmedia/dd74e670-e705-456a-9a69-585fe02eaf3c/xal1010.pdf
+U201,1,TI,TPS552882RPMR,C3188898,RPM 26，确认三块底焊盘电位和钢网,https://www.ti.com/product/TPS552882

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pio/
+.venv/
+build/
+install/
+log/
+tmp/
+cache/
+*.FCBak
+*.blend1
+*.log
+.env
+.env.*
+Thumbs.db
+Desktop.ini

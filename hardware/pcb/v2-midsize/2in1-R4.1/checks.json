@@ -1,0 +1,379 @@
+{
+  "reopen": [
+    "2in1",
+    11,
+    0,
+    231,
+    15,
+    0,
+    0
+  ],
+  "validator": [
+    {
+      "name": "01 电池输入与 5V 降压.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "02 G431 与模拟电源.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "03 左轮 DRV8316CR.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "2in1-PCB.epcb2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "06 主控与板内供电.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "05 双 SSI 与通信保护.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "04 右轮 DRV8316CR.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "07 原生 USB 与 IMU 显示.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "09 板载 IMU 与装配选择.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "08 总线舵机与 CAN.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "10 四路舵机配电.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "11 舵机同步升降压.esch2",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    },
+    {
+      "name": "2in1.ecfg",
+      "pass": true,
+      "err": 0,
+      "warn": 0,
+      "errors": null
+    }
+  ],
+  "n_old": 632,
+  "pin_count": 746,
+  "physical_pads": 766,
+  "checked_same_as_R3": {
+    "LU": 6,
+    "LV": 6,
+    "LW": 6,
+    "RU": 6,
+    "RV": 6,
+    "RW": 6,
+    "OSC_IN": 3,
+    "OSC_OUT": 3,
+    "USB_DP": 1,
+    "USB_DM": 1,
+    "DM_C": 14,
+    "DP_C": 14,
+    "IMU_CK": 10,
+    "IMU_INT": 5,
+    "IMU_MO": 13,
+    "IMU_MI": 14,
+    "IL_A": 12,
+    "IL_B": 17,
+    "IL_C": 14,
+    "IR_A": 16,
+    "IR_B": 19,
+    "IR_C": 13
+  },
+  "outline_and_mounts_unchanged": true,
+  "via_count": 658,
+  "minimum_ring_mm": 0.1,
+  "n_tracks": 2075,
+  "zone_entries": {
+    "VIN bridge": 1,
+    "Low bridge": 1,
+    "SW return": 1,
+    "Boost out": 1,
+    "To shunt": 1,
+    "Servo out": 1,
+    "L1-GND": 28,
+    "Boost thermal": 1,
+    "Quiet reference": 1,
+    "Servo bus": 1,
+    "L3-VM": 1,
+    "L3-E3V3": 1,
+    "L3-GND-SERVO": 1,
+    "L2-GND": 1,
+    "L4-GND": 19
+  },
+  "minimum_drill_window_clearance": {
+    "GTS": [
+      0,
+      [
+        [
+          0.11461,
+          86.968,
+          14.317,
+          "SW_B"
+        ],
+        [
+          0.11735,
+          89.035,
+          13.52,
+          "GND"
+        ],
+        [
+          0.11735,
+          89.035,
+          14.88,
+          "B_OUT"
+        ],
+        [
+          0.12561,
+          40.19,
+          76.74,
+          "GND"
+        ],
+        [
+          0.13154,
+          27.8,
+          105.08,
+          "GND"
+        ]
+      ]
+    ],
+    "GBS": [
+      0,
+      [
+        [
+          0.40341,
+          2.8,
+          97.5,
+          "GND"
+        ],
+        [
+          0.59235,
+          7.5,
+          95.2,
+          "GND"
+        ],
+        [
+          0.59236,
+          7.5,
+          88.8,
+          "GND"
+        ],
+        [
+          0.92761,
+          79.4,
+          74.2,
+          "TERM"
+        ],
+        [
+          0.96227,
+          59.9,
+          30.4,
+          "DRVOFF"
+        ]
+      ]
+    ],
+    "GTP": [
+      0,
+      [
+        [
+          0.15499,
+          24.7,
+          15.9,
+          "GND"
+        ],
+        [
+          0.15499,
+          26.5,
+          12.8,
+          "VM"
+        ],
+        [
+          0.15499,
+          42.2,
+          40.1,
+          "V3"
+        ],
+        [
+          0.15499,
+          55.1,
+          50.8,
+          "GND"
+        ],
+        [
+          0.15499,
+          64.3,
+          18.15,
+          "GND"
+        ]
+      ]
+    ]
+  },
+  "hole_centres_mm": [
+    [
+      20.5,
+      21.0
+    ],
+    [
+      5.5,
+      109.0
+    ],
+    [
+      69.5,
+      21.0
+    ],
+    [
+      85.0,
+      94.0
+    ],
+    [
+      46.891,
+      69.34
+    ],
+    [
+      46.891,
+      85.66
+    ]
+  ],
+  "hole_copper_areas_mm": {
+    "GTL": [
+      4.582,
+      4.582,
+      4.582,
+      4.582,
+      3.338,
+      3.338
+    ],
+    "G1": [
+      4.582,
+      4.582,
+      4.582,
+      4.582,
+      3.338,
+      3.338
+    ],
+    "G2": [
+      4.582,
+      4.582,
+      4.582,
+      4.582,
+      3.338,
+      3.338
+    ],
+    "GBL": [
+      4.582,
+      4.582,
+      4.582,
+      4.582,
+      3.338,
+      3.338
+    ]
+  },
+  "l2_regions_area": [
+    1,
+    9984.93
+  ],
+  "usb_mm_and_centre_over_l2": {
+    "USB_DP": [
+      2.75,
+      true
+    ],
+    "USB_DM": [
+      2.75,
+      true
+    ],
+    "DP_C": [
+      16.489,
+      true
+    ],
+    "DM_C": [
+      16.411,
+      true
+    ]
+  },
+  "centre_distance_mm": {
+    "U201": {
+      "Y1": 60.15,
+      "U5": 40.14,
+      "U4": 74.61,
+      "U106": 78.04,
+      "U2": 55.32,
+      "U102": 107.41
+    },
+    "Q201": {
+      "Y1": 50.38,
+      "U5": 36.04,
+      "U4": 60.41,
+      "U106": 70.25,
+      "U2": 44.1,
+      "U102": 100.13
+    },
+    "L201": {
+      "Y1": 50.57,
+      "U5": 32.09,
+      "U4": 64.44,
+      "U106": 69.11,
+      "U2": 45.41,
+      "U102": 98.75
+    }
+  },
+  "assembly": {
+    "自行焊接": 31,
+    "工厂贴片": 196,
+    "默认不装": 4
+  },
+  "smt_models": 61,
+  "epro2_sha256": "ff9a14b8ce08c5068370cc860b7d6cf0da7c1438c4e2ed38ea1485736a622f29",
+  "r3_base_sha256": "fd49962c2564470ae02c61628b66c1ca4444f95cdb40bc02c572b2cc1198a3a2",
+  "gerber_sha256": "70e0ca6ee3e129ceaee30fd5141d0413bf5487e460873509986cb345ddb9c43b",
+  "rule_template": {
+    "name": "JLCPCB Capability(Multiple Layers Board)"
+  }
+}

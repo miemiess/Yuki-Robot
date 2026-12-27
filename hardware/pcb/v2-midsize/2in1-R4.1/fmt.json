@@ -1,0 +1,93 @@
+[
+  {
+    "name": "01 电池输入与 5V 降压.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "02 G431 与模拟电源.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "03 左轮 DRV8316CR.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "2in1-PCB.epcb2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "06 主控与板内供电.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "05 双 SSI 与通信保护.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "04 右轮 DRV8316CR.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "07 原生 USB 与 IMU 显示.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "09 板载 IMU 与装配选择.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "08 总线舵机与 CAN.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "10 四路舵机配电.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "11 舵机同步升降压.esch2",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  },
+  {
+    "name": "2in1.ecfg",
+    "pass": true,
+    "err": 0,
+    "warn": 0,
+    "errors": null
+  }
+]

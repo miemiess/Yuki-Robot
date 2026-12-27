@@ -1,0 +1,602 @@
+{
+  "R4": {
+    "CAM_Via_only_count": 657,
+    "CAM_PTH_including_vias": 736,
+    "GTS_below_035": 298,
+    "GTS_overlap": 0,
+    "GBS_below_035": 0,
+    "GBS_overlap": 0,
+    "GTP_below_035": 257,
+    "GTP_overlap": 0,
+    "VS_IN_Kelvin_via_land_to_same_net_plane": -0.10598,
+    "holes": 744,
+    "via_count": 657,
+    "via_diameters": {
+      "0.3": 657
+    },
+    "mins": {
+      "width": [
+        0.13,
+        "RA_N"
+      ],
+      "track_to_edge": [
+        0.45,
+        "GND"
+      ],
+      "track_to_track": [
+        0.169975,
+        [
+          "V3",
+          "SEL_R"
+        ]
+      ],
+      "annulus": [
+        0.1,
+        "RA_N"
+      ],
+      "pth_annulus_nominal": [
+        0.23739,
+        "J104"
+      ],
+      "via_diam": [
+        0.3,
+        "bc4c69c23e1c7257"
+      ],
+      "via_via": [
+        0.31,
+        [
+          "b512896a85dfa6d0",
+          "a04208b3f1835606"
+        ]
+      ],
+      "via_to_outer_trace": [
+        0.265685,
+        [
+          "SL_B",
+          "AVDD_L",
+          "780643207ec6da7f",
+          "b661b8d36a82bad8"
+        ]
+      ],
+      "via_to_inner_trace": [
+        0.265,
+        [
+          "GND",
+          "RA_N",
+          "49ce420719271291",
+          "85d1af9d0d8410dd"
+        ]
+      ],
+      "pth_via": [
+        0.985916,
+        [
+          "4397a8d506a687a2",
+          "J103"
+        ]
+      ],
+      "npth_via": [
+        1.568411,
+        [
+          "f492f6668354a00f",
+          "POINT (5.45492 89.10986)"
+        ]
+      ],
+      "pth_diam": [
+        0.6,
+        "J103"
+      ],
+      "pth_pth": [
+        1.34,
+        [
+          "J108",
+          "J108"
+        ]
+      ],
+      "pth_to_outer_trace": [
+        0.47572,
+        [
+          "GND",
+          "CC2",
+          "J103",
+          "9e41c36c87c61d68"
+        ]
+      ],
+      "npth_pth": [
+        0.794072,
+        [
+          "J103",
+          "POINT (5.45492 89.10986)"
+        ]
+      ],
+      "npth_diam": [
+        0.70002,
+        "POINT (5.45492 94.88988)"
+      ],
+      "npth_to_outer_trace": [
+        0.30491,
+        [
+          "",
+          "CC2",
+          "POINT (5.45492 89.10986)",
+          "71629bc49e74c0f0"
+        ]
+      ],
+      "via_to_GTS": [
+        0.072615,
+        [
+          "SW_B",
+          87.01,
+          14.2
+        ]
+      ],
+      "via_to_GBS": [
+        0.403414,
+        [
+          "GND",
+          2.8,
+          97.5
+        ]
+      ],
+      "via_to_GTP": [
+        0.12263,
+        [
+          "SW_B",
+          87.01,
+          14.2
+        ]
+      ],
+      "pour_to_outline_G1": [
+        0.491506,
+        ""
+      ],
+      "via_to_G1_other_net_pour": [
+        0.453407,
+        [
+          "RUN_REQ",
+          23.4,
+          64.4,
+          "GND"
+        ]
+      ],
+      "pour_to_outline_G2": [
+        0.491506,
+        ""
+      ],
+      "via_to_G2_other_net_pour": [
+        0.453069,
+        [
+          "IMU_MI",
+          39.6,
+          79.6,
+          "E3V3"
+        ]
+      ],
+      "pour_to_outline_GTL": [
+        0.491506,
+        ""
+      ],
+      "pour_to_outline_GBL": [
+        0.491506,
+        ""
+      ]
+    },
+    "inner_gap_below_03": [
+      [
+        "via",
+        "V3",
+        "SEL_L",
+        0.29478,
+        "8c516e32e217c722",
+        "80e3c66f628b4195"
+      ],
+      [
+        "via",
+        "V3",
+        "SEL_L",
+        0.29478,
+        "8c516e32e217c722",
+        "61211432d133864e"
+      ],
+      [
+        "via",
+        "V3",
+        "TX_G",
+        0.28205,
+        "a29d73899a07d475",
+        "bb11b78a988d6447"
+      ],
+      [
+        "via",
+        "SWDIO",
+        "SEL_L",
+        0.28205,
+        "34193978a699f96c",
+        "05ea2a651d83778f"
+      ],
+      [
+        "via",
+        "ENC_L_DO",
+        "SEL_L",
+        0.27497,
+        "a0075a57115de0b9",
+        "c62c1faadc34acd1"
+      ],
+      [
+        "via",
+        "WAKE_L",
+        "RC_N",
+        0.27497,
+        "093706cecdef1d7b",
+        "19a8a79c4906b360"
+      ],
+      [
+        "via",
+        "CS_R",
+        "SR_C",
+        0.29478,
+        "faa624f5d8416197",
+        "1765c55f128fc0a3"
+      ],
+      [
+        "via",
+        "CS_R",
+        "SR_C",
+        0.29478,
+        "faa624f5d8416197",
+        "38b598e1d518337f"
+      ],
+      [
+        "via",
+        "SR_A",
+        "SPI_DO",
+        0.27497,
+        "618aeb3a51102d70",
+        "d74bfc1a7de61758"
+      ],
+      [
+        "via",
+        "ENC_R_CK",
+        "WAKE_L",
+        0.29478,
+        "0edbd291d9e83a3e",
+        "a1d9ca8d55e9a743"
+      ],
+      [
+        "via",
+        "ENC_R_CK",
+        "WAKE_L",
+        0.29478,
+        "0edbd291d9e83a3e",
+        "f7c7eae758b34f80"
+      ],
+      [
+        "via",
+        "RC_N",
+        "WAKE_L",
+        0.29478,
+        "ce0231259e51d51c",
+        "2a3b6c8b09694190"
+      ],
+      [
+        "via",
+        "RC_N",
+        "WAKE_L",
+        0.29478,
+        "ce0231259e51d51c",
+        "d2dc3143a48a8d6a"
+      ],
+      [
+        "via",
+        "LC",
+        "LB",
+        0.28,
+        "e9c7e4752215e021",
+        "a38e03c466c9aac8"
+      ],
+      [
+        "via",
+        "SPI_DO",
+        "SR_C",
+        0.27497,
+        "c919257aecda4d47",
+        "7911397202d83a94"
+      ],
+      [
+        "via",
+        "SPI_DO",
+        "SR_C",
+        0.29478,
+        "c919257aecda4d47",
+        "5ab818149c49a03b"
+      ],
+      [
+        "via",
+        "SPI_DO",
+        "SR_C",
+        0.29478,
+        "c919257aecda4d47",
+        "2e81d19c156f6c62"
+      ],
+      [
+        "via",
+        "SPI_CK",
+        "SPI_DI",
+        0.28205,
+        "92d9d40e75c7278b",
+        "55078767ae55f14a"
+      ],
+      [
+        "via",
+        "RC",
+        "RA_N",
+        0.29978,
+        "146976c5faa8cec8",
+        "b060b12ac579afbc"
+      ],
+      [
+        "via",
+        "RC",
+        "RA_N",
+        0.29978,
+        "146976c5faa8cec8",
+        "75239f98cfe5156a"
+      ],
+      [
+        "via",
+        "GND",
+        "VB_MON",
+        0.29852,
+        "0f14bedac0f373f0",
+        "eeca7e724041be68"
+      ],
+      [
+        "via",
+        "GND",
+        "VB_MON",
+        0.29852,
+        "0f14bedac0f373f0",
+        "e666ac12970b8ddf"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "49ce420719271291",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "af67784e80c5298d",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "a84868309ca6833e",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "aa783481ee815159",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "a8a1894c7793691c",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "GND",
+        "RA_N",
+        0.265,
+        "b1eda957365358a8",
+        "85d1af9d0d8410dd"
+      ],
+      [
+        "via",
+        "IL_A",
+        "IR_A",
+        0.275,
+        "3ce6c8ef4dea4458",
+        "fc83e676cb92f4d7"
+      ]
+    ]
+  },
+  "R4.1": {
+    "CAM_Via_only_count": 658,
+    "CAM_PTH_including_vias": 737,
+    "GTS_below_035": 292,
+    "GTS_overlap": 0,
+    "GBS_below_035": 0,
+    "GBS_overlap": 0,
+    "GTP_below_035": 256,
+    "GTP_overlap": 0,
+    "VS_IN_Kelvin_via_land_to_same_net_plane": 0.6716,
+    "holes": 745,
+    "via_count": 658,
+    "via_diameters": {
+      "0.3": 629,
+      "0.2": 29
+    },
+    "mins": {
+      "width": [
+        0.13,
+        "RA_N"
+      ],
+      "track_to_edge": [
+        0.45,
+        "GND"
+      ],
+      "track_to_track": [
+        0.127,
+        [
+          "SW_B",
+          "B_VCC"
+        ]
+      ],
+      "annulus": [
+        0.1,
+        "RA_N"
+      ],
+      "pth_annulus_nominal": [
+        0.23739,
+        "J104"
+      ],
+      "via_diam": [
+        0.2,
+        "8c516e32e217c722"
+      ],
+      "via_via": [
+        0.31,
+        [
+          "b512896a85dfa6d0",
+          "a04208b3f1835606"
+        ]
+      ],
+      "via_to_outer_trace": [
+        0.265685,
+        [
+          "SL_B",
+          "AVDD_L",
+          "780643207ec6da7f",
+          "b661b8d36a82bad8"
+        ]
+      ],
+      "via_to_inner_trace": [
+        0.303546,
+        [
+          "SPI_CK",
+          "SR_C",
+          "733e1be811a4ceff",
+          "96dfaeedc76abd3c"
+        ]
+      ],
+      "pth_via": [
+        0.985916,
+        [
+          "4397a8d506a687a2",
+          "J103"
+        ]
+      ],
+      "npth_via": [
+        1.568411,
+        [
+          "f492f6668354a00f",
+          "POINT (5.45492 89.10986)"
+        ]
+      ],
+      "pth_diam": [
+        0.6,
+        "J103"
+      ],
+      "pth_pth": [
+        1.34,
+        [
+          "J108",
+          "J108"
+        ]
+      ],
+      "pth_to_outer_trace": [
+        0.47572,
+        [
+          "GND",
+          "CC2",
+          "J103",
+          "9e41c36c87c61d68"
+        ]
+      ],
+      "npth_pth": [
+        0.794072,
+        [
+          "J103",
+          "POINT (5.45492 89.10986)"
+        ]
+      ],
+      "npth_diam": [
+        0.70002,
+        "POINT (5.45492 94.88988)"
+      ],
+      "npth_to_outer_trace": [
+        0.30491,
+        [
+          "",
+          "CC2",
+          "POINT (5.45492 89.10986)",
+          "71629bc49e74c0f0"
+        ]
+      ],
+      "via_to_GTS": [
+        0.114615,
+        [
+          "SW_B",
+          86.968,
+          14.317
+        ]
+      ],
+      "via_to_GBS": [
+        0.403414,
+        [
+          "GND",
+          2.8,
+          97.5
+        ]
+      ],
+      "via_to_GTP": [
+        0.15499,
+        [
+          "GND",
+          64.3,
+          19.7
+        ]
+      ],
+      "pour_to_outline_G1": [
+        0.491506,
+        ""
+      ],
+      "via_to_G1_other_net_pour": [
+        0.453407,
+        [
+          "RUN_REQ",
+          23.4,
+          64.4,
+          "GND"
+        ]
+      ],
+      "pour_to_outline_G2": [
+        0.491506,
+        ""
+      ],
+      "via_to_G2_other_net_pour": [
+        0.453069,
+        [
+          "IMU_MI",
+          39.6,
+          79.6,
+          "E3V3"
+        ]
+      ],
+      "pour_to_outline_GTL": [
+        0.491506,
+        ""
+      ],
+      "pour_to_outline_GBL": [
+        0.491506,
+        ""
+      ]
+    },
+    "inner_gap_below_03": []
+  }
+}

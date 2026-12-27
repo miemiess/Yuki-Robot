@@ -1,0 +1,821 @@
+[
+  {
+    "h": 100,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.2,
+        "x_max": 96.5,
+        "hits": [],
+        "extent": -104.0,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.2,
+        "x_max": 96.5,
+        "hits": [],
+        "extent": -104.0,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -124.51,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -124.92,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 100,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.08,
+        "x_max": 96.3,
+        "hits": [],
+        "extent": -99.77,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.08,
+        "x_max": 96.3,
+        "hits": [],
+        "extent": -99.77,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -118.8,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -119.21,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 100,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.62,
+        "x_max": 96.1,
+        "hits": [],
+        "extent": -95.21,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.62,
+        "x_max": 96.1,
+        "hits": [],
+        "extent": -95.21,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -112.95,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -113.36,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 110,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.74,
+        "x_max": 96.3,
+        "hits": [],
+        "extent": -99.85,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.74,
+        "x_max": 96.3,
+        "hits": [],
+        "extent": -99.85,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -120.09,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -120.51,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 110,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.78,
+        "x_max": 96.2,
+        "hits": [],
+        "extent": -95.94,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.78,
+        "x_max": 96.2,
+        "hits": [],
+        "extent": -95.94,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -114.39,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -114.81,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 110,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.84,
+        "x_max": 96.0,
+        "hits": [],
+        "extent": -91.49,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.84,
+        "x_max": 96.0,
+        "hits": [],
+        "extent": -91.49,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -108.51,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -108.94,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 120,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.8,
+        "x_max": 96.2,
+        "hits": [],
+        "extent": -94.72,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.8,
+        "x_max": 96.2,
+        "hits": [],
+        "extent": -94.72,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -115.12,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -115.56,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 120,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.86,
+        "x_max": 96.1,
+        "hits": [],
+        "extent": -91.32,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.86,
+        "x_max": 96.1,
+        "hits": [],
+        "extent": -91.32,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -109.47,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -109.91,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 120,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.94,
+        "x_max": 95.9,
+        "hits": [],
+        "extent": -87.15,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.94,
+        "x_max": 95.9,
+        "hits": [],
+        "extent": -87.15,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -103.58,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -104.04,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 135,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 15.93,
+        "x_max": 95.9,
+        "hits": [],
+        "extent": -85.4,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 15.93,
+        "x_max": 95.9,
+        "hits": [],
+        "extent": -85.4,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -106.42,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -106.91,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.3
+  },
+  {
+    "h": 135,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.0,
+        "x_max": 95.8,
+        "hits": [],
+        "extent": -82.63,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.0,
+        "x_max": 95.8,
+        "hits": [],
+        "extent": -82.63,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -100.94,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.61,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -101.43,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 135,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.1,
+        "x_max": 95.7,
+        "hits": [],
+        "extent": -79.11,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.1,
+        "x_max": 95.7,
+        "hits": [],
+        "extent": -79.11,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -95.12,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -95.62,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 150,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.21,
+        "x_max": 95.6,
+        "hits": [],
+        "extent": -75.77,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.21,
+        "x_max": 95.6,
+        "hits": [],
+        "extent": -75.77,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -95.79,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -96.35,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 150,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.22,
+        "x_max": 95.5,
+        "hits": [],
+        "extent": -71.08,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.22,
+        "x_max": 95.5,
+        "hits": [],
+        "extent": -71.08,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -90.71,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -91.26,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 150,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.32,
+        "x_max": 95.4,
+        "hits": [],
+        "extent": -68.39,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.32,
+        "x_max": 95.4,
+        "hits": [],
+        "extent": -68.39,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -85.16,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -85.7,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 160,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.52,
+        "x_max": 95.3,
+        "hits": [],
+        "extent": -68.34,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.52,
+        "x_max": 95.3,
+        "hits": [],
+        "extent": -68.34,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -87.33,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -87.97,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 160,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.53,
+        "x_max": 95.2,
+        "hits": [],
+        "extent": -60.76,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.53,
+        "x_max": 95.2,
+        "hits": [],
+        "extent": -60.76,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -82.83,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -83.44,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.2
+  },
+  {
+    "h": 160,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.55,
+        "x_max": 95.1,
+        "hits": [],
+        "extent": -58.56,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.55,
+        "x_max": 95.1,
+        "hits": [],
+        "extent": -58.56,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -77.7,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -78.29,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.1
+  },
+  {
+    "h": 170,
+    "y": -10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.61,
+        "x_max": 94.9,
+        "hits": [],
+        "extent": -56.49,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.61,
+        "x_max": 94.9,
+        "hits": [],
+        "extent": -56.49,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -77.03,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -77.85,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.1
+  },
+  {
+    "h": 170,
+    "y": 0,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 16.6,
+        "x_max": 94.9,
+        "hits": [],
+        "extent": -47.05,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 16.6,
+        "x_max": 94.9,
+        "hits": [],
+        "extent": -47.05,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.31,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -73.47,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.6,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -74.23,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.1
+  },
+  {
+    "h": 170,
+    "y": 10,
+    "route": {
+      "J3_UVW": {
+        "length": 242.0,
+        "radius_min": 12.85,
+        "x_max": 94.8,
+        "hits": [],
+        "extent": -40.25,
+        "tyre_gap": 2.639
+      },
+      "J4_UVW": {
+        "length": 242.0,
+        "radius_min": 12.85,
+        "x_max": 94.8,
+        "hits": [],
+        "extent": -40.25,
+        "tyre_gap": 2.639
+      },
+      "J5_SSI": {
+        "length": 350.0,
+        "radius_min": 8.3,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -68.7,
+        "tyre_gap": 12.42
+      },
+      "J6_SSI": {
+        "length": 365.0,
+        "radius_min": 11.59,
+        "x_max": 84.6,
+        "hits": [],
+        "extent": -69.46,
+        "tyre_gap": 12.42
+      }
+    },
+    "gap": 10.1
+  }
+]
