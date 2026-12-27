@@ -1,2 +1,14 @@
+* text=auto eol=lf
+
+*.png binary
+*.pdf binary
+*.zip binary
+*.stl binary
+*.step binary
+*.FCStd binary
+*.blend binary
+*.glb binary
+*.epro2 binary
+
 # Preserve the original R4.1 deliverable bytes for SHA256SUMS.txt.
 /hardware/pcb/v2-midsize/2in1-R4.1/** -text
