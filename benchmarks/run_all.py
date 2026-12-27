@@ -1,6 +1,10 @@
 """Compare Dijkstra, A* and D* Lite on the official scenarios and on random queries.
 
     python -m benchmarks.run_all --runs 100 --export benchmarks/results/latest.csv
+    python -m benchmarks.run_all --runs 100 --map configs/maps/medium_fab.json
+
+With --map the random queries run on that map instead of the two default ones, and the
+output goes to benchmarks/results/<map file name>.csv unless --export says otherwise.
 
 Writes the CSV plus a .json and a .md with the same stem. Timing covers the solve only
 (search and path extraction, time.perf_counter_ns); loading, constraint precomputation
@@ -27,7 +31,7 @@ from planner.algorithms import ALGORITHMS, make_planner
 from planner.constraints import explain_shortest
 from planner.decision import decide
 from planner.graph import PlanningGraph
-from planner.map_loader import load_scenarios, parse_map
+from planner.map_loader import ConfigError, load_map, load_scenarios, parse_map
 from planner.models import FabMap, PlanResult, Robot
 
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
@@ -208,11 +212,12 @@ def show(value, digits: int = 3) -> str:
 
 def markdown(report: dict) -> str:
     env = report["environment"]
+    map_option = f" --map {report['map_file']}" if "map_file" in report else ""
     lines = [
         "# Benchmark summary / 基准摘要",
         "",
         f"- CPU: {env['cpu']}; OS: {env['os']}; Python: {env['python']}",
-        f"- Command: `python -m benchmarks.run_all --runs {report['runs']} --seed {report['seed']}`",
+        f"- Command: `python -m benchmarks.run_all --runs {report['runs']} --seed {report['seed']}{map_option}`",
         "- Typical = P50, Worst = P100 (observed maximum), pure solve time in ms / 纯求解耗时，单位 ms",
         "- Maps and Micron Class A/B/C are synthetic placeholders until the 2027-02-18 briefing / 地图与三类车型均为占位数据",
         "",
@@ -280,22 +285,33 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m benchmarks.run_all", description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=100, help="random queries per map and repeats per scenario")
     parser.add_argument("--seed", type=int, default=2027)
-    parser.add_argument("--export", type=Path, default=Path("benchmarks/results/latest.csv"), help="CSV output path")
+    parser.add_argument("--map", type=Path, help="run the random queries on this map file instead of the default maps")
+    parser.add_argument("--export", type=Path, help="CSV output path (default: benchmarks/results/latest.csv)")
     args = parser.parse_args(argv)
+    if args.export is None:
+        args.export = Path("benchmarks/results") / f"{args.map.stem if args.map else 'latest'}.csv"
     if args.runs < 1:
         parser.error("--runs must be at least 1")
     if args.export.suffix.lower() != ".csv":
         parser.error("--export must end in .csv")
 
     fab_map, robots, _ = load_scenarios(CONFIGS / "scenarios" / "wait_vs_detour.json")
+    if args.map:
+        try:
+            suite_maps = [load_map(args.map)]
+        except ConfigError as exc:
+            parser.error(str(exc))
+    else:
+        suite_maps = [fab_map, grid_map(GRID_SIDE, args.seed)]
     rows, maps = scenario_rows(args.runs), []
-    for suite_map in (fab_map, grid_map(GRID_SIDE, args.seed)):
+    for suite_map in suite_maps:
         suite_rows, info = random_suite(suite_map, robots, args.runs, args.seed)
         rows += suite_rows
         maps.append(info)
     report = {
         "runs": args.runs,
         "seed": args.seed,
+        **({"map_file": args.map.as_posix()} if args.map else {}),
         "environment": {
             "cpu": cpu_name(),
             "logical_cpus": os.cpu_count(),
