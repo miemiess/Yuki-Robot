@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "name": "wait_vs_detour",
+  "description": "Official deliverable #7: wait, detour or hold safely, decided by ETA. clearing_time_s is an assumed input; null means unknown.",
+  "map": "../maps/sample_fab.json",
+  "robots": "../robot_classes/micron_placeholder.json",
+  "cases": [
+    {
+      "id": "short_clearing_wait",
+      "title": "Trunk blocked for 8 s: waiting is faster",
+      "robot": "class_b", "start": "A2", "arrived_from": "A1", "goal": "G1",
+      "blockages": [{"edge": ["A2", "A3"], "clearing_time_s": 8}],
+      "expected": {"action": "WAIT"}
+    },
+    {
+      "id": "long_clearing_detour",
+      "title": "Trunk blocked for 45 s: the slow bypass is faster",
+      "robot": "class_b", "start": "A2", "arrived_from": "A1", "goal": "G1",
+      "blockages": [{"edge": ["A2", "A3"], "clearing_time_s": 45}],
+      "expected": {"action": "DETOUR", "path": ["A2", "P1", "P2", "A3", "A4", "G1"]}
+    },
+    {
+      "id": "all_blocked_safe_hold",
+      "title": "Every west-east aisle blocked, clearing time unknown",
+      "robot": "class_b", "start": "A2", "arrived_from": "A1", "goal": "G1",
+      "blockages": [
+        {"edge": ["A2", "A3"], "clearing_time_s": null},
+        {"edge": ["P1", "P2"], "clearing_time_s": null},
+        {"edge": ["M2", "M3"], "clearing_time_s": null},
+        {"edge": ["N2", "N3"], "clearing_time_s": null}
+      ],
+      "expected": {"action": "SAFE_HOLD"}
+    }
+  ]
+}
