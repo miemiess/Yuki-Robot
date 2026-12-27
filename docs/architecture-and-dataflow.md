@@ -16,10 +16,10 @@
    - 所有求解计时严格限定在纯搜索与路径回溯区间（`time.perf_counter_ns()`），与地图解析、约束预计算、日志打印及 UI 渲染完全隔离，直接服务现场计算速度评测。
 2. **评测基准与回归测试层（Benchmark & Verification Layer，`benchmarks/`、`tests/`）**：
    - 统一对比框架 [`benchmarks/run_all.py`](../benchmarks/run_all.py) 在同一张约束状态图、同一时间代价模型上执行三算法一致性强校验（若任一场景或随机查询的旅行时间或决策不一致立即报错中止），输出 P50（Typical）与 P100（Worst-case）纯求解耗时。
-   - 53 项标准库 `unittest` 自动化测试覆盖图加载校验、空间约束、三算法最优性、D\* Lite 增量修复一致性、Wait-vs-Detour 决策及 CLI 边界条件。
+   - 113 项标准库 `unittest` 自动化测试覆盖图加载校验、空间约束、三算法最优性、D\* Lite 增量修复一致性、Wait-vs-Detour 决策及 CLI 边界条件。
 3. **零依赖 2D 交互可视化层（Offline-Ready 2D Visualiser，`simulation/index.html`）**：
    - 单文件原生 HTML5 Canvas + Vanilla JavaScript，零网络依赖、零框架构建依赖，支持在普通笔记本上离线演示 3 类占位车型 + Yuki 扩展车型切换、任意起终点点选、三算法对比、动态封堵注入与清障时间滑块调节。
-   - **现状透明声明**：v0.1 阶段网页前端内置独立的浏览器端 JS 求解器、独立示例图（18 节点 / 22 巷道）与较大号占位车型参数；与 Python 核心的统一本地 HTTP 桥接（`planner/server.py`）已规划于 WBS `C3`，确保决赛前 CLI 与 Web 端输出 100% 同源一致。
+   - **现状透明声明**：网页默认使用内置 JS 求解器、独立示例图（18 节点 / 22 巷道）与较大号占位车型参数。启动 [`planner/server.py`](../planner/server.py) 后可切换到 Python 核心，服务默认加载与网页相同的 [`web_demo.json` 地图](../configs/maps/web_demo.json)和[车型](../configs/robot_classes/web_demo.json)，此时网页与 CLI 使用同一套求解代码。内置 JS 计入转弯时间，Python 核心不计入，因此两种模式的 ETA 和路线可能不同。
 4. **可选模块化底盘 / ROS 2 扩展演示层（Optional Modular Chassis & ROS 2 Showcase Layer，WBS `F1`–`F4`）**：
    - 严格处于核心竞赛软件之外的松耦合可选加演层，复用历史机器人底盘参考资料（如 [`hardware/cad/solo-r41-dd/`](../hardware/cad/solo-r41-dd/README.md) 3D 装配查看器与后续 ROS 2 Jazzy 封装），仅用于在主线软件冻结后展示抽象路径如何下发到单车（`1×1`）与双车协同（`1×2`）实体或仿真载体，**绝不构成主线运行依赖**。
 
@@ -67,12 +67,12 @@ flowchart LR
     subgraph OUT["5. Dispatch, Visualisation & Profiling / 下发、可视化与测速"]
         CLI["cli.py<br/>中英文本 / 严格 JSON 输出"]
         BM["benchmarks/run_all.py<br/>perf_counter_ns 隔离计时<br/>P50 / P100 + CSV/JSON/MD"]
-        VIS["simulation/index.html<br/>离线 2D 交互可视化<br/>(WBS C3 接入统一桥接)"]
+        VIS["simulation/index.html<br/>离线 2D 交互可视化<br/>(可经 planner/server.py 调用核心)"]
         OPT["Optional ROS 2 / Chassis Layer<br/>可选模块化底盘 / ROS 2 扩展演示层"]
         DEC --> CLI
         EXP --> CLI
         DEC --> BM
-        ALG -. "WBS C3 桥接" .-> VIS
+        DEC -. "planner/server.py 本地 JSON 接口" .-> VIS
         DEC -. "可选加演 (WBS F1-F4)" .-> OPT
     end
 ```
@@ -100,7 +100,7 @@ flowchart LR
 | 命令行入口 | [`planner/cli.py`](../planner/cli.py) | `build_parser`, `main`（`python -m planner.cli`） | 支持任意起终点、初始朝向、多障碍注入、三算法切换、中英文本与严格 JSON 输出（退出码 `0`/`1`/`2`） | `#2`, `#6`, `#7` |
 | 合成配置与场景库 | [`configs/maps/sample_fab.json`](../configs/maps/sample_fab.json)<br>[`configs/robot_classes/micron_placeholder.json`](../configs/robot_classes/micron_placeholder.json)<br>[`configs/scenarios/rejected_shortest.json`](../configs/scenarios/rejected_shortest.json)<br>[`configs/scenarios/wait_vs_detour.json`](../configs/scenarios/wait_vs_detour.json) | 21 节点 / 32 边合成厂区图、5 组占位/示例车型、5 个最短路拒收用例、3 个等待/绕行用例 | 2/18 官方题包发布前的可复现测试基线（所有 Micron 占位参数均显式标记） | `#2`, `#6`, `#7`, `#8` |
 | 基准与实测结果 | [`benchmarks/run_all.py`](../benchmarks/run_all.py)<br>[`benchmarks/results/latest.md`](../benchmarks/results/latest.md) · [`.csv`](../benchmarks/results/latest.csv) · [`.json`](../benchmarks/results/latest.json) | `scenario_rows`, `random_suite`, `grid_map(30, seed)` | 隔离计时并输出场景 + 随机查询（21 节点图 & 900 节点网格）P50/P100 实测报告 | `#3`, `#5` |
-| 自动化测试套件 | [`tests/test_map_loader.py`](../tests/test_map_loader.py) · [`test_constraints.py`](../tests/test_constraints.py) · [`test_algorithms.py`](../tests/test_algorithms.py) · [`test_decision.py`](../tests/test_decision.py) · [`test_cli.py`](../tests/test_cli.py) | 53 项标准库 `unittest` 用例 | 覆盖全节点对穷举 Oracle 一致性、D\* Lite 随机变更序列、约束边界、决策公式及 CLI 退出码 | `#2`, `#3`, `#6`, `#7`, `#8` |
+| 自动化测试套件 | [`tests/test_map_loader.py`](../tests/test_map_loader.py) · [`test_constraints.py`](../tests/test_constraints.py) · [`test_algorithms.py`](../tests/test_algorithms.py) · [`test_decision.py`](../tests/test_decision.py) · [`test_cli.py`](../tests/test_cli.py) | 113 项标准库 `unittest` 用例 | 覆盖全节点对穷举 Oracle 一致性、D\* Lite 随机变更序列、约束边界、决策公式及 CLI 退出码 | `#2`, `#3`, `#6`, `#7`, `#8` |
 | 离线 2D 交互演示 | [`simulation/index.html`](../simulation/index.html) | 零依赖单文件 HTML5 Canvas + JS | 3 类占位车型 + Yuki 扩展车型、3 组评委预设、任意起终点点击、动态障碍与清障时间交互 | `#4` |
 
 ---
@@ -254,4 +254,4 @@ flowchart LR
    - 若官方规定**单向巷道（One-way Aisles）**：只需在 `Edge` 增加 `directed: bool` 字段并在 `PlanningGraph.__init__` 仅生成单向状态 `(u -> v)`，下游三算法天然基于有向邻接表 `succ` / `pred` 运行，零逻辑破坏。
    - 若官方规定**最小转弯半径 / 离散朝向代价**：可直接在 `ConstraintValidator.check_turn()` 补充半径/曲率判据，或按 WBS `A5` 在 `PlanningGraph` 之上引入带转弯时间惩罚的边权模型。
    - 若官方下发**动态区域障碍（多边形临时封堵）**：可在适配器中将受影响边映射为 `Blockage` 列表，直接复用现有 `decide()` 与多障碍等待排序机制。
-3. **CLI 与 Web 前端同源统一（WBS `C3`）**：后续轻量本地服务（`planner/server.py`，纯 Python 标准库 `http.server`）直接调用 `PlanningGraph`、`explain_shortest()` 与 `decide()` 并输出与 `--json` 完全相同的 Schema，彻底消除 v0.1 中网页内置 JS 与 Python 核心之间的参数差异。
+3. **CLI 与 Web 前端同源统一（WBS `C3`）**：轻量本地服务（[`planner/server.py`](../planner/server.py)，纯 Python 标准库 `http.server`）直接调用 `PlanningGraph`、`explain_shortest()` 与 `decide()`，其中 `decision` 与 `geometric_shortest` 沿用 CLI `--json` 的字段。接入官方地图时，需同时更新网页内置地图与 `web_demo.json`，[`tests/test_web_bridge.py`](../tests/test_web_bridge.py) 会检查两者一致。

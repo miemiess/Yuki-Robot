@@ -131,7 +131,7 @@ python -m planner.cli --robot class_a --start S2 --goal G2 --lang zh
 python -m unittest tests.test_constraints -v
 ```
 
-> 网页可视化对照：离线打开 [`simulation/index.html`](../../simulation/index.html) 后，预设按钮 1（窄巷拒收）以及工具栏中的“紧转角拒因”“禁行区拒因”快捷按钮亦可直观演示三类拒因（注：v0.1 网页前端使用独立示例图与较大号占位车型，具体数值与上表 CLI 略有不同，将在 WBS `C3` 统一接口后对齐）。
+> 网页可视化对照：离线打开 [`simulation/index.html`](../../simulation/index.html) 后，预设按钮 1（窄巷拒收）以及工具栏中的“紧转角拒因”“禁行区拒因”快捷按钮亦可直观演示三类拒因（注：网页使用独立示例图与较大号占位车型，数值与上表不同；CLI 指定 `configs/maps/web_demo.json` 与 `configs/robot_classes/web_demo.json` 即可复现网页 Python 核心模式的结果）。
 
 ---
 

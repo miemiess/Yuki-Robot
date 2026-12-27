@@ -106,7 +106,7 @@
 - **分配时间**：`8:18 – 9:00`（42 s）
 - **对应交付物**：`#8`（能力、约束、工具、数据源、局限与 OSI 合规）
 - **中文核心要点**：
-  - **零第三方限制的纯轻量工具链**：核心求解器与 53 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
+  - **零第三方限制的纯轻量工具链**：核心求解器与 113 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
   - **数据透明与边界清晰**：明确区分合成占位参数与 2/18 后官方题包；所有规划算法、约束引擎与基准均为 NAISC 2027 原创增量。
   - **诚实列出 4 项已知局限及缓解方案**：单车视角不含多车 MAPF（待 2/18 确认是否扩展）、$T_{\text{clear}}$ 为显式输入参数（后续可结合概率期望 ETA 扩展）、当前起终点绑定拓扑节点（可按需加最近边投影）、D\* Lite 纯 Python 常数开销高于 A\*（大规模图可通过紧凑结构或 Cython/C++ 扩展优化）。
 - **建议视觉元素 / 图表来源**：4 象限精简卡片（Capabilities / Zero-Dependency Stack / Data Provenance / Limitations & Roadmap），数据源 [`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md)。
@@ -128,7 +128,7 @@
 - **中文核心要点**：
   - 3 条 Takeaway 精准呼应美光三大评审维度：
     1. **Sound & Explainable**：入边朝向状态图 + 精确转角扫掠与拒收解释 + 量化 ETA Wait-vs-Detour；
-    2. **Fast & Verified**：纯求解毫秒级响应，三算法同图一致性 53 项测试全绿，计时严格隔离；
+    2. **Fast & Verified**：纯求解毫秒级响应，113 项测试全绿，含三算法同图一致性，计时严格隔离；
     3. **Ready & Extensible**：零外部依赖离线即跑，非侵入式适配器就绪迎接官方地图，支持向可选模块化底盘/ROS 2 平滑延展。
   - 屏幕底部保留“随时欢迎评委现场指定新起终点或注入新障碍”的互动邀请。
 - **建议视觉元素 / 图表来源**：核心交付物 `#1`–`#8` 全绿勾选总览条 + 仓库二维码/离线演示快捷入口提示。
@@ -160,4 +160,4 @@
 | **Q4** | *How do you guarantee the reported solve time doesn't hide rendering or precomputation overhead?* | 考察测速口径透明度 | `benchmarks/run_all.py` 使用 `time.perf_counter_ns()` 严格包裹纯搜索与路径提取，与文件加载、渲染完全隔离；每图每车型一次的约束状态图构建耗时（`3.233 ms` / `38.888 ms`）亦单独透明列出，不藏匿成本。 | [`benchmarks/run_all.py`](../../benchmarks/run_all.py) |
 | **Q5** | *How does your planner handle a 10× larger fab map or multi-robot traffic?* | 考察可扩展性与局限认知 | 单车图搜索受益于预剪枝整数索引与紧致启发式，A\* 900 节点图仅 `0.406 ms`；面对万级节点可叠加分层路网（Hierarchical A\*）与局部增量修复。多车冲突消解（MAPF，如 CBS / 时空 A\*）当前明确列为范围外局限，若 2/18 规则要求可在现有时间边图上扩展时间维状态。 | [`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md) |
 | **Q6** | *Why does a straight-feasible corridor still get rejected at corners, and how did you avoid missing legal routes?* | 考察空间约束建模深度 | 矩形车体转弯时扫掠包络大于直行宽度（90° 时达对角线 $D_{\text{turn}}$）；我们采用**入边朝向状态图 `(u -> v)`**，因此规划器能拒绝 `A2>A3>G3` 紧转角，同时自动发现从北侧 `N3→M3→G3` 直线进入 `G3` 的合法路线，既安全又不漏解。 | [`planner/graph.py`](../../planner/graph.py)、[`spatial-constraints-analysis.md`](../reports/spatial-constraints-analysis.md) |
-| **Q7** | *Are your Python planner and web visualiser currently using the exact same parameters?* | 考察诚实度与工程管理 | 坦诚说明：当前 v0.1 中 Python 核心与离线网页原型各自独立运行以便并行开发与无服务演示，两者在合成图与占位尺寸上存在差异；团队已立项 WBS `C3`（纯标准库本地 HTTP/JSON 桥接），在接入 2/18 官方地图前实现 100% 同源统一。 | [`README.md`](../../README.md)、[`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md) |
+| **Q7** | *Are your Python planner and web visualiser currently using the exact same parameters?* | 考察诚实度与工程管理 | 坦诚说明：网页可通过本地 JSON 服务直接使用 Python 核心，地图与车型参数一致，并有测试检查；未启动服务时使用内置 JS 求解器离线演示。内置求解器计入转弯时间，Python 核心不计入，两种模式的 ETA 可能不同。 | [`README.md`](../../README.md)、[`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md) |

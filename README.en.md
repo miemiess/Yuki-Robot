@@ -5,7 +5,7 @@
 > **NAISC 2027 · Local Track 03 (Micron Technology)**
 
 **Team**: `LUCA` · `ZOEY` · `YUCHEN` · `AIKO` (3–5 members; role split near the end of this document)<br>
-**Status**: Phase 1 v0.1 ready. The Python planner core, benchmarks and bilingual interactive demo are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18.
+**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18.
 
 ---
 
@@ -55,14 +55,14 @@ flowchart LR
 
 | # | Official Micron Deliverable | Yuki Implementation & Target Path | Status |
 |---|---|---|---|
-| **1** | Architecture & dataflow presentation (map ingestion → dispatch → live replanning) | Section 2.1 + `docs/presentation/` *(planned)* | `[Planned]` |
+| **1** | Architecture & dataflow presentation (map ingestion → dispatch → live replanning) | Section 2.1 + [Architecture and dataflow (Chinese)](docs/architecture-and-dataflow.md) + [Presentation outline](docs/presentation/outline.md) | `[Drafted]` |
 | **2** | Working point-to-point planner for **3 Micron robot classes** with live arbitrary start/goal | [`planner/`](planner/) + [`configs/robot_classes/`](configs/robot_classes/) (placeholder classes) + [Development Plan (Chinese)](docs/NAISC-2027-Micron-开发计划.md) | `[v0.1 Ready]` |
-| **3** | Algorithm selection & comparative analysis (≥2 alternatives: distance, travel time, feasibility) | Section 3.1 + [`benchmarks/run_all.py`](benchmarks/run_all.py) | `[v0.1 Ready]` |
-| **4** | Visual demonstration of planning & dynamic updates upon obstacle appearance | [simulation/index.html](simulation/index.html) (live start/goal, obstacle injection, 3 algorithms) | `[v0.1 Ready]` |
-| **5** | Measured initial planning & replanning compute times (typical & worst case) | Section 3.4 + [`benchmarks/results/`](benchmarks/results/latest.md) | `[v0.1 Ready]` |
-| **6** | Spatial constraint modelling (with concrete "geometric shortest path rejected" cases) | Section 3.2 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) | `[v0.1 Ready]` |
-| **7** | Obstacle handling analysis (detour vs. wait scenarios & assumed clearing times) | Section 3.3 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) | `[v0.1 Ready]` |
-| **8** | System capabilities, constraints, tools, data sources & known limitations | Sections 4 and 5 (maintained continuously) | `[Drafted]` |
+| **3** | Algorithm selection & comparative analysis (≥2 alternatives: distance, travel time, feasibility) | Section 3.1 + [`benchmarks/run_all.py`](benchmarks/run_all.py) + [Algorithm extensions (Chinese)](docs/design/algorithm-extensions.md) | `[v0.1 Ready]` |
+| **4** | Visual demonstration of planning & dynamic updates upon obstacle appearance | [simulation/index.html](simulation/index.html) (live start/goal, obstacle injection, 3 algorithms) + [`planner/server.py`](planner/server.py) (optional Python core API) | `[v0.2 Ready]` |
+| **5** | Measured initial planning & replanning compute times (typical & worst case) | Section 3.4 + [`benchmarks/results/`](benchmarks/results/latest.md) + medium-size load-test map [`medium_fab.json`](configs/maps/medium_fab.json) | `[v0.1 Ready]` |
+| **6** | Spatial constraint modelling (with concrete "geometric shortest path rejected" cases) | Section 3.2 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) + [Spatial constraint analysis (Chinese)](docs/reports/spatial-constraints-analysis.md) | `[v0.1 Ready]` |
+| **7** | Obstacle handling analysis (detour vs. wait scenarios & assumed clearing times) | Section 3.3 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) + [Obstacle decision analysis (Chinese)](docs/reports/obstacle-decision-analysis.md) | `[v0.1 Ready]` |
+| **8** | System capabilities, constraints, tools, data sources & known limitations | Sections 4 and 5 + [System overview and limitations (Chinese)](docs/reports/system-overview-and-limitations.md) + [License and compliance audit](docs/license-and-compliance-audit.md) + [Briefing questions](docs/briefing-questions-2027-02-18.md) + continuous integration [`ci.yml`](.github/workflows/ci.yml) | `[Drafted]` |
 
 ### 2.3 Repository Structure (Current + Initial Plan)
 
@@ -71,25 +71,39 @@ Yuki/
 ├── README.md                         # Project entry (Chinese)
 ├── README.en.md                      # Project entry (English)
 ├── LICENSE                           # [TODO] Root OSI license (MIT or Apache-2.0)
+├── .github/workflows/ci.yml          # [Existing] CI: tests, CLI and benchmark smoke runs, offline asset check
 ├── simulation/
-│   └── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.1
+│   └── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.2, can use the local Python core
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
 │   ├── 方案企划.md                    # [Existing] Original modular chassis proposal
 │   ├── protocol/README.md            # [Existing] Draft communication interface
-│   └── presentation/                 # [Planned] Architecture slides & judge deck (Deliverable #1)
-├── planner/                          # [Existing] v0.1 standalone Python core planner (Deliverables #2, #3, #6, #7)
+│   ├── architecture-and-dataflow.md  # [Existing] Architecture & dataflow (Deliverable #1)
+│   ├── presentation/outline.md       # [Existing] Presentation outline (Deliverable #1)
+│   ├── design/algorithm-extensions.md  # [Existing] Heading A* & clearing-time risk (Deliverables #3, #6, #7)
+│   ├── reports/
+│   │   ├── spatial-constraints-analysis.md     # [Existing] Spatial constraints & rejected shortest paths (Deliverable #6)
+│   │   ├── obstacle-decision-analysis.md       # [Existing] Wait-vs-Detour analysis (Deliverable #7)
+│   │   └── system-overview-and-limitations.md  # [Existing] Capabilities & limitations (Deliverable #8)
+│   ├── briefing-questions-2027-02-18.md  # [Existing] Questions for the briefing
+│   └── license-and-compliance-audit.md   # [Existing] License & compliance audit
+├── planner/                          # [Existing] v0.2 standalone Python core planner (Deliverables #2, #3, #6, #7)
 │   ├── cli.py                        #   Command-line queries (python -m planner.cli)
+│   ├── server.py                     #   Local JSON API for the web demo (python -m planner.server)
 │   ├── models.py                     #   Map, robot, result data structures
 │   ├── graph.py                      #   Heading-aware search graph shared by all algorithms
 │   ├── map_loader.py                 #   Map / aisle / keep-out zone parser & adapter
 │   ├── constraints.py                #   Clearance, footprint & swept-turn feasibility checker
-│   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py
-│   └── decision.py                   #   Wait-vs-Detour ETA & clearing-time evaluator
-├── configs/                          # [Existing] v0.1 synthetic map, placeholder robot classes & scenarios
+│   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py, heading_astar.py
+│   ├── decision.py                   #   Wait-vs-Detour ETA & clearing-time evaluator
+│   └── risk_decision.py              #   Risk-weighted decision for uncertain clearing times
+├── configs/                          # [Existing] v0.2 synthetic maps, placeholder robot classes & scenarios
+│   ├── maps/                         #   sample_fab.json, medium_fab.json, web_demo.json (web demo map)
+│   ├── robot_classes/                #   micron_placeholder.json, web_demo.json (web demo robots)
+│   └── scenarios/                    #   Rejected shortest path & Wait-vs-Detour scenarios
 ├── benchmarks/                       # [Existing] v0.1 run_all.py + results/latest.{csv,json,md} (Deliverables #3, #5)
-├── tests/                            # [Existing] v0.1 unit & scenario regression tests (standard-library unittest)
+├── tests/                            # [Existing] v0.2 unit & scenario regression tests (standard-library unittest)
 ├── hardware/                         # [Existing] Reused base chassis CAD (Solo R4.1 DD / R3 DD) & PCB reviews
 ├── firmware/                         # [Existing] Reused early dual-board PlatformIO reference
 └── licenses/
@@ -109,7 +123,7 @@ All candidate planners operate on the **exact same graph / grid representation, 
 | **1. Dijkstra (Time-Cost)** | Baseline 1 (deterministic optimal baseline) | Full recomputation | Guarantees the exact time-optimal path; verifies constraint correctness; expands more nodes on large fab grids. |
 | **2. Time-Weighted A\*** | Baseline 2 (efficient heuristic search) | Full recomputation | Admissible lower-bound heuristic $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$; fewer expansions than Dijkstra with exact optimality preserved; fastest median time in v0.1. |
 | **3. D\* Lite (Incremental)** | Candidate 3 (incremental real-time replanning) | Incremental local repair | Reuses the prior search tree when local aisle blockages appear; fewer replanning expansions on the 900-node grid (P50 42 vs 86), but slower than A\* in wall-clock time in pure Python. |
-| **4. Continuous-Heading A\*** *(extension, not implemented)* | Extended candidate (heading / turning-angle constraints) | State $(x, y, \theta)$ search | v0.1 already checks swept turns for each aisle-to-aisle move; this extension would add minimum-radius or non-holonomic motion if the official specs require it. |
+| **4. Continuous-Heading A\*** *(extension, prototype)* | Extended candidate (heading / turning-angle constraints) | Full recompute | [`heading_astar.py`](planner/algorithms/heading_astar.py) uses the aisle heading as state and adds in-place turning time to the ETA; continuous headings and minimum turning radius are not implemented. It is available as a module only and is not part of the comparison below; see [Algorithm extensions (Chinese)](docs/design/algorithm-extensions.md). |
 
 **What v0.1 measured** (pure Python standard library, synthetic maps and placeholder robot classes):
 
@@ -151,7 +165,7 @@ All three algorithms return the same travel time and decision in every case; the
 | *Yuki Extension: `1×1` Solo* | `0.70 m × 0.65 m` | `0.20 m` | `1.20 m/s` | Current demo example |
 | *Yuki Extension: `1×2` Duo* | `1.90 m × 1.65 m` | `0.20 m` | `1.05 m/s` | Current demo example |
 
-> The values above come from [`micron_placeholder.json`](configs/robot_classes/micron_placeholder.json) and drive the Python planner and benchmarks. The web demo currently uses its own map and larger Class A/B/C placeholders (for example, Class B is `1.15 m × 1.45 m`), so its routes and numbers differ from the CLI and cannot be compared item by item; unifying them is task `C3`.
+> The values above come from [`micron_placeholder.json`](configs/robot_classes/micron_placeholder.json) and drive the Python planner and benchmarks. The web demo uses its own map and larger Class A/B/C placeholders (for example, Class B is `1.15 m × 1.45 m`), exported as the [`web_demo.json` map](configs/maps/web_demo.json) and [robots](configs/robot_classes/web_demo.json). With these two files, the CLI gives the same results as the web demo's Python core mode.
 
 #### Core Feasibility Rules
 
@@ -208,7 +222,7 @@ To support a transparent live speed assessment:
 
 - **Not included in solve time**: Building the constraint graph once per map and robot class takes P50 3.2 ms (`sample_fab`) and 38.9 ms (900-node grid); it is reported separately.
 - P100 is a single observed maximum and changes from run to run with system jitter.
-- The web demo shows its own in-browser solve times; those are separate from this table.
+- The web demo shows single solve times from the browser or the local Python core; those are separate from this table.
 
 ---
 
@@ -233,13 +247,13 @@ To support a transparent live speed assessment:
 
 ## 5. Capabilities, Tools, Data Sources & Known Limitations
 
-- **Current Capabilities**: Python planner with a CLI for arbitrary start/goal queries, three algorithms, aisle-width / keep-out / swept-turn checks with rejection reasons, Wait-vs-Detour decisions and P50/P100 benchmarks; bilingual offline/online 2D demo with live start/goal, obstacle injection, algorithm comparison and `1×1 / 1×2` playback.
+- **Current Capabilities**: Python planner with a CLI for arbitrary start/goal queries, three algorithms, aisle-width / keep-out / swept-turn checks with rejection reasons, Wait-vs-Detour decisions and P50/P100 benchmarks; local JSON API for the web demo; heading A\* and risk-weighted decision prototypes; bilingual offline/online 2D demo with live start/goal, obstacle injection, algorithm comparison and `1×1 / 1×2` playback.
 - **Core Stack**: Python 3.11+ (planner, benchmarks and tests use the standard library only; developed and tested on CPython 3.14), HTML5 Canvas / vanilla JS (zero-dependency offline visualiser), optional ROS 2 Jazzy (late-stage physical demo extension).
 - **Data Sources**:
-  - The v0.1 planner, benchmarks and web demo use **synthetic fab corridors and example robot footprints**, explicitly marked as placeholders.
+  - The planner, benchmarks and web demo use **synthetic fab corridors and example robot footprints**, explicitly marked as placeholders.
   - Official fab layouts, the 3 robot classes, and evaluation cases will be ingested upon release at the **2027-02-18 Micron Challenge Briefing**.
 - **Known Limitations**:
-  1. The web demo runs its own JavaScript solvers with a different map, different Class A/B/C placeholders and extra turning time; it does not call the Python planner yet (task `C3`). Official 3-class profiles are pending the briefing. Start and goal must be map nodes, not free coordinates.
+  1. The web demo runs its built-in JavaScript solvers by default and counts turning time. In Python core mode the results come from the local server and the ETA has no turning time, so ETAs and routes can differ between the two modes. If the local server runs a different map or robots, the page says so and falls back to the built-in solvers. Official 3-class profiles are pending the briefing. Start and goal must be map nodes, not free coordinates.
   2. Multi-agent dynamic traffic congestion (fleet-level MAPF) is out of initial scope unless specified at the Micron briefing; the current focus is single-query / single-formation real-time planning against dynamic obstacles.
   3. Clearing time $T_{\text{clear}}$ is treated as an explicit scenario parameter / sensitivity input rather than predicted from historical fab telemetry (unless telemetry is provided in the official pack).
   4. Physical dual-robot hardware integration (`1×2`) depends on bench safety validation and will not block software deliverables.
@@ -272,10 +286,13 @@ python -m planner.cli --robot class_c --start S1 --goal G3 --lang zh
 # 5. Block an aisle and compare waiting with detouring
 python -m planner.cli --robot class_b --start A2 --goal G1 --arrived-from A1 --block-edge A2-A3 --clearing-time 45 --algo dstar_lite
 
-# 6. Run all tests
+# 6. Start the local API, then open simulation/index.html and click "Python Core"
+python -m planner.server
+
+# 7. Run all tests
 python -m unittest discover -s tests -v
 
-# 7. Benchmark into a git-ignored folder
+# 8. Benchmark into a git-ignored folder
 python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 ```
 

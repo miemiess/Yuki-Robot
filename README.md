@@ -5,7 +5,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：Phase 1 v0.1 就绪——Python 规划核心、基准测试与中英双语交互演示已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。
 
 ---
 
@@ -55,14 +55,14 @@ flowchart LR
 
 | # | Micron 官方交付物 | Yuki 对应实现与路径 | 状态 |
 |---|---|---|---|
-| **1** | 架构与数据流展示（地图接入 → 调度 → 实时重规划） | 第 2.1 节 + `docs/presentation/`（规划中） | `[规划中]` |
+| **1** | 架构与数据流展示（地图接入 → 调度 → 实时重规划） | 第 2.1 节 + [架构与数据流](docs/architecture-and-dataflow.md) + [演示文稿大纲](docs/presentation/outline.md) | `[已起草]` |
 | **2** | 适用于 **3 类 Micron 机器人**的点到点规划器，支持现场任意起终点 | [`planner/`](planner/) + [`configs/robot_classes/`](configs/robot_classes/)（占位车型）+ [开发计划](docs/NAISC-2027-Micron-开发计划.md) | `[v0.1 就绪]` |
-| **3** | 算法选型与对比分析（≥2 种备选：距离、行驶时间、可行性） | 第 3.1 节 + [`benchmarks/run_all.py`](benchmarks/run_all.py) | `[v0.1 就绪]` |
-| **4** | 路径规划及障碍出现时动态更新的可视化演示 | [simulation/index.html](simulation/index.html)（实时起终点、障碍注入、3 种算法） | `[v0.1 就绪]` |
-| **5** | 首次规划与重规划计算耗时实测（典型与最坏情况） | 第 3.4 节 + [`benchmarks/results/`](benchmarks/results/latest.md) | `[v0.1 就绪]` |
-| **6** | 空间约束建模（含具体的“几何最短路被拒”案例） | 第 3.2 节 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) | `[v0.1 就绪]` |
-| **7** | 障碍处理分析（绕行与等待场景及假定清障时间） | 第 3.3 节 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) | `[v0.1 就绪]` |
-| **8** | 系统能力、约束、工具、数据来源与已知局限 | 第 4、5 节（持续维护） | `[已起草]` |
+| **3** | 算法选型与对比分析（≥2 种备选：距离、行驶时间、可行性） | 第 3.1 节 + [`benchmarks/run_all.py`](benchmarks/run_all.py) + [算法扩展说明](docs/design/algorithm-extensions.md) | `[v0.1 就绪]` |
+| **4** | 路径规划及障碍出现时动态更新的可视化演示 | [simulation/index.html](simulation/index.html)（实时起终点、障碍注入、3 种算法）+ [`planner/server.py`](planner/server.py)（可选 Python 核心接口） | `[v0.2 就绪]` |
+| **5** | 首次规划与重规划计算耗时实测（典型与最坏情况） | 第 3.4 节 + [`benchmarks/results/`](benchmarks/results/latest.md) + 中等规模压测地图 [`medium_fab.json`](configs/maps/medium_fab.json) | `[v0.1 就绪]` |
+| **6** | 空间约束建模（含具体的“几何最短路被拒”案例） | 第 3.2 节 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) + [空间约束分析](docs/reports/spatial-constraints-analysis.md) | `[v0.1 就绪]` |
+| **7** | 障碍处理分析（绕行与等待场景及假定清障时间） | 第 3.3 节 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) + [障碍决策分析](docs/reports/obstacle-decision-analysis.md) | `[v0.1 就绪]` |
+| **8** | 系统能力、约束、工具、数据来源与已知局限 | 第 4、5 节 + [系统说明与局限](docs/reports/system-overview-and-limitations.md) + [许可证与合规审计](docs/license-and-compliance-audit.md) + [说明会提问清单](docs/briefing-questions-2027-02-18.md) + 持续集成 [`ci.yml`](.github/workflows/ci.yml) | `[已起草]` |
 
 ### 2.3 仓库目录结构（现状 + 起步规划）
 
@@ -71,25 +71,39 @@ Yuki/
 ├── README.md                         # 项目主文档（全中文版）
 ├── README.en.md                      # 项目主文档（全英文版）
 ├── LICENSE                           # [待办] 根目录 OSI 许可证（MIT 或 Apache-2.0）
+├── .github/workflows/ci.yml          # [现有] 持续集成：测试、命令行与基准冒烟、离线资源检查
 ├── simulation/
-│   └── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.1
+│   └── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [现有] 任务拆解（WBS）与角色认领表
 │   ├── 方案企划.md                    # [现有] 原始模块化底盘企划
 │   ├── protocol/README.md            # [现有] 通信接口草案
-│   └── presentation/                 # [规划中] 架构幻灯片与评委答辩材料（交付物 #1）
-├── planner/                          # [现有] v0.1 独立 Python 规划核心（交付物 #2、#3、#6、#7）
+│   ├── architecture-and-dataflow.md  # [现有] 架构与数据流说明（交付物 #1）
+│   ├── presentation/outline.md       # [现有] 演示文稿大纲（交付物 #1）
+│   ├── design/algorithm-extensions.md  # [现有] 航向 A* 与清障风险决策（交付物 #3、#6、#7）
+│   ├── reports/
+│   │   ├── spatial-constraints-analysis.md     # [现有] 空间约束与最短路被拒案例（交付物 #6）
+│   │   ├── obstacle-decision-analysis.md       # [现有] 等待/绕行分析（交付物 #7）
+│   │   └── system-overview-and-limitations.md  # [现有] 系统能力与局限（交付物 #8）
+│   ├── briefing-questions-2027-02-18.md  # [现有] 说明会提问清单
+│   └── license-and-compliance-audit.md   # [现有] 许可证与合规审计
+├── planner/                          # [现有] v0.2 独立 Python 规划核心（交付物 #2、#3、#6、#7）
 │   ├── cli.py                        #   命令行查询（python -m planner.cli）
+│   ├── server.py                     #   本地 JSON 接口，供网页演示调用（python -m planner.server）
 │   ├── models.py                     #   地图、机器人、结果数据结构
 │   ├── graph.py                      #   所有算法共用的带朝向搜索图
 │   ├── map_loader.py                 #   地图 / 巷道 / 禁行区解析与适配
 │   ├── constraints.py                #   净距、车体投影与转弯扫掠可行性检查
-│   ├── algorithms/                   #   dijkstra.py、astar.py、dstar_lite.py
-│   └── decision.py                   #   等待/绕行 ETA 与清障时间评估
-├── configs/                          # [现有] v0.1 合成地图、占位车型与场景
+│   ├── algorithms/                   #   dijkstra.py、astar.py、dstar_lite.py、heading_astar.py
+│   ├── decision.py                   #   等待/绕行 ETA 与清障时间评估
+│   └── risk_decision.py              #   清障时间不确定时的风险加权决策
+├── configs/                          # [现有] v0.2 合成地图、占位车型与场景
+│   ├── maps/                         #   sample_fab.json、medium_fab.json、web_demo.json（网页地图）
+│   ├── robot_classes/                #   micron_placeholder.json、web_demo.json（网页车型）
+│   └── scenarios/                    #   最短路被拒、等待/绕行场景
 ├── benchmarks/                       # [现有] v0.1 run_all.py + results/latest.{csv,json,md}（交付物 #3、#5）
-├── tests/                            # [现有] v0.1 单元与场景回归测试（标准库 unittest）
+├── tests/                            # [现有] v0.2 单元与场景回归测试（标准库 unittest）
 ├── hardware/                         # [现有] 复用的底盘 CAD（Solo R4.1 DD / R3 DD）与 PCB 评审资料
 ├── firmware/                         # [现有] 复用的早期双板 PlatformIO 参考
 └── licenses/
@@ -109,7 +123,7 @@ Yuki/
 | **1. Dijkstra（时间代价）** | 基线 1（确定性最优基线） | 全量重算 | 保证精确的时间最优路径；用于验证约束正确性；在大型晶圆厂网格上展开节点更多。 |
 | **2. 时间加权 A\*** | 基线 2（高效启发式搜索） | 全量重算 | 可采纳的下界启发函数 $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$；展开数少于 Dijkstra 且保持精确最优；v0.1 中位耗时最快。 |
 | **3. D\* Lite（增量）** | 候选 3（增量实时重规划） | 局部增量修复 | 局部巷道封堵时复用先前的搜索树；在 900 节点网格上重规划展开更少（P50 42 对 86），但纯 Python 下墙钟耗时慢于 A\*。 |
-| **4. 连续朝向 A\***（扩展，未实现） | 扩展候选（带朝向/转角约束） | 状态 $(x, y, \theta)$ 搜索 | v0.1 已对每次巷道间转移做转弯扫掠检查；若官方规格要求，此扩展将加入最小转弯半径或非完整约束运动。 |
+| **4. 连续朝向 A\***（扩展，原型） | 扩展候选（带朝向/转角约束） | 全量重算 | [`heading_astar.py`](planner/algorithms/heading_astar.py) 以巷道航向为状态，并把原地转弯时间计入 ETA；连续航向与最小转弯半径尚未实现。只能通过模块调用，不参与下方对比，见[算法扩展说明](docs/design/algorithm-extensions.md)。 |
 
 **v0.1 实测结论**（纯 Python 标准库，合成地图 + 占位车型）：
 
@@ -151,7 +165,7 @@ Yuki/
 | *Yuki 扩展：`1×1` 单机* | `0.70 m × 0.65 m` | `0.20 m` | `1.20 m/s` | 当前演示示例 |
 | *Yuki 扩展：`1×2` 双机* | `1.90 m × 1.65 m` | `0.20 m` | `1.05 m/s` | 当前演示示例 |
 
-> 以上数值来自 [`micron_placeholder.json`](configs/robot_classes/micron_placeholder.json)，用于驱动 Python 规划器与基准测试。网页演示目前使用另一套地图和尺寸更大的 A/B/C 类占位车型（例如 B 类为 `1.15 m × 1.45 m`），因此其路线与数值和 CLI 不同，不能逐项对照；统一工作见任务 `C3`。
+> 以上数值来自 [`micron_placeholder.json`](configs/robot_classes/micron_placeholder.json)，用于驱动 Python 规划器与基准测试。网页演示使用另一套地图和尺寸更大的 A/B/C 类占位车型（例如 B 类为 `1.15 m × 1.45 m`），其数据已导出为 [`web_demo.json` 地图](configs/maps/web_demo.json)与[车型](configs/robot_classes/web_demo.json)。CLI 指定这两个文件后，结果与网页的 Python 核心模式一致。
 
 #### 核心可行性规则
 
@@ -208,7 +222,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 
 - **不计入求解耗时**：每张地图、每个车型只需构建一次约束图，耗时 P50 为 3.2 ms（`sample_fab`）和 38.9 ms（900 节点网格），单独统计。
 - P100 为单次观测最大值，受系统抖动影响，每次运行都会变化。
-- 网页演示显示的是浏览器内的求解耗时，与本表无关。
+- 网页演示显示的是浏览器内或本地 Python 核心的单次求解耗时，与本表无关。
 
 ---
 
@@ -233,13 +247,13 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 
 ## 5. 系统能力、工具栈、数据来源与已知局限
 
-- **当前能力**：带 CLI 的 Python 规划器，支持任意起终点查询、三种算法、带拒绝原因的巷道宽度 / 禁行区 / 转角扫掠检查、等待/绕行决策与 P50/P100 基准测试；中英双语离线/在线 2D 演示，支持实时起终点、障碍注入、算法对比与 `1×1 / 1×2` 回放。
+- **当前能力**：带 CLI 的 Python 规划器，支持任意起终点查询、三种算法、带拒绝原因的巷道宽度 / 禁行区 / 转角扫掠检查、等待/绕行决策与 P50/P100 基准测试；供网页调用的本地 JSON 接口；航向 A\* 与风险加权决策原型；中英双语离线/在线 2D 演示，支持实时起终点、障碍注入、算法对比与 `1×1 / 1×2` 回放。
 - **核心技术栈**：Python 3.11+（规划器、基准与测试仅使用标准库；在 CPython 3.14 上开发与测试）、HTML5 Canvas / 原生 JS（零依赖离线可视化）、可选 ROS 2 Jazzy（后期实机演示扩展）。
 - **数据来源**：
-  - v0.1 规划器、基准测试与网页演示使用**合成的晶圆厂巷道与示例机器人尺寸**，均明确标注为占位数据。
+  - 规划器、基准测试与网页演示使用**合成的晶圆厂巷道与示例机器人尺寸**，均明确标注为占位数据。
   - 官方晶圆厂布局、3 类机器人车型与评测案例将在 **2027-02-18 Micron 赛题说明会**发布后接入。
 - **已知局限**：
-  1. 网页演示运行自己的 JavaScript 求解器，使用不同的地图、不同的 A/B/C 类占位车型并计入额外转弯时间，尚未调用 Python 规划器（任务 `C3`）。官方三类车型配置待说明会发布。起点和终点必须是地图节点，不支持自由坐标。
+  1. 网页演示默认运行内置 JavaScript 求解器，并计入转弯时间；切换到 Python 核心后，结果来自本地服务，ETA 不含转弯时间，因此两种模式的 ETA 和路线可能不同。本地服务加载的地图或车型与网页不一致时，网页会提示并回退到内置求解器。官方三类车型配置待说明会发布。起点和终点必须是地图节点，不支持自由坐标。
   2. 多智能体动态交通拥堵（车队级 MAPF）不在初始范围内，除非 Micron 说明会另有要求；当前聚焦于面对动态障碍的单次查询 / 单编队实时规划。
   3. 清障时间 $T_{\text{clear}}$ 作为显式的场景参数 / 敏感性输入处理，不从历史晶圆厂遥测数据预测（除非官方题包提供遥测数据）。
   4. 实体双机硬件集成（`1×2`）取决于台架安全验证，不会阻塞软件交付物。
@@ -272,10 +286,13 @@ python -m planner.cli --robot class_c --start S1 --goal G3 --lang zh
 # 5. 封堵巷道并比较等待与绕行
 python -m planner.cli --robot class_b --start A2 --goal G1 --arrived-from A1 --block-edge A2-A3 --clearing-time 45 --algo dstar_lite
 
-# 6. 运行全部测试
+# 6. 启动本地接口，再打开 simulation/index.html 并点击“Python Core”
+python -m planner.server
+
+# 7. 运行全部测试
 python -m unittest discover -s tests -v
 
-# 7. 基准测试，输出到已被 git 忽略的目录
+# 8. 基准测试，输出到已被 git 忽略的目录
 python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 ```
 
