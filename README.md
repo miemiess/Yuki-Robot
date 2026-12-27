@@ -5,7 +5,7 @@
 > **简体中文 / English Bilingual Edition** · [English Summary](README.en.md) · [Online Demo / 在线演示](https://miemiess.github.io/Yuki-Robot/?lang=en) · [中文演示](https://miemiess.github.io/Yuki-Robot/?lang=zh)
 
 **Team / 参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO` *(3–5 members / 角色分工见文末)*<br>
-**Status / 当前阶段**：Starter Architecture & Interactive Prototype Ready（起步架构与双语交互原型就绪，等待 2027-02-18 Micron Challenge Briefing 官方题包接入）
+**Status / 当前阶段**：Phase 1 v0.1 Ready: Python planner core, benchmarks & bilingual interactive demo（Python 规划核心、基准与双语交互演示 v0.1 就绪，等待 2027-02-18 Micron Challenge Briefing 官方题包接入）
 
 ---
 
@@ -17,7 +17,7 @@ In semiconductor fab-like facilities, geometric shortest paths frequently fail d
 
 - **Algorithmic Novelty & Soundness（算法新颖性与严谨性）**：Unified multi-class spatial constraint checking (aisle width, keep-out zones, bilateral safety clearance, and swept turning envelope) combined with multi-algorithm benchmarking (**Dijkstra**, **Time-Weighted A\***, **D\* Lite** incremental replanning) and ETA-based **Wait-vs-Detour** decision modeling.
 - **Presentation & Visualisation（展示与可视化效果）**：Zero-dependency bilingual interactive 2D web visualiser (runs offline on any standard laptop) paired with optional 3D CAD / physical modular two-wheel-legged robot (`Solo R4.1 DD`) validation, illustrating how abstract fab path planning translates onto real AMR chassis and cooperative `1×2` payload transport.
-- **Live Calculation Speed（现场实测计算速度）**：Standalone lightweight planner engine decoupled from UI rendering, designed for sub-10 ms typical initial planning and low-latency live replanning under judge-selected arbitrary `(start, goal)` queries and live obstacle injection.
+- **Live Calculation Speed（现场实测计算速度）**：Standalone lightweight planner engine decoupled from UI rendering, measured at P50 0.41 ms initial planning and 0.13 ms replanning (A\*, synthetic 900-node grid, see Section 3.4), built for judge-selected arbitrary `(start, goal)` queries and live obstacle injection.
 
 > **Standalone-First Principle（独立软件优先）**：Core competition software runs natively on a standard laptop with **zero hardware, zero ROS 2, and zero internet dependency**. Physical robot / ROS 2 integration is an optional showcase layer built strictly on top of the same planner core.
 
@@ -56,12 +56,12 @@ flowchart LR
 | # | Official Micron Deliverable / 官方交付物 | Yuki Implementation & Target Path / 对应模块与路径 | Status / 状态 |
 |---|---|---|---|
 | **1** | Architecture & dataflow presentation (map ingestion → dispatch → live replanning) | Section 2.1 + `docs/presentation/` *(Planned)* | `[Planned]` |
-| **2** | Working point-to-point planner for **3 Micron robot classes** with live arbitrary start/goal | `planner/` *(Planned)* + `configs/robot_classes/` *(Planned)* + [Dev Plan](docs/NAISC-2027-Micron-开发计划.md) | `[In Design]` |
-| **3** | Algorithm selection & comparative analysis (≥2 alternatives: distance, travel time, feasibility) | Section 3.1 + `benchmarks/algo_compare/` *(Planned)* | `[In Design]` |
-| **4** | Visual demonstration of planning & dynamic updates upon obstacle appearance | [simulation/index.html](simulation/index.html) + upgraded live-query UI *(Planned)* | `[Prototype Ready]` |
-| **5** | Measured initial planning & replanning compute times (typical & worst-case) | Section 3.4 + `benchmarks/timing/` *(Planned)* | `[Planned]` |
-| **6** | Spatial constraint modelling (with concrete "geometric shortest path rejected" cases) | Section 3.2 + `configs/scenarios/rejected_shortest/` *(Planned)* | `[Prototype Ready]` |
-| **7** | Obstacle handling analysis (detour vs. wait scenarios & assumed clearing times) | Section 3.3 + `configs/scenarios/wait_vs_detour/` *(Planned)* | `[Prototype Ready]` |
+| **2** | Working point-to-point planner for **3 Micron robot classes** with live arbitrary start/goal | [`planner/`](planner/) + [`configs/robot_classes/`](configs/robot_classes/) (placeholder classes) + [Dev Plan](docs/NAISC-2027-Micron-开发计划.md) | `[v0.1 Ready]` |
+| **3** | Algorithm selection & comparative analysis (≥2 alternatives: distance, travel time, feasibility) | Section 3.1 + [`benchmarks/run_all.py`](benchmarks/run_all.py) | `[v0.1 Ready]` |
+| **4** | Visual demonstration of planning & dynamic updates upon obstacle appearance | [simulation/index.html](simulation/index.html) (live start/goal, obstacle injection, 3 algorithms) | `[v0.1 Ready]` |
+| **5** | Measured initial planning & replanning compute times (typical & worst-case) | Section 3.4 + [`benchmarks/results/`](benchmarks/results/latest.md) | `[v0.1 Ready]` |
+| **6** | Spatial constraint modelling (with concrete "geometric shortest path rejected" cases) | Section 3.2 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) | `[v0.1 Ready]` |
+| **7** | Obstacle handling analysis (detour vs. wait scenarios & assumed clearing times) | Section 3.3 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) | `[v0.1 Ready]` |
 | **8** | System capabilities, constraints, tools, data sources & known limitations | Section 4 & Section 5 (maintained continuously) | `[Drafted]` |
 
 ### 2.3 Repository Structure | 仓库目录结构（现状 + 起步规划）
@@ -72,21 +72,24 @@ Yuki/
 ├── README.en.md                      # Concise English summary / 英文简介
 ├── LICENSE                           # [TODO] Root OSI license (MIT or Apache-2.0)
 ├── simulation/
-│   └── index.html                    # [Existing] Zero-dependency bilingual 2D prototype
+│   └── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.1
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
 │   ├── 方案企划.md                    # [Existing] Original modular chassis proposal
 │   ├── protocol/README.md            # [Existing] Draft communication interface
 │   └── presentation/                 # [Planned] Architecture slides & judge deck (Deliverable #1)
-├── planner/                          # [Planned] Standalone Python core planner (Deliverables #2, #3, #6, #7)
+├── planner/                          # [Existing] v0.1 standalone Python core planner (Deliverables #2, #3, #6, #7)
+│   ├── cli.py                        #   Command-line queries (python -m planner.cli)
+│   ├── models.py                     #   Map, robot, result data structures
+│   ├── graph.py                      #   Heading-aware search graph shared by all algorithms
 │   ├── map_loader.py                 #   Map / aisle / keep-out zone parser & adapter
 │   ├── constraints.py                #   Clearance, footprint & swept-turn feasibility checker
 │   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py
 │   └── decision.py                   #   Wait-vs-Detour ETA & clearing-time evaluator
-├── configs/                          # [Planned] Official Micron maps, 3 robot classes & test cases
-├── benchmarks/                       # [Planned] Reproducible timing & algorithm comparison scripts (Deliverables #3, #5)
-├── tests/                            # [Planned] Automated unit & scenario regression tests
+├── configs/                          # [Existing] v0.1 synthetic map, placeholder robot classes & scenarios
+├── benchmarks/                       # [Existing] v0.1 run_all.py + results/latest.{csv,json,md} (Deliverables #3, #5)
+├── tests/                            # [Existing] v0.1 unit & scenario regression tests (standard-library unittest)
 ├── hardware/                         # [Existing] Reused base chassis CAD (Solo R4.1 DD / R3 DD) & PCB reviews
 ├── firmware/                         # [Existing] Reused early dual-board PlatformIO reference
 └── licenses/
@@ -97,35 +100,57 @@ Yuki/
 
 ## 3. Algorithm Roadmap, Constraints & Benchmarking | 算法路线、空间约束与耗时基准
 
-### 3.1 Multi-Algorithm Comparison Plan (≥3 Candidates) | 算法选型与对比规划
+### 3.1 Multi-Algorithm Comparison (3 Implemented) | 算法选型与实测对比
 
 All candidate planners operate on the **exact same graph / grid representation, spatial feasibility validator, and travel-time cost model** to ensure fair comparison:
 
 | Candidate Algorithm / 备选算法 | Role / 定位 | Replanning Strategy / 重规划方式 | Expected Strengths & Trade-offs / 预期特点与权衡 |
 |---|---|---|---|
 | **1. Dijkstra (Time-Cost)** | Baseline 1（确定性最优基线） | Full recomputation（全量重算） | Guarantees exact time-optimal path; verifies constraint correctness; expands more nodes on large fab grids. |
-| **2. Time-Weighted A\*** | Baseline 2（高效启发式搜索） | Full recomputation（全量重算） | Admissible lower-bound heuristic $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$; significantly fewer expansions with exact optimality preserved. |
-| **3. D\* Lite (Incremental)** | Candidate 3（增量实时重规划） | Incremental local repair（局部增量修复） | Reuses prior search tree when local aisle blockages appear; target winner for fast live replanning on dense maps (validated empirically against full A\*). |
-| **4. Heading-Aware / Swept-Turn A\*** *(Extension)* | Extended Candidate（带朝向/转角约束） | State $(x, y, \theta)$ search | Explicitly models non-holonomic or wide-payload corner sweeping when official Micron specs require turning radius constraints. |
+| **2. Time-Weighted A\*** | Baseline 2（高效启发式搜索） | Full recomputation（全量重算） | Admissible lower-bound heuristic $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$; fewer expansions than Dijkstra with exact optimality preserved; fastest median time in v0.1. |
+| **3. D\* Lite (Incremental)** | Candidate 3（增量实时重规划） | Incremental local repair（局部增量修复） | Reuses prior search tree when local aisle blockages appear; fewer replanning expansions on the 900-node grid (P50 42 vs 86), but slower than A\* in wall-clock time in pure Python. |
+| **4. Continuous-Heading A\*** *(Extension, not implemented)* | Extended Candidate（带朝向/转角约束） | State $(x, y, \theta)$ search | v0.1 already checks swept turns per aisle-to-aisle move; this extension would add minimum-radius or non-holonomic motion if the official specs require it. |
 
-**Comparison Matrix Template (to be populated with measured data / 实测后填入)：**
+**What v0.1 measured / v0.1 实测结论**（纯 Python 标准库，合成地图 + 占位车型）：
 
-| Scenario / 场景 | Algorithm / 算法 | Path Distance (m) | Travel Time (s) | Feasible? / 可行性 | Initial Plan (ms) | Replan (ms) |
-|---|---|---:|---:|---|---:|---:|
-| Narrow Aisle Rejection *(Placeholder)* | Dijkstra / A\* / D\* Lite | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| Mid-Route Blockage — Short Wait *(Placeholder)* | Dijkstra / A\* / D\* Lite | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| Mid-Route Blockage — Long Detour *(Placeholder)* | Dijkstra / A\* / D\* Lite | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
+- **Time-Weighted A\* has the lowest median wall-clock time** for both initial planning and replanning, on the 21-node sample map and on the 900-node grid. It is the current default (`--algo astar`). / A\* 在 21 节点示例图与 900 节点网格上，首次规划与重规划的 P50 墙钟耗时均最低，因此是当前默认算法。
+- **D\* Lite expands fewer states when replanning on the 900-node grid** (P50 42 vs 86 for A\*), yet takes longer (0.289 ms vs 0.130 ms) because each repaired state costs more queue and `rhs` bookkeeping in pure Python. On the 21-node map it also expands more states than A\* (16 vs 11). / D\* Lite 仅在 900 节点图上重规划展开更少，墙钟耗时仍高于 A\*；在 21 节点图上展开数也更多。
+- These are medians. Dijkstra is sometimes faster than A\*: by a few microseconds of P50 in single scenarios, and in the P100 column, which is noisy. The final solver choice waits for the official map (task `A7`). / 以上为中位数结论；个别场景及 P100 中 Dijkstra 可能更快。最终选型待官方地图实测。
+
+**Comparison Matrix / 对比矩阵** (`sample_fab`, 100 repeats per case, P50 / P100 in ms; synthetic map, placeholder robot classes / 合成地图 + 占位车型)：
+
+| Scenario / 场景 | Algorithm / 算法 | Path Distance (m) | Travel Time (s) | ETA incl. waiting (s) | Feasible? / 可行性 | Initial Plan P50 / P100 (ms) | Replan P50 / P100 (ms) |
+|---|---|---:|---:|---:|---|---:|---:|
+| Narrow aisle rejection / 窄巷拒收 (Class C, `S3→G2`) | Dijkstra | 56.00 | 70.00 | 70.00 | Yes | 0.022 / 0.063 | — |
+| Narrow aisle rejection / 窄巷拒收 (Class C, `S3→G2`) | A\* | 56.00 | 70.00 | 70.00 | Yes | 0.028 / 0.049 | — |
+| Narrow aisle rejection / 窄巷拒收 (Class C, `S3→G2`) | D\* Lite | 56.00 | 70.00 | 70.00 | Yes | 0.075 / 0.263 | — |
+| Swept-turn rejection / 转角扫掠拒收 (Class C, `S1→G3`) | Dijkstra | 54.00 | 67.50 | 67.50 | Yes | 0.021 / 0.190 | — |
+| Swept-turn rejection / 转角扫掠拒收 (Class C, `S1→G3`) | A\* | 54.00 | 67.50 | 67.50 | Yes | 0.027 / 0.120 | — |
+| Swept-turn rejection / 转角扫掠拒收 (Class C, `S1→G3`) | D\* Lite | 54.00 | 67.50 | 67.50 | Yes | 0.057 / 0.646 | — |
+| Blockage, 8 s → `WAIT` / 短堵等待 (Class B, `A2→G1`) | Dijkstra | 24.00 | 20.00 | 28.00 | Yes | 0.013 / 0.202 | 0.025 / 0.203 |
+| Blockage, 8 s → `WAIT` / 短堵等待 (Class B, `A2→G1`) | A\* | 24.00 | 20.00 | 28.00 | Yes | 0.010 / 0.079 | 0.014 / 0.065 |
+| Blockage, 8 s → `WAIT` / 短堵等待 (Class B, `A2→G1`) | D\* Lite | 24.00 | 20.00 | 28.00 | Yes | 0.036 / 0.050 | 0.049 / 0.197 |
+| Blockage, 45 s → `DETOUR` / 长堵绕行 (Class B, `A2→G1`) | Dijkstra | 32.00 | 40.00 | 40.00 | Yes | 0.013 / 0.049 | 0.024 / 0.147 |
+| Blockage, 45 s → `DETOUR` / 长堵绕行 (Class B, `A2→G1`) | A\* | 32.00 | 40.00 | 40.00 | Yes | 0.009 / 0.083 | 0.014 / 0.021 |
+| Blockage, 45 s → `DETOUR` / 长堵绕行 (Class B, `A2→G1`) | D\* Lite | 32.00 | 40.00 | 40.00 | Yes | 0.035 / 0.063 | 0.049 / 0.167 |
+| All aisles blocked → `SAFE_HOLD` / 全封堵 (Class B, `A2→G1`) | Dijkstra | — | — | — | No | 0.013 / 0.021 | 0.015 / 0.152 |
+| All aisles blocked → `SAFE_HOLD` / 全封堵 (Class B, `A2→G1`) | A\* | — | — | — | No | 0.010 / 0.016 | 0.023 / 0.054 |
+| All aisles blocked → `SAFE_HOLD` / 全封堵 (Class B, `A2→G1`) | D\* Lite | — | — | — | No | 0.035 / 0.056 | 0.057 / 0.114 |
+
+All three algorithms return the same travel time and decision in every case; the benchmark aborts if they disagree. Full data: [`latest.md`](benchmarks/results/latest.md) · [`latest.csv`](benchmarks/results/latest.csv) · [`latest.json`](benchmarks/results/latest.json).
 
 ### 3.2 Spatial Constraint Modelling & "Shortest Path Rejected" Case | 空间约束建模与“最短路被拒绝”案例
 
 #### Supported Robot Classes (Placeholder until 2027-02-18 Micron Briefing)
 | Profile / 规格 | Footprint (W × L) | Safety Clearance (per side) | Speed Limit | Source / 来源 |
 |---|---|---|---|---|
-| **Micron Class A (Compact)** | `[TBD @ Briefing]` | `[TBD]` | `[TBD]` | Official Micron Briefing |
-| **Micron Class B (Standard)** | `[TBD @ Briefing]` | `[TBD]` | `[TBD]` | Official Micron Briefing |
-| **Micron Class C (Heavy / Wide)** | `[TBD @ Briefing]` | `[TBD]` | `[TBD]` | Official Micron Briefing |
+| **Micron Class A (Compact)** | `0.60 m × 0.80 m` | `0.15 m` | `1.50 m/s` | Team placeholder, not Micron data |
+| **Micron Class B (Standard)** | `0.80 m × 1.00 m` | `0.20 m` | `1.20 m/s` | Team placeholder, not Micron data |
+| **Micron Class C (Heavy / Wide)** | `1.30 m × 1.70 m` | `0.25 m` | `0.80 m/s` | Team placeholder, not Micron data |
 | *Yuki Extension: `1×1` Solo* | `0.70 m × 0.65 m` | `0.20 m` | `1.20 m/s` | Current demo example |
 | *Yuki Extension: `1×2` Duo* | `1.90 m × 1.65 m` | `0.20 m` | `1.05 m/s` | Current demo example |
+
+> Values above come from [`micron_placeholder.json`](configs/robot_classes/micron_placeholder.json) and drive the Python planner and benchmarks. The web demo currently uses its own map and larger Class A/B/C placeholders (for example Class B `1.15 m × 1.45 m`), so its routes and numbers differ from the CLI. / 网页演示目前使用另一套地图与占位车型，结果不能与 CLI 逐项对照；统一工作见任务 `C3`。
 
 #### Core Feasibility Rules
 1. **Aisle Clearance Constraint（巷道净宽约束）**：An edge $e$ is traversable iff $W_{\text{aisle}}(e) \ge W_{\text{robot}} + 2 c_{\text{safe}}$.
@@ -133,10 +158,13 @@ All candidate planners operate on the **exact same graph / grid representation, 
 3. **Swept Turning Envelope（转角扫掠包络约束）**：At a junction turn between edges $e_1 \to e_2$, the required swept diameter $D_{\text{turn}} = \sqrt{(W_{\text{robot}} + 2 c_{\text{safe}})^2 + (L_{\text{robot}} + 2 c_{\text{safe}})^2}$ must fit within $\min(W_{\text{aisle}}(e_1), W_{\text{aisle}}(e_2))$ (or pass polygon swept-area check for articulated/large loads).
 
 #### Concrete Example: Geometric Shortest Path Rejected（几何最短路径被拒案例）
-- **Prototype Demo Case（已在 `simulation/index.html` 可复现）**：Between the central junction and merge node, the **Narrow Shortcut (`1.35 m`)** is geometrically shortest.
-  - **Small Robot (`1×1`)**：Required width $= 0.70 + 2 \times 0.20 = 1.10\text{ m} \le 1.35\text{ m}$ → **Accepted（允许通行）**.
-  - **Wide Load (`1×2`)**：Required width $= 1.90 + 2 \times 0.20 = 2.30\text{ m} > 1.35\text{ m}$ → **Rejected (`INSUFFICIENT_AISLE_WIDTH`)**; planner automatically selects the wider Main Corridor (`3.40 m`).
-- **Planned Corner-Sweep Case（计划新增转角拒收用例）**：A wide/long vehicle fits straight inside an aisle, yet its diagonal swept envelope exceeds the 90° junction clearance → **Rejected (`SWEPT_TURN_VIOLATION`)** with explicit diagnostic reason.
+Both cases run on `sample_fab` with the placeholder Class C / 两个案例均可用 CLI 复现：
+
+- **Aisle width / 巷道净宽** — `python -m planner.cli --robot class_c --start S3 --goal G2`
+  - Geometric shortest path (40.00 m) uses the `1.35 m` shortcut `M2-M3`. Class C needs $1.30 + 2 \times 0.25 = 1.80\text{ m}$ → **Rejected (`INSUFFICIENT_AISLE_WIDTH`)**. The planner returns a feasible 56.00 m route. Class B needs 1.20 m and is accepted.
+- **Swept turn / 转角扫掠** — `python -m planner.cli --robot class_c --start S1 --goal G3`
+  - Class C fits the `2.40 m` aisle straight, but the 90° corner `A2>A3>G3` sweeps $\sqrt{1.80^2 + 2.20^2} = 2.84\text{ m}$ → **Rejected (`SWEPT_TURN_VIOLATION`)**. The planner returns a feasible 54.00 m route instead of the 30.00 m shortest one.
+- **Web demo / 网页演示**：preset 1 in [`simulation/index.html`](simulation/index.html) shows the width case, and the "Tight Turn" and "Keep-Out" buttons show the other two rejection reasons, using the web demo's own map and placeholders.
 
 ### 3.3 Dynamic Obstacle Decision: Wait vs. Detour | 障碍处理决策分析（等待 vs 绕行）
 
@@ -154,7 +182,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 |---|---|---|---|
 | Transient congestion / 短时交会拥堵 | Short ($T_{\text{clear}} < T_{\text{clear}}^*$, e.g. `8 s`) | **Wait（等待）** | Detour adds longer distance & lower speed limit; waiting reaches goal sooner. |
 | Sustained aisle blockage / 长时间设备维护封堵 | Long ($T_{\text{clear}} > T_{\text{clear}}^*$, e.g. `45 s`) | **Detour（绕行）** | Bypass corridor yields strictly lower ETA despite extra path length. |
-| All feasible aisles blocked / 全通道封堵 | Unknown / Persistent | **Infeasible / Safe Hold** | Planner explicitly reports constraint violations instead of unsafe fallback. |
+| All feasible aisles blocked / 全通道封堵 | Unknown / Persistent | **Safe Hold（`SAFE_HOLD`）** | Planner explicitly reports constraint violations instead of unsafe fallback. |
 
 ### 3.4 Compute-Time Benchmark Protocol | 计算耗时基准测试规范
 
@@ -162,10 +190,21 @@ To satisfy live speed assessment transparently:
 - **Strict Timing Isolation（计时隔离）**：Measure pure solver latency (`time.perf_counter_ns()`) strictly isolated from map rendering / UI frame updates.
 - **Reported Metrics（统计口径）**：**Typical = Median (P50)** and **Worst-Case = Observed Max (P100)** over $N \ge 100$ repeated randomized legal `(start, goal)` queries + obstacle injection runs, reporting CPU model, OS, Python/C++ version, and map size (nodes/edges or grid cells).
 
-| Benchmark Suite / 测试集 | Map Scale / 地图规模 | Initial Typical (ms) | Initial Worst (ms) | Replan Typical (ms) | Replan Worst (ms) | Test Rig / 测试环境 |
-|---|---|---:|---:|---:|---:|---|
-| Prototype Graph (`simulation/index.html`) | 8 nodes / 3 corridors | `< 1 ms` *(est.)* | `< 1 ms` *(est.)* | `< 1 ms` *(est.)* | `< 1 ms` *(est.)* | Browser JS *(to benchmark)* |
-| Official Micron Fab Map *(Post-Briefing)* | `[TBD @ Briefing]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD: CPU / Python]` |
+**Measured v0.1 results / v0.1 实测结果** — synthetic maps and placeholder robot classes, 100 random queries per map with one live blockage each, seed 2027. Test rig: Intel Core i9-14900HX, Windows 11, CPython 3.14.7.
+
+| Benchmark Suite / 测试集 | Map Scale / 地图规模 | Algorithm / 算法 | Initial Typical P50 (ms) | Initial Worst P100 (ms) | Replan Typical P50 (ms) | Replan Worst P100 (ms) | Expanded P50 (initial / replan) |
+|---|---|---|---:|---:|---:|---:|---:|
+| `sample_fab` (synthetic / 合成) | 21 nodes / 32 edges | Dijkstra | 0.014 | 0.113 | 0.019 | 0.035 | 18 / 30 |
+| `sample_fab` (synthetic / 合成) | 21 nodes / 32 edges | A\* | 0.011 | 0.080 | 0.016 | 0.055 | 5 / 11 |
+| `sample_fab` (synthetic / 合成) | 21 nodes / 32 edges | D\* Lite | 0.043 | 0.132 | 0.088 | 2.090 | 11 / 16 |
+| `synthetic_grid_30x30` (synthetic / 合成) | 900 nodes / 1740 edges | Dijkstra | 1.142 | 4.195 | 0.426 | 2.842 | 1378 / 502 |
+| `synthetic_grid_30x30` (synthetic / 合成) | 900 nodes / 1740 edges | A\* | 0.406 | 4.710 | 0.130 | 4.481 | 280 / 86 |
+| `synthetic_grid_30x30` (synthetic / 合成) | 900 nodes / 1740 edges | D\* Lite | 1.362 | 8.861 | 0.289 | 5.561 | 428 / 42 |
+| Official Micron Fab Map *(Post-Briefing)* | `[TBD @ Briefing]` | — | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
+
+- **Not included in solve time / 不计入求解耗时**：building the constraint graph once per map and robot class takes P50 3.2 ms (`sample_fab`) and 38.9 ms (900-node grid). / 每图每车型一次的约束预计算单独统计。
+- P100 is a single observed maximum and changes from run to run with system jitter. / P100 为单次最大值，受系统抖动影响，每次运行都会变化。
+- The web demo shows its own in-browser solve times; those are separate from this table. / 网页内显示的是浏览器 JS 耗时，与本表无关。
 
 ---
 
@@ -190,13 +229,13 @@ To satisfy live speed assessment transparently:
 
 ## 5. Capabilities, Tools, Data Sources & Known Limitations | 系统能力、工具栈、数据来源与已知局限
 
-- **Current Capabilities（当前能力）**：Bilingual offline/online 2D interactive simulation demonstrating aisle-width clearance rejection, turning-diameter check, Wait-vs-Detour comparison by clearing time, and `1×1 / 1×2` velocity timeline playback.
-- **Planned Core Stack（核心技术栈）**：Python 3.11+ (core planner & benchmarks, OSI-licensed standard/scientific packages only such as `numpy` / `pytest` / `fastapi` if needed), HTML5 Canvas / Vanilla JS (zero-dependency offline visualiser), optional ROS 2 Jazzy (late-stage physical demo extension).
+- **Current Capabilities（当前能力）**：Python planner with CLI for arbitrary start/goal queries, three algorithms, aisle-width / keep-out / swept-turn checks with rejection reasons, Wait-vs-Detour decisions and P50/P100 benchmarks; bilingual offline/online 2D demo with live start/goal, obstacle injection, algorithm comparison and `1×1 / 1×2` playback.
+- **Core Stack（核心技术栈）**：Python 3.11+ (planner, benchmarks and tests use the standard library only; developed and tested on CPython 3.14), HTML5 Canvas / Vanilla JS (zero-dependency offline visualiser), optional ROS 2 Jazzy (late-stage physical demo extension).
 - **Data Sources（数据来源）**：
-  - Current prototype uses **synthetic example fab corridors and example robot footprints** explicitly marked as placeholders.
+  - The v0.1 planner, benchmarks and web demo use **synthetic fab corridors and example robot footprints** explicitly marked as placeholders.
   - Official fab layouts, 3 robot classes, and evaluation cases will be ingested upon release at the **2027-02-18 Micron Challenge Briefing**.
 - **Known Limitations（已知局限）**：
-  1. Current prototype (`simulation/index.html`) uses fixed start/goal nodes and 2 formation presets; arbitrary judge-selected start/goal queries and official 3-class profiles are in development.
+  1. The web demo runs its own JavaScript solvers with a different map, different Class A/B/C placeholders and extra turning time; it does not call the Python planner yet (task `C3`). Official 3-class profiles are pending the briefing. Start and goal must be map nodes, not free coordinates.
   2. Multi-agent dynamic traffic congestion (fleet-level MAPF) is out of initial scope unless specified at the Micron briefing; current focus is single-query / single-formation real-time planning against dynamic obstacles.
   3. Clearing time $T_{\text{clear}}$ is treated as an explicit scenario parameter / sensitivity input rather than predicted from historical fab telemetry (unless telemetry is provided in the official pack).
   4. Physical dual-robot hardware integration (`1×2`) depends on bench safety validation and will not block software deliverables.
@@ -217,14 +256,28 @@ cd Yuki-Robot
 # or visit: https://miemiess.github.io/Yuki-Robot/?lang=zh
 ```
 
-> **Planned Python Planner & Benchmark Commands *(to be enabled in Phase 1)*：**
-> ```bash
-> # Run arbitrary start/goal query with selected robot class
-> python -m planner.cli --map configs/maps/sample_fab.json --robot class_b --start S1 --goal G4
->
-> # Run multi-algorithm comparison & Typical/Worst-case timing benchmark
-> python -m benchmarks.run_all --runs 100 --export benchmarks/results/latest.csv
-> ```
+**Python planner & benchmark (Python 3.11+, no packages to install) / Python 规划器与基准（无需安装任何依赖）**：run from the repository root / 在仓库根目录运行。
+
+```bash
+# 3. Plan any start/goal with a selected robot class / 任意起终点 + 指定车型
+python -m planner.cli --map configs/maps/sample_fab.json --robot class_b --start S1 --goal G4
+
+# 4. See why the shortest path is rejected (Chinese output) / 查看最短路被拒原因（中文输出）
+python -m planner.cli --robot class_c --start S1 --goal G3 --lang zh
+
+# 5. Block an aisle and compare waiting with detouring / 封堵巷道并比较等待与绕行
+python -m planner.cli --robot class_b --start A2 --goal G1 --arrived-from A1 --block-edge A2-A3 --clearing-time 45 --algo dstar_lite
+
+# 6. Run all tests / 运行全部测试
+python -m unittest discover -s tests -v
+
+# 7. Benchmark into a git-ignored folder / 基准测试，输出到已被 git 忽略的目录
+python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
+```
+
+- Robots / 车型：`class_a`, `class_b`, `class_c`, `yuki_1x1`, `yuki_1x2`. Algorithms / 算法：`dijkstra`, `astar` (default), `dstar_lite`. Add `--json` for machine-readable output.
+- Exit codes / 退出码：`0` route found, `1` no usable route or `SAFE_HOLD`, `2` invalid input.
+- Without `--export`, the benchmark overwrites the committed files in `benchmarks/results/`. Do this only when you mean to update the published numbers, then update Sections 3.1 and 3.4 too. / 省略 `--export` 会覆盖仓库内的正式结果，仅在需要更新发布数据时使用，并同步 3.1 与 3.4 节。
 
 ### 6.2 Team Roles (3–5 Members) | 3~5 人角色分工建议
 
