@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "rejected_shortest",
+  "description": "Official deliverable #6: the geometric shortest path is rejected by a spatial constraint and the planner explains why.",
+  "map": "../maps/sample_fab.json",
+  "robots": "../robot_classes/micron_placeholder.json",
+  "cases": [
+    {
+      "id": "narrow_aisle_accepts_class_b",
+      "title": "Control: Class B fits the 1.35 m shortcut",
+      "robot": "class_b", "start": "S3", "goal": "G2",
+      "expected": {"rejected": false, "reasons": [], "feasible": true, "path": ["S3", "M1", "M2", "M3", "M4", "G2"]}
+    },
+    {
+      "id": "narrow_aisle_rejects_class_c",
+      "title": "Class C needs 1.80 m, the shortcut is 1.35 m",
+      "robot": "class_c", "start": "S3", "goal": "G2",
+      "expected": {"rejected": true, "reasons": ["INSUFFICIENT_AISLE_WIDTH"], "locations": ["M2-M3"], "feasible": true}
+    },
+    {
+      "id": "swept_turn_accepts_class_b",
+      "title": "Control: Class B can turn into the 2.40 m tool bay aisle",
+      "robot": "class_b", "start": "S1", "goal": "G3",
+      "expected": {"rejected": false, "reasons": [], "feasible": true, "path": ["S1", "A1", "A2", "A3", "G3"]}
+    },
+    {
+      "id": "swept_turn_rejects_class_c",
+      "title": "Class C fits the 2.40 m aisle straight, but its 2.84 m swept envelope fails the 90 degree corner",
+      "robot": "class_c", "start": "S1", "goal": "G3",
+      "expected": {"rejected": true, "reasons": ["SWEPT_TURN_VIOLATION"], "locations": ["A2>A3>G3"], "feasible": true}
+    },
+    {
+      "id": "keep_out_rejects_diagonal",
+      "title": "The diagonal cut crosses the restricted process bay",
+      "robot": "class_a", "start": "S2", "goal": "G2",
+      "expected": {"rejected": true, "reasons": ["KEEP_OUT_ZONE"], "locations": ["N3-M4"], "feasible": true}
+    }
+  ]
+}
