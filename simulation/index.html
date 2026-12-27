@@ -216,12 +216,14 @@
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
   }
   .engine-status[data-state="fallback"],
+  .engine-status[data-state="mismatch"],
   .engine-status[data-state="interrupted"] {
     background: var(--amber-soft);
     border-color: var(--amber-line);
     color: var(--amber);
   }
   .engine-status[data-state="fallback"]::before,
+  .engine-status[data-state="mismatch"]::before,
   .engine-status[data-state="interrupted"]::before { background: var(--amber-bright); }
   .language {
     display: flex;
@@ -2217,6 +2219,7 @@ const copy = {
     engineLive: "Python 核心已连接",
     engineFallback: "离线内置模式（本地核心未启动，已自动回退）",
     engineInterrupted: "离线内置模式（请求中断，已自动回退）",
+    engineMismatch: "离线内置模式（本地核心加载的地图或车型与网页不同，已自动回退）",
     engineJsPill: "Built-in JS",
     enginePyPill: "Python Core",
     solverDashTitle: "纯求解耗时仪表盘",
@@ -2435,6 +2438,7 @@ const copy = {
     engineLive: "Python Core Live",
     engineFallback: "Offline Built-in (Core offline · auto-fallback)",
     engineInterrupted: "Offline Built-in (Disconnected · auto-fallback)",
+    engineMismatch: "Offline Built-in (Core runs a different map or robots · auto-fallback)",
     engineJsPill: "Built-in JS",
     enginePyPill: "Python Core",
     solverDashTitle: "Pure Solver Latency Dashboard",
@@ -3312,9 +3316,8 @@ const state = {
   hoverNode: null,
   hoverCorridor: null,
   engineMode: "js", // "js" | "python"
-  engineStatus: "offline", // "offline" | "probing" | "live" | "fallback" | "interrupted"
-  pythonConfig: null,
-  pythonMeta: null
+  engineStatus: "offline", // "offline" | "probing" | "live" | "fallback" | "mismatch" | "interrupted"
+  pythonConfig: null
 };
 
 let dstarCache = { key: null, solver: null, lastBlockedSig: "" };
@@ -3615,42 +3618,35 @@ async function fetchJsonWithTimeout(url, options, timeoutMs) {
   }
 }
 
-function mapRobotForPython(vehicleId) {
-  const cfgRobots = state.pythonConfig && Array.isArray(state.pythonConfig.robots)
-    ? state.pythonConfig.robots.map(r => (typeof r === "string" ? r : r.id))
-    : null;
-  if (cfgRobots && cfgRobots.includes(vehicleId)) return vehicleId;
-  if (vehicleId === "yuki_solo") return cfgRobots && cfgRobots.includes("yuki_1x1") ? "yuki_1x1" : "yuki_1x1";
-  if (vehicleId === "yuki_duo") return cfgRobots && cfgRobots.includes("yuki_1x2") ? "yuki_1x2" : "yuki_1x2";
-  return vehicleId;
-}
+// The page and planner/server.py name two robots and one algorithm differently.
+const PYTHON_ROBOT_IDS = { yuki_solo: "yuki_1x1", yuki_duo: "yuki_1x2" };
+const PYTHON_ALGO_IDS = { dijkstra: "dijkstra", astar: "astar", dstar: "dstar_lite" };
+const mapRobotForPython = vehicleId => PYTHON_ROBOT_IDS[vehicleId] || vehicleId;
 
-function mapAlgoForPython(algoKey) {
-  const cfgAlgos = state.pythonConfig && Array.isArray(state.pythonConfig.algorithms)
-    ? state.pythonConfig.algorithms
-    : null;
-  if (algoKey === "dstar") {
-    if (cfgAlgos && cfgAlgos.includes("dstar")) return "dstar";
-    return "dstar_lite";
-  }
-  return algoKey;
-}
-
-function extractTiming(obj) {
-  if (!obj || typeof obj !== "object") return { ms: null, ns: null };
-  const nsCandidates = [obj.solve_ns, obj.compute_ns, obj.elapsed_ns, obj.duration_ns];
-  for (const n of nsCandidates) {
-    if (typeof n === "number" && Number.isFinite(n)) return { ms: n / 1e6, ns: n };
-  }
-  const usCandidates = [obj.solve_us, obj.compute_us, obj.elapsed_us];
-  for (const u of usCandidates) {
-    if (typeof u === "number" && Number.isFinite(u)) return { ms: u / 1e3, ns: u * 1e3 };
-  }
-  const msCandidates = [obj.solve_ms, obj.compute_ms, obj.computeMs, obj.elapsed_ms];
-  for (const m of msCandidates) {
-    if (typeof m === "number" && Number.isFinite(m)) return { ms: m, ns: m * 1e6 };
-  }
-  return { ms: null, ns: null };
+// Routes and times are only comparable when the server runs this page's map and robots
+// (configs/maps/web_demo.json and configs/robot_classes/web_demo.json, the server defaults).
+function pythonConfigMatches(cfg) {
+  if (!cfg || !cfg.map || !Array.isArray(cfg.map.nodes) || !Array.isArray(cfg.map.edges) || !Array.isArray(cfg.robots)) return false;
+  const near = (a, b) => typeof a === "number" && Math.abs(a - b) < 1e-3;
+  const byId = list => new Map(list.map(item => [item.id, item]));
+  const pyNodes = byId(cfg.map.nodes);
+  const pyEdges = byId(cfg.map.edges);
+  const pyRobots = byId(cfg.robots);
+  return pyNodes.size === nodeIds.length && pyEdges.size === corridors.length
+    && nodeIds.every(n => {
+      const p = pyNodes.get(n);
+      return p && near(p.x, nodes[n].x * mapScale) && near(p.y, nodes[n].y * mapScale);
+    })
+    && corridors.every(c => {
+      const e = pyEdges.get(c.id);
+      return e && near(e.length_m, distNodesM(c.a, c.b)) && near(e.aisle_width_m, c.width)
+        && near(e.speed_limit_mps, c.limit) && e.keep_out === Boolean(c.keepOut) && e.status === "open";
+    })
+    && Object.values(vehicles).every(v => {
+      const r = pyRobots.get(mapRobotForPython(v.id));
+      return r && near(r.width_m, v.width) && near(r.length_m, v.length) && near(r.clearance_m, v.clearance)
+        && near(r.max_speed_mps, v.speed) && near(r.swept_diameter_m, turnDiameter(v));
+    });
 }
 
 function pathNodesToCanvasEdges(pathNodes) {
@@ -3666,200 +3662,88 @@ function pathNodesToCanvasEdges(pathNodes) {
   return { edges, distanceM };
 }
 
-function parsePythonAlgoEntry(raw, fallbackLocal, hasObstacles) {
-  if (!raw || typeof raw !== "object") return fallbackLocal;
-  const pathArr = Array.isArray(raw.path) ? raw.path : (Array.isArray(raw.nodes) ? raw.nodes : null);
-  const feasible = typeof raw.feasible === "boolean"
-    ? raw.feasible
-    : (pathArr ? pathArr.length > 0 : fallbackLocal.feasible);
-  const mapped = pathArr ? pathNodesToCanvasEdges(pathArr) : null;
-  const distVal = typeof raw.distance_m === "number" && Number.isFinite(raw.distance_m)
-    ? raw.distance_m
-    : (typeof raw.distanceM === "number" ? raw.distanceM : fallbackLocal.distanceM);
-  const timeVal = typeof raw.travel_time_s === "number" && Number.isFinite(raw.travel_time_s)
-    ? raw.travel_time_s
-    : (typeof raw.time_s === "number" ? raw.time_s : fallbackLocal.timeS);
-  const expandedVal = typeof raw.expanded === "number"
-    ? raw.expanded
-    : (typeof raw.expanded_states === "number" ? raw.expanded_states : fallbackLocal.expanded);
+// A route object in the shape the renderer uses, from any server object with a path.
+function pythonRoute(raw) {
+  const mapped = raw && raw.feasible ? pathNodesToCanvasEdges(raw.path) || (raw.path.length === 1 ? { edges: [] } : null) : null;
+  return mapped
+    ? { feasible: true, edges: mapped.edges, distanceM: raw.distance_m, timeS: raw.travel_time_s }
+    : { feasible: false, edges: [], distanceM: Infinity, timeS: Infinity };
+}
 
-  const mainT = extractTiming(raw);
-  const initT = extractTiming({
-    solve_ns: raw.initial_solve_ns ?? raw.initial_ns,
-    solve_us: raw.initial_solve_us ?? raw.initial_us,
-    solve_ms: raw.initial_solve_ms ?? raw.initial_ms
-  });
-  const replanT = extractTiming({
-    solve_ns: raw.replan_solve_ns ?? raw.replan_ns,
-    solve_us: raw.replan_solve_us ?? raw.replan_us,
-    solve_ms: raw.replan_solve_ms ?? raw.replan_ms
-  });
-
-  const initMs = initT.ms !== null ? initT.ms : (!hasObstacles && mainT.ms !== null ? mainT.ms : fallbackLocal.initialMs);
-  const initNs = initT.ns !== null ? initT.ns : (!hasObstacles ? mainT.ns : null);
-  const repMs = replanT.ms !== null ? replanT.ms : (hasObstacles && mainT.ms !== null ? mainT.ms : (hasObstacles ? fallbackLocal.replanMs : null));
-  const repNs = replanT.ns !== null ? replanT.ns : (hasObstacles ? mainT.ns : null);
-
+// One row of the algorithm table. As with the built-in engine, a row shows the route found
+// around the blockage. The answer's top-level route is the one driven after the decision,
+// which for WAIT is the original route.
+function parsePythonAlgoEntry(raw) {
+  const solved = raw.decision && raw.decision.detour ? raw.decision.detour : raw;
+  const replanned = typeof raw.replan_ms === "number"; // null when nothing had to be replanned
   return {
-    ...fallbackLocal,
-    feasible,
-    edges: mapped ? mapped.edges : fallbackLocal.edges,
-    pathNodes: pathArr || null,
-    distanceM: feasible ? distVal : Infinity,
-    timeS: feasible ? timeVal : Infinity,
-    expanded: expandedVal,
-    computeMs: mainT.ms !== null ? mainT.ms : fallbackLocal.computeMs,
-    initialMs: initMs,
-    initialNs: initNs,
-    replanMs: repMs,
-    replanNs: repNs,
-    incremental: typeof raw.incremental === "boolean" ? raw.incremental : fallbackLocal.incremental,
-    fromPython: true
+    ...pythonRoute(solved),
+    expanded: solved.expanded,
+    computeMs: replanned ? raw.replan_ms : raw.solve_ms,
+    initialMs: raw.solve_ms,
+    initialNs: raw.solve_ms * 1e6,
+    replanMs: replanned ? raw.replan_ms : null,
+    replanNs: replanned ? raw.replan_ms * 1e6 : null,
+    incremental: replanned && raw.algo === "dstar_lite"
   };
 }
 
+// Everything the page shows comes from the server here; only labels and the marker of the
+// rejected geometric route stay local. Python times contain no turning time.
 function mergePythonResponse(localPlan, planData, compareData) {
-  const merged = {
+  const algoResults = {};
+  for (const key of Object.keys(PYTHON_ALGO_IDS)) {
+    algoResults[key] = parsePythonAlgoEntry(compareData.results.find(r => r.algo === PYTHON_ALGO_IDS[key]));
+  }
+  const activeDetour = algoResults[state.algo] = parsePythonAlgoEntry(planData);
+  const dec = planData.decision; // null when nothing is blocked
+  const directBase = pythonRoute(dec ? dec.original : planData);
+  const action = dec ? dec.action : directBase.feasible ? "CONTINUE" : "SAFE_HOLD";
+  const decisionKind = { CONTINUE: "direct", WAIT: "wait", DETOUR: "detour", SAFE_HOLD: "hold" }[action];
+  const blockageAffectsRoute = directBase.feasible && decisionKind !== "direct";
+  const orInfinity = value => typeof value === "number" ? value : Infinity; // the API sends null for "none"
+  const chosenRoute = { ...pythonRoute(dec ? dec.route : planData), timeS: orInfinity(planData.eta_s) };
+  const violations = planData.geometric_shortest ? planData.geometric_shortest.violations : [];
+  const violation = violations.find(v => v.code === localPlan.constraintInfo.code) || violations[0];
+
+  return {
     ...localPlan,
     engine: "python",
-    algoResults: {
-      dijkstra: { ...localPlan.algoResults.dijkstra },
-      astar: { ...localPlan.algoResults.astar },
-      dstar: { ...localPlan.algoResults.dstar }
-    }
+    algoResults,
+    directBase,
+    activeDetour,
+    chosenRoute,
+    alternateRoute: decisionKind === "detour" ? directBase : decisionKind === "wait" && activeDetour.feasible ? activeDetour : null,
+    originalBeforeReplan: blockageAffectsRoute && decisionKind !== "wait" ? directBase : null,
+    decisionKind,
+    blockageAffectsRoute,
+    holdSeconds: decisionKind === "wait" ? dec.t_clear_s : 0,
+    holdNodeId: decisionKind === "wait" ? dec.hold_node : null,
+    tWait: dec ? orInfinity(dec.t_wait_s) : chosenRoute.timeS,
+    tDetour: dec ? orInfinity(dec.t_detour_s) : chosenRoute.timeS,
+    tThresh: decisionKind === "direct" ? 0 : orInfinity(dec && dec.critical_clearing_time_s),
+    pythonDecisionExplain: dec ? { en: dec.explanation, zh: dec.explanation_zh } : null,
+    pythonViolation: violation
+      ? { ...violation, en: violation.message, zh: violation.message_zh }
+      : null
   };
-  const hasObstacles = state.blocked.size > 0;
-
-  // 1. Parse /api/compare results across Dijkstra / A* / D* Lite
-  if (compareData && typeof compareData === "object") {
-    const bag = compareData.algorithms || compareData.results || compareData.comparison || compareData;
-    const pick = keys => {
-      if (Array.isArray(bag)) {
-        return bag.find(item => item && keys.includes(String(item.algorithm || item.algo || item.name || "").toLowerCase()));
-      }
-      if (bag && typeof bag === "object") {
-        for (const k of keys) if (bag[k]) return bag[k];
-      }
-      return null;
-    };
-    const dRaw = pick(["dijkstra"]);
-    const aRaw = pick(["astar", "a_star", "time_weighted_astar"]);
-    const sRaw = pick(["dstar_lite", "dstar", "d_star_lite"]);
-    if (dRaw) merged.algoResults.dijkstra = parsePythonAlgoEntry(dRaw, merged.algoResults.dijkstra, hasObstacles);
-    if (aRaw) merged.algoResults.astar = parsePythonAlgoEntry(aRaw, merged.algoResults.astar, hasObstacles);
-    if (sRaw) merged.algoResults.dstar = parsePythonAlgoEntry(sRaw, merged.algoResults.dstar, hasObstacles);
-  }
-
-  // 2. Parse /api/plan response (plan, decision, geometric_shortest, ns timings)
-  if (planData && typeof planData === "object") {
-    const pObj = planData.plan || planData.route || planData.result || (planData.path ? planData : null);
-    const dec = planData.decision || null;
-    const activeKey = state.algo;
-
-    if (pObj) {
-      merged.algoResults[activeKey] = parsePythonAlgoEntry(pObj, merged.algoResults[activeKey], hasObstacles);
-    }
-
-    if (dec && typeof dec === "object") {
-      const origT = extractTiming(dec.original);
-      const repObj = dec.route || dec.detour;
-      const repT = extractTiming(repObj);
-      if (origT.ms !== null) {
-        merged.algoResults[activeKey].initialMs = origT.ms;
-        merged.algoResults[activeKey].initialNs = origT.ns;
-      }
-      if (hasObstacles && repT.ms !== null) {
-        merged.algoResults[activeKey].replanMs = repT.ms;
-        merged.algoResults[activeKey].replanNs = repT.ns;
-      }
-
-      const act = String(dec.action || "").toUpperCase();
-      if (act === "WAIT") merged.decisionKind = "wait";
-      else if (act === "DETOUR") merged.decisionKind = "detour";
-      else if (act === "SAFE_HOLD") merged.decisionKind = "hold";
-      else if (act === "CONTINUE" || act === "DIRECT") merged.decisionKind = "direct";
-
-      if (typeof dec.t_wait_s === "number") merged.tWait = dec.t_wait_s;
-      else if (dec.t_wait_s === null) merged.tWait = Infinity;
-      if (typeof dec.t_detour_s === "number") merged.tDetour = dec.t_detour_s;
-      else if (dec.t_detour_s === null) merged.tDetour = Infinity;
-      const threshVal = dec.critical_clearing_time_s ?? dec.t_clear_star_s;
-      if (typeof threshVal === "number") merged.tThresh = threshVal;
-      else if (threshVal === null && merged.blockageAffectsRoute) merged.tThresh = Infinity;
-
-      if (dec.original && Array.isArray(dec.original.path)) {
-        const mappedOrig = pathNodesToCanvasEdges(dec.original.path);
-        if (mappedOrig) {
-          merged.directBase = {
-            ...merged.directBase,
-            feasible: true,
-            edges: mappedOrig.edges,
-            distanceM: typeof dec.original.distance_m === "number" ? dec.original.distance_m : mappedOrig.distanceM,
-            timeS: typeof dec.original.travel_time_s === "number" ? dec.original.travel_time_s : merged.directBase.timeS
-          };
-        }
-      }
-      if (dec.route && Array.isArray(dec.route.path)) {
-        const mappedRoute = pathNodesToCanvasEdges(dec.route.path);
-        if (mappedRoute) {
-          merged.chosenRoute = {
-            ...merged.chosenRoute,
-            feasible: true,
-            edges: mappedRoute.edges,
-            distanceM: typeof dec.route.distance_m === "number" ? dec.route.distance_m : mappedRoute.distanceM,
-            timeS: typeof dec.eta_s === "number" ? dec.eta_s : (typeof dec.route.travel_time_s === "number" ? dec.route.travel_time_s : merged.chosenRoute.timeS)
-          };
-        }
-      } else if (merged.decisionKind === "hold") {
-        merged.chosenRoute = { feasible: false, edges: [], distanceM: Infinity, timeS: Infinity };
-      }
-
-      if (merged.decisionKind === "detour" && merged.directBase.feasible) {
-        merged.originalBeforeReplan = merged.directBase;
-      }
-      if (dec.explanation || dec.explanation_zh) {
-        merged.pythonDecisionExplain = { en: dec.explanation, zh: dec.explanation_zh };
-      }
-    }
-
-    const geoRep = planData.geometric_shortest || planData.shortest_path_report || null;
-    if (geoRep && typeof geoRep === "object" && Array.isArray(geoRep.violations)) {
-      const v0 = geoRep.violations[0];
-      if (v0 && v0.code) {
-        merged.pythonViolation = {
-          code: v0.code,
-          location: v0.location || "",
-          en: v0.message || "",
-          zh: v0.message_zh || v0.message || "",
-          required_m: v0.required_m,
-          available_m: v0.available_m
-        };
-      }
-    }
-  }
-  return merged;
 }
 
 async function probePythonCore() {
   state.engineStatus = "probing";
   renderEngineStatus();
   const health = await fetchJsonWithTimeout(`${PYTHON_API_BASE}/api/health`, { method: "GET" }, PYTHON_HEALTH_TIMEOUT_MS);
-  if (!health.ok || (health.data && (health.data.ok === false || health.data.status === "error"))) {
-    state.engineMode = "js";
-    state.engineStatus = "fallback";
-    state.pythonConfig = null;
-    state.pythonMeta = null;
-    renderEngineStatus();
-    renderSolverDashboard();
-    return false;
-  }
-  state.engineMode = "python";
-  state.engineStatus = "live";
-  const cfg = await fetchJsonWithTimeout(`${PYTHON_API_BASE}/api/config`, { method: "GET" }, 1500);
-  state.pythonConfig = cfg.ok ? cfg.data : null;
+  const cfg = health.ok && health.data.status === "ok"
+    ? await fetchJsonWithTimeout(`${PYTHON_API_BASE}/api/config`, { method: "GET" }, 1500)
+    : health;
+  if (state.engineStatus !== "probing") return false; // the user went back to the built-in engine
+  const matches = cfg.ok && pythonConfigMatches(cfg.data);
+  state.engineMode = matches ? "python" : "js";
+  state.engineStatus = matches ? "live" : cfg.ok ? "mismatch" : "fallback";
+  state.pythonConfig = matches ? cfg.data : null;
   renderEngineStatus();
   recalculate(false);
-  return true;
+  return matches;
 }
 
 async function queryPythonBackend(seq, localPlan, autoPlay) {
@@ -3868,7 +3752,7 @@ async function queryPythonBackend(seq, localPlan, autoPlay) {
     robot: mapRobotForPython(state.vehicleId),
     start: state.start,
     goal: state.goal,
-    algo: mapAlgoForPython(state.algo),
+    algo: PYTHON_ALGO_IDS[state.algo],
     blocked_edges: [...state.blocked],
     clearing_time_s: state.persistent ? null : state.clearSeconds
   };
@@ -3884,18 +3768,18 @@ async function queryPythonBackend(seq, localPlan, autoPlay) {
 
   if (seq !== pythonRequestSeq || state.engineMode !== "python") return;
 
-  if (!planRes.ok && !cmpRes.ok) {
+  if (!planRes.ok || !cmpRes.ok) {
     // Seamless silent fallback to Built-in JS engine if local server disconnects or fails
     state.engineMode = "js";
     state.engineStatus = "interrupted";
-    state.pythonMeta = null;
     renderEngineStatus();
     renderSolverDashboard();
     return;
   }
 
-  plan = mergePythonResponse(localPlan, planRes.ok ? planRes.data : null, cmpRes.ok ? cmpRes.data : null);
-  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, plan.vehicle);
+  plan = mergePythonResponse(localPlan, planRes.data, cmpRes.data);
+  // Turns take no time in the Python ETA, so the playback must not add any either.
+  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, { ...plan.vehicle, yawRate: Infinity });
   renderAll();
   if (autoPlay && !state.playing && plan.chosenRoute.feasible && plan.chosenRoute.timeS > 0.01) {
     state.playing = true;
@@ -4105,6 +3989,7 @@ function renderEngineStatus() {
   if (state.engineStatus === "probing") statusEl.textContent = t("engineProbing");
   else if (state.engineStatus === "live") statusEl.textContent = t("engineLive");
   else if (state.engineStatus === "fallback") statusEl.textContent = t("engineFallback");
+  else if (state.engineStatus === "mismatch") statusEl.textContent = t("engineMismatch");
   else if (state.engineStatus === "interrupted") statusEl.textContent = t("engineInterrupted");
   else statusEl.textContent = t("engineOffline");
 }
@@ -5230,7 +5115,6 @@ id("engine-js").addEventListener("click", () => {
   state.engineMode = "js";
   state.engineStatus = "offline";
   state.pythonConfig = null;
-  state.pythonMeta = null;
   recalculate(false);
 });
 

@@ -1,7 +1,10 @@
 """Local JSON API in front of the planner, for the web demo.
 
     python -m planner.server
-    python -m planner.server --port 8765 --map configs/maps/medium_fab.json
+    python -m planner.server --port 8765 --map configs/maps/medium_fab.json --robots configs/robot_classes/micron_placeholder.json
+
+The defaults are the map and robots of simulation/index.html. The page falls back to its
+built-in planner when the server runs anything else.
 
     GET  /api/health    status, Python version, loaded map and robots
     GET  /api/config    the full map (same field names as the map file) and robot specs
@@ -332,9 +335,9 @@ class Handler(BaseHTTPRequestHandler):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m planner.server", description=__doc__.splitlines()[0])
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="TCP port on 127.0.0.1; 0 picks a free one")
-    parser.add_argument("--map", default=str(CONFIGS / "maps" / "sample_fab.json"), help="map JSON file")
+    parser.add_argument("--map", default=str(CONFIGS / "maps" / "web_demo.json"), help="map JSON file")
     parser.add_argument(
-        "--robots", default=str(CONFIGS / "robot_classes" / "micron_placeholder.json"), help="robot classes JSON file"
+        "--robots", default=str(CONFIGS / "robot_classes" / "web_demo.json"), help="robot classes JSON file"
     )
     parser.add_argument(
         "--allow-origin", action="append", default=[], metavar="URL",

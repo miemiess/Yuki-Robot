@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "placeholder_until_2027_02_18_briefing",
+  "note": "Robots of simulation/index.html, for the web bridge only. Class A/B/C dimensions are team assumptions, not Micron data, and are larger than in micron_placeholder.json. turn_diameter_m 0 means: use the footprint diagonal including clearance.",
+  "robots": [
+    {"id": "class_a", "name": "Micron Class A (Compact)", "source": "placeholder_until_2027_02_18_briefing", "width_m": 0.68, "length_m": 0.85, "clearance_m": 0.18, "max_speed_mps": 1.4, "turn_diameter_m": 0},
+    {"id": "class_b", "name": "Micron Class B (Standard)", "source": "placeholder_until_2027_02_18_briefing", "width_m": 1.15, "length_m": 1.45, "clearance_m": 0.22, "max_speed_mps": 1.15, "turn_diameter_m": 0},
+    {"id": "class_c", "name": "Micron Class C (Heavy/Wide)", "source": "placeholder_until_2027_02_18_briefing", "width_m": 1.75, "length_m": 2.1, "clearance_m": 0.25, "max_speed_mps": 0.85, "turn_diameter_m": 0},
+    {"id": "yuki_1x1", "name": "Yuki 1x1 Solo", "source": "yuki_demo_assumption", "width_m": 0.7, "length_m": 0.65, "clearance_m": 0.2, "max_speed_mps": 1.2, "turn_diameter_m": 0},
+    {"id": "yuki_1x2", "name": "Yuki 1x2 Duo", "source": "yuki_demo_assumption", "width_m": 1.9, "length_m": 1.65, "clearance_m": 0.2, "max_speed_mps": 1.05, "turn_diameter_m": 0}
+  ]
+}
