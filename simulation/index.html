@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>咩咩羊 · 矩阵协作搬运</title>
+<title>Yuki-Robot · 矩阵协作搬运</title>
 <style>
   :root {
     --bg: #f3f6f9;
@@ -95,12 +95,13 @@
     color: var(--accent-mint);
     background: linear-gradient(145deg, #0f172a 0%, #162a2c 100%);
     height: 34px;
-    width: 44px;
+    padding: 0 10px;
+    min-width: 48px;
     border-radius: 10px;
     border: 1px solid rgba(52, 211, 153, 0.28);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     font: 800 12px var(--mono);
-    letter-spacing: -0.05em;
+    letter-spacing: 0.02em;
   }
   .top-actions { display: flex; align-items: center; gap: 6px; }
   .top-link {
@@ -1106,7 +1107,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="wordmark"><span class="mark">MMY</span><span data-i="brand">咩咩羊机器人</span></div>
+    <div class="wordmark"><span class="mark">YUKI</span><span data-i="brand">Yuki-Robot</span></div>
     <div class="top-actions">
       <a class="top-link" href="#coordination" data-i="coordination">编队联动</a>
       <a class="top-link" href="#roadmap" data-i="roadmap">开发路线</a>
@@ -1180,10 +1181,10 @@
     </div>
     <div class="coord-grid">
       <div class="rig" id="rig" aria-hidden="true">
-        <span class="rig-module">MMY-A</span>
+        <span class="rig-module">YUKI-A</span>
         <span class="rig-arrow" id="arrow-a" data-dir="stop">·</span>
         <span class="rig-load" id="rig-load"></span>
-        <span class="rig-module rig-module-b" id="rig-b">MMY-B</span>
+        <span class="rig-module rig-module-b" id="rig-b">YUKI-B</span>
         <span class="rig-arrow rig-arrow-b" id="arrow-b" data-dir="stop">·</span>
       </div>
       <div class="metrics" id="metrics">
@@ -1212,7 +1213,7 @@
 <script>
 const copy = {
   zh: {
-    brand:"咩咩羊机器人", roadmap:"开发路线", language:"语言", scenarios:"搬运场景", title:"矩阵协作搬运",
+    brand:"Yuki-Robot", roadmap:"开发路线", language:"语言", scenarios:"搬运场景", title:"矩阵协作搬运",
     subtitle:"单台双轮足运小件，两台协作运大件。在同一张厂区地图比较通行、等待与绕行。", environment:"离线企划模拟",
     solo:"单车运小件", soloSub:"通过窄通道", duo:"双车协作运大件", duoSub:"沿宽通道搬运", block:"临时封堵", blockSub:"比较等待和绕行",
     mapTitle:"厂区平面图", mapSub:"示例地图 · 装载点 → 交付点", selected:"选定路线", other:"候选路线", obstacle:"临时障碍",
@@ -1240,7 +1241,7 @@ const copy = {
     loadPoint:"装载点", dropPoint:"交付点", machine:"加工区", stores:"暂存区", transfer:"设备区", decisionPoint:"决策点", closed:"施工封堵", cleared:"已清障", slow:"限速 0.65 m/s"
   },
   en: {
-    brand:"MMY Robot", roadmap:"Development roadmap", language:"Language", scenarios:"Transport scenarios", title:"Matrix transport",
+    brand:"Yuki-Robot", roadmap:"Development roadmap", language:"Language", scenarios:"Transport scenarios", title:"Matrix transport",
     subtitle:"One wheel-legged robot carries a small load. Two share an oversized load. Compare routes on the same factory map.", environment:"OFFLINE SIMULATION",
     solo:"Single robot", soloSub:"Small load · narrow aisle", duo:"Dual robots", duoSub:"Oversized load · wide aisle", block:"Temporary blockage", blockSub:"Compare waiting and detouring",
     mapTitle:"Factory floor plan", mapSub:"Demo map · loading bay → delivery bay", selected:"Selected route", other:"Alternate route", obstacle:"Temporary blockage",
