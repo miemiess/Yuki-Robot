@@ -113,7 +113,7 @@ def decide(
     critical = t_detour - t_direct if detour.feasible else None
     common = (t_direct, t_clear, t_wait if can_hold else inf, t_detour, critical)
 
-    if can_hold and wait_route and t_wait <= t_detour:
+    if can_hold and wait_route and t_wait <= t_detour + 1e-9:
         if detour.feasible:
             en = f"is no later than the detour ({t_detour:.1f} s). Break-even clearing time is {critical:.1f} s."
             zh = f"不晚于绕行（{t_detour:.1f} s）。临界清障时间 {critical:.1f} s。"

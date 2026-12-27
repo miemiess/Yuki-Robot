@@ -89,10 +89,10 @@ class UnreachableEndpointTest(unittest.TestCase):
 
 class CriticalClearingTimeTest(unittest.TestCase):
     def test_exact_threshold_and_its_neighbours(self):
-        """20 s to drive on, 40 s to detour: both are exact floats, so T_clear* is exactly 20."""
+        """20 s to drive on, 40 s to detour, so T_clear* is exactly 20. Ties within 1e-9 s wait."""
         graph = PlanningGraph(FAB, ROBOTS["class_b"])
         cases = (
-            (0, WAIT), (math.nextafter(20, 0), WAIT), (20, WAIT), (20 + 1e-9, DETOUR), (1e300, DETOUR), (None, DETOUR),
+            (0, WAIT), (math.nextafter(20, 0), WAIT), (20, WAIT), (20 + 1e-8, DETOUR), (1e300, DETOUR), (None, DETOUR),
         )
         for name in ALGORITHMS:
             for clearing, action in cases:
@@ -101,11 +101,10 @@ class CriticalClearingTimeTest(unittest.TestCase):
                     self.assertEqual((result.action, result.critical_clearing_time_s), (action, 20))
 
     def test_thresholds_across_the_medium_map(self):
-        """Just below T_clear* wait, just above it detour.
+        """Up to and including T_clear* wait, just above it detour.
 
-        Exactly at a T_clear* that is not a round number, decide() may land on either side:
-        T_direct + (T_detour - T_direct) can exceed T_detour by one rounding step. The two
-        ETAs are then equal for any practical purpose, and that is what is checked.
+        T_direct + (T_detour - T_direct) can exceed T_detour by one rounding step, which
+        must not turn a tie into a detour.
         """
         rng = random.Random(4)
         graph = PlanningGraph(MEDIUM, ROBOTS["class_b"])
@@ -125,7 +124,7 @@ class CriticalClearingTimeTest(unittest.TestCase):
             self.assertEqual(at(critical - 1e-6).action, WAIT)
             self.assertEqual(at(critical + 1e-6).action, DETOUR)
             tie = at(critical)
-            self.assertIn(tie.action, (WAIT, DETOUR))
+            self.assertEqual(tie.action, WAIT)
             self.assertAlmostEqual(tie.t_wait_s, tie.t_detour_s, places=9)
             checked += 1
 
