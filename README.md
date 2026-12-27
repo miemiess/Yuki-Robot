@@ -75,6 +75,7 @@ Yuki/
 │   └── index.html                    # [Existing] Zero-dependency bilingual 2D prototype
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
+│   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
 │   ├── 方案企划.md                    # [Existing] Original modular chassis proposal
 │   ├── protocol/README.md            # [Existing] Draft communication interface
 │   └── presentation/                 # [Planned] Architecture slides & judge deck (Deliverable #1)
@@ -234,6 +235,8 @@ cd Yuki-Robot
 | **3. Testing, QA & Documentation（测试验证、文档与答辩）** | Edge-case scenarios, clean-environment judge rehearsal, 8-deliverable checklist, presentation deck & README sync | `[TBD]` |
 | **4. ROS 2 & Physical Demo *(Optional / 4th–5th Member)*（实机与 ROS 2 加演）** | ROS 2 planner node wrapper, RViz2 闭环, Solo R4.1 DD single/dual-chassis bench validation | `[TBD]` |
 
+> **Task breakdown & claim sheet / 任务拆解与认领清单**：[`docs/NAISC-2027-Micron-任务拆解与分工清单.md`](docs/NAISC-2027-Micron-任务拆解与分工清单.md)（A–F 类任务、依赖关系、验收口径与“现在可立即做”速查表）
+
 ### 6.3 Milestones (Feb – May 2027) | 2 月–5 月关键里程碑
 
 > Detailed internal weekly breakdown: [`docs/NAISC-2027-Micron-开发计划.md`](docs/NAISC-2027-Micron-开发计划.md)
@@ -254,3 +257,4 @@ cd Yuki-Robot
 - [NAISC 2027 Official Website & Eligibility](https://naisc.aisingapore.org/#eligibility)
 - [NAISC 2027 Official Timeline](https://naisc.aisingapore.org/#timeline)
 - [Yuki Detailed Development Plan (Chinese)](docs/NAISC-2027-Micron-开发计划.md)
+- [Yuki Micron Track Task Breakdown & Role Sheet (Chinese) / 任务拆解与分工清单](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
