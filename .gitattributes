@@ -9,6 +9,22 @@
 *.blend binary
 *.glb binary
 *.epro2 binary
+*.eprj binary
+*.eprj3 binary
+*.f3d binary
+*.f3z binary
+*.3mf binary
+*.igs binary
+*.iges binary
+*.bin binary
+*.elf binary
+*.hex binary
+*.uf2 binary
+*.bag binary
+*.db3 binary
+*.mcap binary
+*.mp4 binary
+*.mov binary
 
 # Preserve the original R4.1 deliverable bytes for SHA256SUMS.txt.
 /hardware/pcb/v2-midsize/2in1-R4.1/** -text
