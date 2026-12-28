@@ -32,7 +32,7 @@
 
 ## [2026-12-28] 阶段 2：可选 ROS 2 Jazzy 拓扑规划桥接层与 WSL2 本机回环实测（分支 `miemiess/yuki-stage2-ros2-integration`，基于 `origin/main` `20c4521` 快进合入 `3ec2be4`）
 
-- **状态**：待合入 `main`（本地分支 `miemiess/yuki-stage2-ros2-integration` 零冲突快进合入 `3ec2be4`）
+- **状态**：已合入 `main`（零冲突快进合入 `3ec2be4`，同步记录 `986cf3a`）
 - **对应 WBS**：`F3`（阶段 2 可选 ROS 2 话题桥接原型；Nav2 行为树与实车联调仍待完成）、`E4`
 - **核心交付**：
   - **可选 ROS 2 桥接层与纯标准库适配**（`3ec2be4`）：在既有 `simulation/` 目录下新增 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md)（含 [`bridge_core.py`](../simulation/ros2_bridge/bridge_core.py)、[`yuki_planner_node.py`](../simulation/ros2_bridge/yuki_planner_node.py)、[`loopback.xml`](../simulation/ros2_bridge/loopback.xml) 及 `ament_python` 包配置 [`package.xml`](../simulation/ros2_bridge/package.xml)、[`setup.py`](../simulation/ros2_bridge/setup.py)、[`setup.cfg`](../simulation/ros2_bridge/setup.cfg)），直接复用仓库 `make_planner("auto", ...)` 与 Wait-vs-Detour 决策；ROS 2 导入延迟至节点启动，纯标准库适配层可完全脱离 ROS 离线运行，零新增顶层目录、零侵入必跑核心依赖；

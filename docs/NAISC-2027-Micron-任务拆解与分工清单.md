@@ -24,7 +24,7 @@
   - **当前最高优先待闭环主线事项**：**`E2`**（合规审计 [`license-and-compliance-audit.md`](license-and-compliance-audit.md) 已完成，根目录正式 `LICENSE` 仍待马总在 `MIT` / `Apache-2.0` 中二选一拍板落盘）与 **`E3`**（**2027-02-07 12:00 SGT 官方报名硬截止**）。
 - **Sprint 5（已合入 `main`）**：新增协作指引 [`AGENTS.md`](../AGENTS.md)、开发日志 [`DEVLOG.md`](DEVLOG.md) 与 `F1` 的 MuJoCo 阶段 1 原型 [`simulation/mujoco/`](../simulation/mujoco/README.md)。单测增至 301 项：无 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
 - **阶段 1.5（已合入 `main`，快进合入 `804775b`）**：在 `sample_fab` 南侧巷道接通 `auto` 规划器与 MuJoCo 4.2.0 双轮闭环，落地共面空间湿滑区（`μ = 0.65 → 0.25 → 0.65`，含左右轮跨区实测）、长封路绕行（`A2 → P1 → P2 → A3 → A4`）与短封路等待回归、PID / HOSMC / PPO 三种子托盘对照，以及直接消费 60 Hz 物理轨迹的 Blender 5.3.1 OptiX 雪白洁净室 3D 实证渲染脚本（大体积视频与 3 张 1080p 关键帧存于仓库外）。全套单测增至 **310 项**：无 MuJoCo 离线必过 **297 项**（13 项跳过、0 失败），含 MuJoCo 可选环境 **310 / 310 全过**；结果限于合成地图南侧摘录与单轴固定载荷托盘、待实车标定。
-- **阶段 2（本地分支 `miemiess/yuki-stage2-ros2-integration`，快进合入 `3ec2be4`）**：在 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md) 新增可选 ROS 2 拓扑规划桥接层，复用 `auto` 与 Wait-vs-Detour 决策，纯标准库适配层可脱离 ROS 离线运行；WSL2 Ubuntu 24.04.5 实测 ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7 本机回环通过短封等待、长封绕行、解除恢复、预览超时零速与非法输入拦截。全套单测增至 **318 项**：无可选依赖离线必过 **304 项**（14 项跳过、0 失败），含 MuJoCo 环境 **317 / 318 通过**（1 项跳过），WSL2 Jazzy 环境 **305 / 318 通过**（13 项跳过），五组环境均零失败；当前采用合成地图、占位车型、固定拓扑起点与本机回环，**Nav2 行为树插件及实车联调仍待完成**。
+- **阶段 2（已合入 `main`，快进合入 `3ec2be4`）**：在 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md) 新增可选 ROS 2 拓扑规划桥接层，复用 `auto` 与 Wait-vs-Detour 决策，纯标准库适配层可脱离 ROS 离线运行；WSL2 Ubuntu 24.04.5 实测 ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7 本机回环通过短封等待、长封绕行、解除恢复、预览超时零速与非法输入拦截。全套单测增至 **318 项**：无可选依赖离线必过 **304 项**（14 项跳过、0 失败），含 MuJoCo 环境 **317 / 318 通过**（1 项跳过），WSL2 Jazzy 环境 **305 / 318 通过**（13 项跳过），五组环境均零失败；当前采用合成地图、占位车型、固定拓扑起点与本机回环，**Nav2 行为树插件及实车联调仍待完成**。
 - **历史里程碑归档**：Phase 1 v0.1 + v0.2（`main @ 9bef141`，113 项单测）与 Sprint 3（`A8` + `A9`，195 项单测）均已归档并由 Sprint 4 @ `a145556` 完整继承；Sprint 4 逐项产出、实测与边界见附表一第 4 节。
 
 ### 0.2 状态标签说明
@@ -429,7 +429,7 @@
 - **建议分工方向**：牵头：**仿真十全（物理仿真与强化学习）**；配合：**核心算法** + **文档答辩**（认领人：`[待认领]`）。
 
 ### `F3` 阶段 2 · ROS 2 拓扑规划桥接与 Nav2 工业适配
-- **启动时机 / 状态**：`【已完成 (阶段 2 话题桥接原型) · Nav2 行为树与实车联调待完成】`（本地分支 `miemiess/yuki-stage2-ros2-integration` 零冲突快进合入 `3ec2be4`）
+- **启动时机 / 状态**：`【已完成 (阶段 2 话题桥接原型) · Nav2 行为树与实车联调待完成】`（话题桥接原型 `3ec2be4` 已快进合入 `main`）
 - **前置依赖**：话题桥接原型复用既有 `auto` 与 Wait-vs-Detour 核心；Nav2 行为树、官方地图适配与实车联调仍依赖 `A6`、`B4`（并在 2027-03-28 主线软件 v1.0 冻结后按需推进）
 - **具体内容与产出路径**：
   - 将同一个 `0.20 ms` 级纯 Python 规划内核（`planner/`）封装为延迟加载的 ROS 2 Jazzy 拓扑规划桥接节点（标准库适配层可完全脱离 ROS 离线运行），发布 `nav_msgs/Path`、`/yuki/decision_status`（`CONTINUE` / `WAIT` / `DETOUR` / `SAFE_HOLD` / `NO_ROUTE` / `ARRIVED` / `INVALID_INPUT`）及限时仿真预览 `/yuki/cmd_vel`；后续进一步衔接 Nav2 行为树节点 / 插件与 `map → odom → base_link` 动态定位；

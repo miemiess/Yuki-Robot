@@ -240,7 +240,7 @@ flowchart TB
 
 ## 四、「单一物理真值源」三阶段分层物理仿真与具身扩展路线（`F1` 阶段 1/1.5 与 `F3` 话题桥接原型已完成，其余 `[规划中]`）
 
-> **状态声明**：本章记录马总正式拍板的高阶物理验证与具身展示扩展顶层路线。除“必跑核心”已于 `origin/main @ a145556` 达成并验证外，**阶段 1 / 1.5 的 `F1` 原型已合入 `main`（[`simulation/mujoco/README.md`](../simulation/mujoco/README.md)），阶段 2 的 `F3` 可选 ROS 2 Jazzy 话题桥接原型已于本地分支 `miemiess/yuki-stage2-ros2-integration` 零冲突快进合入 `3ec2be4` 并完成 WSL2 本机回环实测（[`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md)）；`F2`（阶段 1 完整对照）、`F3` 的 Nav2 行为树插件与实车联调，以及完整阶段 3（`F4`）仍处于 `[规划中]` 状态**；所有尚未实测的数据均严格标注 **`[TBD / 实测后回填]`**，严禁预先编造指标或将规划描述为已完成。
+> **状态声明**：本章记录马总正式拍板的高阶物理验证与具身展示扩展顶层路线。除“必跑核心”已于 `origin/main @ a145556` 达成并验证外，**阶段 1 / 1.5 的 `F1` 原型已合入 `main`（[`simulation/mujoco/README.md`](../simulation/mujoco/README.md)），阶段 2 的 `F3` 可选 ROS 2 Jazzy 话题桥接原型（`3ec2be4`）已快进合入 `main` 并完成 WSL2 本机回环实测（[`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md)）；`F2`（阶段 1 完整对照）、`F3` 的 Nav2 行为树插件与实车联调，以及完整阶段 3（`F4`）仍处于 `[规划中]` 状态**；所有尚未实测的数据均严格标注 **`[TBD / 实测后回填]`**，严禁预先编造指标或将规划描述为已完成。
 
 ### 4.1 核心设计哲学：70 / 20 / 10 铁律不动摇 +「单一物理真值源」
 
