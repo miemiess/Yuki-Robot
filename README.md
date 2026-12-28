@@ -12,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)；阶段 1.5 现已接通 `sample_fab` 南侧巷道 `auto` 规划双轮闭环、共面空间湿滑区实测与 Blender 5.3.1 OptiX 纯视觉 3D 回放脚本（大体积渲染成片与关键帧存于仓库外）。全套单测共 310 项：未安装 MuJoCo 时 297 项通过、13 项跳过，安装后 310 项全部通过。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)；阶段 1.5 已合入 `main`，接通 `sample_fab` 南侧巷道 `auto` 规划双轮闭环、共面空间湿滑区实测与 Blender 5.3.1 OptiX 纯视觉 3D 回放脚本（大体积渲染成片与关键帧存于仓库外）。全套单测共 310 项：未安装 MuJoCo 时 297 项通过、13 项跳过，安装后 310 项全部通过。
 
 ---
 

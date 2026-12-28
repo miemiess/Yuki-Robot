@@ -32,7 +32,7 @@
 
 ## [2026-12-28] 阶段 1.5：规划器接通 MuJoCo 双轮闭环、空间湿滑区实测与 Blender 5.3.1 3D 实证（分支 `miemiess/yuki-stage15-integration`，基于 `origin/main` `2c85bca` 快进合入 `804775b`）
 
-- **状态**：已于本地分支 `miemiess/yuki-stage15-integration` 零冲突快进合入 `miemiess/yuki-mujoco-planner-blender`（`804775b`），待合入 `main`
+- **状态**：已合入 `main`（零冲突快进合入 `804775b`，同步记录 `9c597f2`）
 - **对应 WBS**：`F1`（阶段 1.5 规划闭环与空间湿滑区扩展）、`F2` 的前期对照数据（任务本身仍为 `[规划中]`）、`F4`（Blender 3D 纯视觉实证脚本与仓库外成片验证，完整阶段 3 仍为 `[规划中]`）、`E4`
 - **核心交付**：
   - **规划器与 MuJoCo 阶段 1.5 双轮闭环**（`804775b`）：新增 [`fab_planner_loop.xml`](../simulation/mujoco/fab_planner_loop.xml) 与 [`planner_bridge.py`](../simulation/mujoco/planner_bridge.py)，在 [`sample_fab.json`](../configs/maps/sample_fab.json) 南侧巷道摘录（`A1 → A2 → A3 → A4` 与 `A2 → P1 → P2 → A3`）接入仓库 `auto` 规划器与 MuJoCo 4.2.0 双轮驱动闭环（500 Hz 物理步、100 Hz 零阶保持控制、有界力矩与一阶滞后、5 Hz 带噪位姿修正）；

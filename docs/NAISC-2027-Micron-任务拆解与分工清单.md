@@ -23,7 +23,7 @@
   - **零 CDN 雪白看板、C3 官方队标与交互可视化（`C1`–`C3`）**：[`simulation/dashboard.html`](../simulation/dashboard.html)（雪白主题、中英双语、单文件零 CDN）与 C3 官方队标 SVG 套件（[`yuki-logo.svg`](../simulation/assets/yuki-logo.svg) 等）已随 GitHub Pages 发布；[`simulation/index.html`](../simulation/index.html) 已支持 Python 核心桥接（735/735 一致）、拒因高亮、ETA 对比图以及打滑注入与 PID / SMC / HOSMC 波形对比；
   - **当前最高优先待闭环主线事项**：**`E2`**（合规审计 [`license-and-compliance-audit.md`](license-and-compliance-audit.md) 已完成，根目录正式 `LICENSE` 仍待马总在 `MIT` / `Apache-2.0` 中二选一拍板落盘）与 **`E3`**（**2027-02-07 12:00 SGT 官方报名硬截止**）。
 - **Sprint 5（已合入 `main`）**：新增协作指引 [`AGENTS.md`](../AGENTS.md)、开发日志 [`DEVLOG.md`](DEVLOG.md) 与 `F1` 的 MuJoCo 阶段 1 原型 [`simulation/mujoco/`](../simulation/mujoco/README.md)。单测增至 301 项：无 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
-- **阶段 1.5（本地分支 `miemiess/yuki-stage15-integration`，快进合入 `804775b`）**：在 `sample_fab` 南侧巷道接通 `auto` 规划器与 MuJoCo 4.2.0 双轮闭环，落地共面空间湿滑区（`μ = 0.65 → 0.25 → 0.65`，含左右轮跨区实测）、长封路绕行（`A2 → P1 → P2 → A3 → A4`）与短封路等待回归、PID / HOSMC / PPO 三种子托盘对照，以及直接消费 60 Hz 物理轨迹的 Blender 5.3.1 OptiX 雪白洁净室 3D 实证渲染脚本（大体积视频与 3 张 1080p 关键帧存于仓库外）。全套单测增至 **310 项**：无 MuJoCo 离线必过 **297 项**（13 项跳过、0 失败），含 MuJoCo 可选环境 **310 / 310 全过**；结果限于合成地图南侧摘录与单轴固定载荷托盘、待实车标定。
+- **阶段 1.5（已合入 `main`，快进合入 `804775b`）**：在 `sample_fab` 南侧巷道接通 `auto` 规划器与 MuJoCo 4.2.0 双轮闭环，落地共面空间湿滑区（`μ = 0.65 → 0.25 → 0.65`，含左右轮跨区实测）、长封路绕行（`A2 → P1 → P2 → A3 → A4`）与短封路等待回归、PID / HOSMC / PPO 三种子托盘对照，以及直接消费 60 Hz 物理轨迹的 Blender 5.3.1 OptiX 雪白洁净室 3D 实证渲染脚本（大体积视频与 3 张 1080p 关键帧存于仓库外）。全套单测增至 **310 项**：无 MuJoCo 离线必过 **297 项**（13 项跳过、0 失败），含 MuJoCo 可选环境 **310 / 310 全过**；结果限于合成地图南侧摘录与单轴固定载荷托盘、待实车标定。
 - **历史里程碑归档**：Phase 1 v0.1 + v0.2（`main @ 9bef141`，113 项单测）与 Sprint 3（`A8` + `A9`，195 项单测）均已归档并由 Sprint 4 @ `a145556` 完整继承；Sprint 4 逐项产出、实测与边界见附表一第 4 节。
 
 ### 0.2 状态标签说明
@@ -403,7 +403,7 @@
 > 4. **2027-05-09 最终 Go/No-Go 门控**：仅将经过固定种子复现验证的实测对照结果或稳定离线素材并入决赛展示与 Q&A；未达标项果断保持纯软件核心与零 CDN 雪白 2D 看板呈现，绝不影响决赛发挥。
 
 ### `F1` 阶段 1 / 1.5 · MuJoCo（Apache-2.0）单一物理真值源刚体场景、托盘模型与规划双轮闭环
-- **启动时机 / 状态**：`【已完成 (阶段 1 / 1.5 原型)】`（阶段 1 `e50e6cc` 已随 Sprint 5 合入 `main`；阶段 1.5 `804775b` 已于 `miemiess/yuki-stage15-integration` 零冲突快进整合）
+- **启动时机 / 状态**：`【已完成 (阶段 1 / 1.5 原型)】`（阶段 1 `e50e6cc` 已随 Sprint 5 合入 `main`；阶段 1.5 `804775b` 已快进合入 `main`）
 - **前置依赖**：依赖 `A9` 纯软件物理参数接口（在独立可选虚拟环境中推进，绝不阻塞 `E2` / `E3` 与主线核心）
 - **具体内容与产出路径**：
   - 基于 Apache-2.0 许可的 MuJoCo 构建类晶圆厂洁净室窄巷、转角、局部低摩擦斑块刚体场景与含载荷托盘的 AMR 多体动力学模型（MJCF/XML），确立全项目**唯一刚体物理真值源（Single Source of Physics Truth）**；
