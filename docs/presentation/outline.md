@@ -4,7 +4,7 @@
 > **演示语言**：英文主讲与英文幻灯片（本骨架提供每页英文 Slide Title + 中文要点说明，便于队内协同与 2/18 Briefing 后快速定稿）<br>
 > **基准时长编排**：按常见 **10 分钟展示（含 Live Demo）+ 5 分钟评委 Q&A** 编排，文末附 **7 分钟压缩版** 与 **12 分钟扩展版** 弹性调整方案（2/18 Briefing 确认官方时长后按需套用）<br>
 > **核心差异化支撑**：三大核心特色完整数学建模、正交架构证明与评委 Q&A 详见 [`docs/reports/signature-differentiators.md`](../reports/signature-differentiators.md)<br>
-> **数据时效声明**：本骨架当前引用的所有地图、3 类车型与实测耗时均来自仓库 Phase 1 v0.1 合成基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)），**2027-02-18 Micron Briefing 后须统一替换为官方题包正式实测数据（WBS `B5` / `D5`）**；尚未合拢实测的新特色模块指标统一标注 `[待新模块代码合拢后实测回填]`。
+> **数据时效声明**：本骨架当前引用的所有地图、3 类车型与实测耗时均来自仓库 Phase 1 v0.1 合成基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)），**2027-02-18 Micron Briefing 后须统一替换为官方题包正式实测数据（WBS `B5` / `D5`）**；三大特色与 Corridor-ALT 已在本地整合并实测，待合入 `main`；数据来自合成地图与软件仿真，见 [`speed_ace.md`](../../benchmarks/results/speed_ace.md) 与 `python -m benchmarks.signature_metrics`。
 
 ---
 
@@ -56,7 +56,7 @@
   - 顺着数据流讲清 5 个核心主线模块：`Map & Robot Ingestion (map_loader.py)` → `Heading-Aware Spatial Constraint Graph (constraints.py + graph.py)` → `Multi-Algorithm Solver (Dijkstra / A* / D* Lite)` → `Wait-vs-Detour ETA Engine (decision.py)` → `Isolated Profiler + Offline 2D Visualiser`。
   - **突出“基线优先、特色正交”的双层架构设计**：
     1. **主线 100% 零侵入**：官方 3 类固定车型（`Class A / B / C`）在 Speed Mode（$w_b = 0$）下直接运行纯求解内核，零额外耦合负担、零实时测速回退；
-    2. **三大特色可插拔挂接**：模块化编队经同一 `Robot` Schema 注入、托盘平衡加权以预计算转移代价挂接搜索器、Scan-Cone 走廊护栏在执行闭环监测并按需触发 `decide()` / `replan()`；
+    2. **三大特色可插拔挂接**：模块化编队经同一 `Robot` Schema 注入、托盘平衡由独立规划器计算、走廊护栏在执行仿真中逐帧监测并限速或停车（自动触发 `decide()` / `replan()` 尚未实现）；
     3. **非侵入式 Adapter 层**：2/18 后官方地图与 3 类正式规格通过独立转换层接入，不改核心求解器。
 - **建议视觉元素 / 图表来源**：整合 [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md) 第 2 节端到端架构图与 [`signature-differentiators.md`](../reports/signature-differentiators.md) 第 2 节“基线优先 × 可插拔三大特色”正交分层图。
 
@@ -80,10 +80,11 @@
     - `sample_fab`（21 节点 / 32 边）：A\* 首算 P50 `0.011 ms` / P100 `0.080 ms`，重算 P50 `0.016 ms` / P100 `0.055 ms`；
     - `synthetic_grid_30x30`（900 节点 / 1740 边）：A\* 首算 P50 `0.406 ms` / P100 `4.710 ms`，重算 P50 `0.130 ms` / P100 `4.481 ms`（较 Dijkstra 首算 `1.142 ms` 提速 **2.8×**，重算 `0.426 ms` 提速 **3.3×**）；
     - **严谨工程洞察**：900 节点图重规划中 D\* Lite 展开状态数最少（P50 **42** vs A\* **86** vs Dijkstra **502**），但纯 Python 下队列/字典常数开销使墙钟（`0.289 ms`）仍高于 A\*（`0.130 ms`）；故 v0.1 默认 **A\***，待 2/18 官方大图实测再定型（WBS `A7`）。
+    - **Corridor-ALT A\***（可选算法，待合入 `main`）：结果与 Dijkstra 一致；长巷道合成大图 `fab_3600` 上首算 / 重算 P50 为 A\* 的 **7.1× / 5.4×**。**必须同时说明**：小图不领先，首算 P50 在 `sample_fab` 仅 0.42–0.46×，在 `medium_fab` 为 0.76–0.85×；大图为适合该算法的合成占位图，不代表官方布局。
   - **特色二：算法加权「小车托盘绝对平衡」（Absolute Tray Balance）**：
     - 给出统一目标函数 $J = w_t T_{\text{travel}} + w_b J_{\text{balance}}$，拆解 $J_{\text{balance}}$ 四大物理项：横向加速度 $a_{\text{lat}}$、等效托盘倾角 $\phi_{\text{tilt}} = \arctan(a_{\text{lat}}/g)$、纵向 Accel/Jerk 冲击、以及多车联体同步平整度；
-    - **显式 Pareto 双模式**：**极速模式（$w_b = 0$，严格等价纯 ETA 基线、零开销）** vs **绝对平衡模式（$w_b > 0$，晶圆防滑移优先）**；
-    - **理论严谨性**：非负平衡代价 + 缩放下界 $h(n) = w_t d(n,g)/v_{\max}$ 严格保持 A\* 可采纳性与一致性，且静态转移惩罚预计算避免在线开销（平衡模式求解增量与倾角降幅实测 `[待新模块代码合拢后实测回填]`）。
+    - **显式 Pareto 双模式**：**极速模式（$w_b = 0$，时间最优，含加减速）** vs **绝对平衡模式（$w_b > 0$，晶圆防滑移优先）**；
+    - **实测权衡**（`1×1`，`sample_fab` `S1→M2`）：行驶时间 `24.43 s → 27.52 s`（+12.6%），峰值横向加速度 `1.50 → 0.35 m/s²`，等效倾角 `8.70° → 2.04°`。平衡规划器是独立的 Dijkstra 搜索，不影响默认 A\*；加减速冲击代价已建模，Jerk 尚未建模。
 - **建议视觉元素 / 图表来源**：左图 = 900 节点图三算法 Initial / Replan P50 耗时与展开状态双图（数据源 [`benchmarks/results/latest.csv`](../../benchmarks/results/latest.csv)）；右图 = Speed Mode（$w_b=0$）vs Absolute Balance Mode（$w_b>0$）Pareto 权衡与倾角示意卡（数据源 [`signature-differentiators.md`](../reports/signature-differentiators.md)）。
 
 ### Slide 6 · `Dynamic Obstacle Wait-vs-Detour & Active Scan-Cone Corridor Guardrail`
@@ -95,9 +96,9 @@
     - `sample_fab` 实测（`class_b`，`A2 → G1`，封堵 `A2-A3`，$T_{\text{direct}} = 20.00\text{ s}$，$T_{\text{detour}} = 40.00\text{ s}$，$T_{\text{clear}}^* = 20.00\text{ s}$）：短堵 `8 s` → **`WAIT`**（`28.00 s`）；长堵 `45 s` → **`DETOUR`**（`40.00 s`）；宽车 `class_c` 无法进窄旁路，$T_{\text{clear}}^*$ 升至 `65.00 s`（`yuki_1x2` 为 `49.52 s`）。
   - **下半部分 — 特色三：Active Scan-Cone & Expected-Route Corridor Guardrail**：
     - 前方实时扫描视距（$R_{\text{scan}}, \theta_{\text{fov}}$）× 预期线路安全走廊包络形成执行期三大硬不变式：
-      1. 横向跟踪偏差受控于双侧安全净距内（$|e_{\text{lat}}| \le e_{\text{lat,max}}$）；
+      1. 横向跟踪偏差受控于安全净距内（$|e_{\text{lat}}| \le e_{\text{lat,max}}$）；
       2. 禁行区与未扫描盲区零越界；
-      3. 扫描视距满足托盘平衡平稳制动下界（$R_{\text{scan}} \ge d_{\text{brake}}(v, a_{\text{dec,balance}}) + d_{\text{margin}}$），遇障触发平衡平稳制动并无缝衔接 `Wait-vs-Detour` 备选预期走廊切换（闭环延时与制动达标率 `[待新模块代码合拢后实测回填]`）。
+      3. 扫描视距满足托盘平衡平稳制动下界（$R_{\text{scan}} \ge d_{\text{brake}}(v, a_{\text{dec,balance}}) + d_{\text{margin}}$），遇障触发平衡平稳制动，并可在路口静止时切换到调用方提供的合法备选路线。仿真实测：`0.8 m/s` 行驶、障碍在 `2.0 m` 外出现，停车后剩余 `0.34 m`，50 帧全部在线；障碍直接闯入车体包络时在线率为 75%，护栏无法让载荷瞬间停下。
 - **建议视觉元素 / 图表来源**：左图 = ETA vs $T_{\text{clear}}$ 折线交叉图（标出 $T_{\text{clear}}^* = 20.00\text{ s}$ 反转点，数据源 [`obstacle-decision-analysis.md`](../reports/obstacle-decision-analysis.md)）；右图 = Scan Cone 扇区 + 预期安全走廊双侧包络 + 平稳制动距离与 `WAIT/DETOUR` 切换示意图（数据源 [`signature-differentiators.md`](../reports/signature-differentiators.md)）。
 
 ### Slide 7 · `Live Interactive Demo: Official Baseline First, Then Three Signature Differentiators`
@@ -117,8 +118,8 @@
 - **分配时间**：`8:18 – 9:00`（42 s）
 - **对应交付物**：`#8`（能力、约束、工具、数据源、局限与 OSI 合规）
 - **中文核心要点**：
-  - **零第三方限制的纯轻量工具链**：核心求解器与 113 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
-  - **数据透明与边界清晰**：明确区分合成占位参数与 2/18 后官方题包；明确区分已实测基线数据与三大特色待合拢实测项（`[待新模块代码合拢后实测回填]`）；所有规划算法、约束引擎与基准均为 NAISC 2027 原创增量。
+  - **零第三方限制的纯轻量工具链**：核心求解器与 195 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
+  - **数据透明与边界清晰**：明确区分合成占位参数与 2/18 后官方题包；明确区分求解耗时实测与三大特色的软件仿真结果（合成参数，未经实机标定，模块间未自动联动）；所有规划算法、约束引擎与基准均为 NAISC 2027 原创增量。
   - **诚实列出已知局限及缓解方案**：单车/单编队视角暂不含车队级 MAPF（待 2/18 `Q-P0-03` 确认）、$T_{\text{clear}}$ 默认显式输入（已备概率风险原型 [`risk_decision.py`](../../planner/risk_decision.py)）、网页内置 JS 与 Python 核心转弯耗时口径待官方统一（`Q-P1-03`）、`2×2` 编队明确先仿真验证转向与同步约束。
 - **建议视觉元素 / 图表来源**：4 象限精简卡片（Capabilities / Zero-Dependency Stack / Data Provenance / Limitations & Roadmap），数据源 [`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md)。
 
@@ -139,7 +140,7 @@
 - **中文核心要点**：
   - 3 条 Takeaway 精准呼应美光三大评审维度 + 三大差异化特色：
     1. **Baseline-First & Sound**：100% 合规覆盖 Micron `Class A / B / C`，入边朝向状态图 + 精确转角扫掠与拒收解释 + 量化 ETA `Wait-vs-Detour`；
-    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），113 项测试全绿，三算法同图一致性与计时严格隔离；
+    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），195 项测试全绿（本地），三算法同图一致性与计时严格隔离；
     3. **Distinctive & Fab-Ready**：三大正交特色——**多车联动编队**、**托盘绝对平衡加权**、**扫描视距预期走廊硬护栏**——零外部依赖离线即跑，2/18 后经适配器一周内无损切换官方题包。
   - 屏幕底部保留“随时欢迎评委现场指定新起终点、注入新障碍或切换平衡/走廊模式”的互动邀请。
 - **建议视觉元素 / 图表来源**：核心交付物 `#1`–`#8` 全绿勾选总览条 + 三大特色图标条 + 离线演示快捷入口提示。
@@ -157,7 +158,7 @@
   - 合并 Slide 8 与 Slide 9（`0.4 + 0.3 = 0.7 min` = 42 s），Slide 10 收束（`0.2 min` = 12 s）。
   - **加总核验**：`0.8 + 0.8 + 0.9 + 1.0 + 0.8 + 1.8 + 0.4 + 0.3 + 0.2 = 7.0 min`。
 - **扩展至 12.0 分钟（总计 720 s）**：
-  - Slide 5 扩至 `1.6 min`，深入拆解 D\* Lite 在 900 节点图上“展开状态更少（42 vs 86）但纯 Python 常数开销更高”的实测剖析，以及托盘绝对平衡加权下 A\* 可采纳性的数学证明；
+  - Slide 5 扩至 `1.6 min`，深入拆解 D\* Lite 在 900 节点图上“展开状态更少（42 vs 86）但纯 Python 常数开销更高”的实测剖析，以及托盘平衡模式的时间与倾角权衡；
   - Slide 6 扩至 `1.3 min`，完整演示 Scan-Cone 弯道视距降速护栏如何保证 $R_{\text{scan}} \ge d_{\text{brake}} + d_{\text{margin}}$；
   - Live Demo 扩至 `3.2 min`（192 s）：在官方基线中增加 `SAFE_HOLD` 全封堵演示，在特色环节完整走通“选 `1×2` → 开绝对平衡 → 扫描遇障平稳制动与走廊切换”四步闭环故事线；
   - Slide 9 扩至 `0.8 min`，完整展示 `1×1` / `1×2` / `2×2`（仿真约束）对比与可选模块化底盘 / ROS 2 扩展演示层回放。
@@ -179,5 +180,5 @@
 | **Q6** | *Why does a straight-feasible corridor still get rejected at corners, and how did you avoid missing legal routes?* | 考察空间约束建模深度 | 矩形车体转弯扫掠包络大于直行宽度（90° 达对角线 $D_{\text{turn}}$）；采用**入边朝向状态图 `(u -> v)`** 后，规划器能精准拒绝 `A2>A3>G3` 紧转角，同时自动发现从北侧 `N3→M3→G3` 直线进入 `G3` 的合法路线。 | [`planner/graph.py`](../../planner/graph.py)、[`spatial-constraints-analysis.md`](../reports/spatial-constraints-analysis.md) |
 | **Q7** | *Are your Python planner and web visualiser currently using the exact same parameters?* | 考察诚实度与工程管理 | 坦诚说明：网页可通过本地 JSON 服务（[`planner/server.py`](../../planner/server.py)）直接调用 Python 核心，地图与车型参数一致并由自动化测试核验；离线未启服务时使用内置 JS 求解器（计入转弯时间，与 Python 核心口径差异将在 2/18 后统一）。 | [`README.md`](../../README.md)、[`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md) |
 | **Q8** | *Doesn't your modular `1×1 / 1×2 / 2×2` formation deviate from Micron's three fixed robot classes?* | 考察特色一与赛题合规边界（**Baseline-First**） | **严格正交、基线优先**：官方 `Class A / B / C` 100% 独立运行且零额外开销；模块化编队只是复用了同一 `Robot` Schema 与 `ConstraintValidator` 的参数化扩展展示，且 `2×2` 明确先仿真验证转向与同步约束，不夸大未验证实机。 | [`signature-differentiators.md`](../reports/signature-differentiators.md)（第 2、3.1、5 节） |
-| **Q9** | *Does Absolute Tray Balance weighting ($w_b J_{\text{balance}}$) break A\* optimality or slow down live speed?* | 考察特色二算法严谨性与实时性 | **双不破坏**：极速模式 $w_b=0$ 零开销且与基线完全等价；平衡模式 $w_b>0$ 中所有平稳惩罚非负，缩放欧氏下界 $h(n) = w_t d/v_{\max}$ 严格保持 A\* 可采纳性与一致性，且静态转移平衡项预计算，避免在线三角计算开销。 | [`signature-differentiators.md`](../reports/signature-differentiators.md)（第 3.2、5 节）、[`algorithm-extensions.md`](../design/algorithm-extensions.md) |
-| **Q10** | *How do you validate the Scan-Cone corridor guardrail without a physical LiDAR, and what if an obstacle appears closer than $d_{\text{brake}}$?* | 考察特色三安全护栏可信度与极端边界 | 无真机时采用确定性几何射线仿真 + 逐帧断言三条硬不变式，接口与物理传感器解耦；弯道视野缩短时由视距限速**事前降速**保证 $R_{\text{scan}} \ge d_{\text{brake}} + d_{\text{margin}}$，极端近距突闯时**安全绝对高于平稳**，降级最大物理制动并触发 `SAFE_HOLD`。 | [`signature-differentiators.md`](../reports/signature-differentiators.md)（第 3.3、5 节）、[`planner/decision.py`](../../planner/decision.py) |
+| **Q9** | *Does Absolute Tray Balance weighting ($w_b J_{\text{balance}}$) break A\* optimality or slow down live speed?* | 考察特色二算法严谨性与实时性 | **基线不受影响**：默认 A\* 不调用平衡代码。平衡模式是独立的 Dijkstra 搜索，对给定速度策略精确最优，但更慢（中位 `0.36 ms` / 21 节点，`4.42 ms` / 98 节点）。带可采纳下界的 A\* 版本只有设计，尚未实现。 | [`signature-differentiators.md`](../reports/signature-differentiators.md)（第 3.2、5 节）、[`algorithm-extensions.md`](../design/algorithm-extensions.md) |
+| **Q10** | *How do you validate the Scan-Cone corridor guardrail without a physical LiDAR, and what if an obstacle appears closer than $d_{\text{brake}}$?* | 考察特色三安全护栏可信度与极端边界 | 无真机时采用确定性几何仿真并逐帧检查，没有模拟真实激光束与噪声。视野缩短时按可视距离**事前降速**；障碍突然出现在制动距离内时立即下发零速并记录违规，但无法瞬间停下（该用例 25% 的帧违规）。 | [`signature-differentiators.md`](../reports/signature-differentiators.md)（第 3.3、5 节）、[`planner/decision.py`](../../planner/decision.py) |

@@ -14,7 +14,7 @@
 | **空间约束建模与可解释性** | 统一校验巷道直行净宽、显式禁行边、多边形禁行区距离（含直行带与转角扫掠）及任意角度转角扫掠宽度；`explain_shortest()` 诊断所有几何最短路被拒精确原因码与数值 | 按官方规则补充单向巷道、最小转弯半径、异形载台多边形精确扫掠与差异化区域净距 | `A5`, `A6` |
 | **多算法横向对比** | 在同一入边朝向状态图与时间代价模型下运行 `Dijkstra`、`Time-Weighted A*`、`D* Lite`，基准脚本强制校验三者旅行时间与决策一致 | 基于官方大规模地图优化数据结构与 D\* Lite 常数开销，依据实测 P50/P100 拍板决赛主求解器 | `A7`, `B5` |
 | **突发障碍处理与重规划** | `decision.decide()` 支持单/多障碍封堵与已知/未知清障时间，自动计算 $T_{\text{clear}}^*$ 并输出 `CONTINUE` / `WAIT` / `DETOUR` / `SAFE_HOLD` 与中英双语解释及最近安全停靠点 | 扩展随机/区间清障时间下的期望 ETA 或保守风控决策（如 CVaR）与中段突发折返机制 | `A5`, `A6` |
-| **隔离测速与回归验证** | `benchmarks/run_all.py` 以 `time.perf_counter_ns()` 隔离纯求解耗时，输出场景与随机查询的 P50/P100 CSV/JSON/MD；113 项标准库 `unittest` 单元测试全部通过 | 增补官方真实规模地图压测与干净机器冷启动盲测 | `B3`, `B5`, `B6`, `E4` |
+| **隔离测速与回归验证** | `benchmarks/run_all.py` 以 `time.perf_counter_ns()` 隔离纯求解耗时，输出场景与随机查询的 P50/P100 CSV/JSON/MD；195 项标准库 `unittest` 单元测试全部通过 | 增补官方真实规模地图压测与干净机器冷启动盲测 | `B3`, `B5`, `B6`, `E4` |
 | **离线交互可视化** | [`simulation/index.html`](../../simulation/index.html) 零依赖双语 2D 交互演示：5 车型切换、3 组评委预设、任意起终点点选、三算法切换、点击注入障碍与清障时间滑块 | 已可通过本地 HTTP/JSON 服务（[`planner/server.py`](../../planner/server.py)）调用 Python 核心；待适配官方地图缩放/平移与决赛演示包 | `C2`, `C3`, `C4`, `C5`, `C6` |
 | **可选实体/仿真扩展层** | 仓库保留 3D 装配离线查看器（[`Solo-R41-DD.html`](../../hardware/cad/solo-r41-dd/Solo-R41-DD.html)）及 `yuki_1x1` / `yuki_1x2` 占位编队模型 | 主线 v1.0 冻结后按门控推进 ROS 2 Jazzy 封装与可选模块化底盘单/双车演示（2027-05-09 最终 Go/No-Go） | `F1`–`F4` |
 
@@ -66,7 +66,7 @@
 
 以下全部实测数据直接采自 [`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)（测试环境：**Intel(R) Core(TM) i9-14900HX** / 32 逻辑核，**Windows 11**，**CPython 3.14.7**；命令 `python -m benchmarks.run_all --runs 100 --seed 2027`；纯求解耗时隔离 `perf_counter_ns()`）：
 
-- **单元测试质量**：`python -m unittest discover -s tests -v` **113 / 113 项全部通过**（覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
+- **单元测试质量**：`python -m unittest discover -s tests -v` **195 / 195 项全部通过**（`main` 为 113 项，其余待合入）（覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
 - **核心随机查询纯求解耗时（`N = 100` 次合法查询 + 单次实时障碍封堵）**：
 
 | 地图（规模） | 算法 | Initial P50 / P100 (ms) | Replan P50 / P100 (ms) | Expanded P50（首算 / 重算） | 备注 |
@@ -88,7 +88,7 @@
 
 | 归属类别 | 包含目录与内容 | 定位说明 |
 |---|---|---|
-| **NAISC 2027 比赛原创增量（Original Competition Work）** | 全部独立路径规划核心（`planner/`）、类晶圆厂配置与场景库（`configs/`）、多算法与隔离耗时基准（`benchmarks/`）、113 项自动化单元测试（`tests/`）、双语离线 2D 交互演示（`simulation/index.html`）以及全部美光赛道技术报告、架构说明与演示文档（`docs/architecture-and-dataflow.md`、`docs/presentation/`、`docs/reports/`、`docs/briefing-questions-2027-02-18.md`、`docs/NAISC-2027-Micron-*.md`） | **100% 为 NAISC 2027 Micron 赛道全新设计与编写**，独立完成全部 8 项官方交付物 |
+| **NAISC 2027 比赛原创增量（Original Competition Work）** | 全部独立路径规划核心（`planner/`）、类晶圆厂配置与场景库（`configs/`）、多算法与隔离耗时基准（`benchmarks/`）、195 项自动化单元测试（`tests/`）、双语离线 2D 交互演示（`simulation/index.html`）以及全部美光赛道技术报告、架构说明与演示文档（`docs/architecture-and-dataflow.md`、`docs/presentation/`、`docs/reports/`、`docs/briefing-questions-2027-02-18.md`、`docs/NAISC-2027-Micron-*.md`） | **100% 为 NAISC 2027 Micron 赛道全新设计与编写**，独立完成全部 8 项官方交付物 |
 | **复用历史机器人底盘参考资料（Reused Reference Base）** | 既有机械结构 3D CAD 查看器与装配资料（`hardware/cad/`）、历史控制板卡评审记录（`hardware/pcb/`）、早期底盘固件验证示例（`firmware/platformio-eval/`）及早期模块化底盘企划/通信草案（`docs/方案企划.md`、`docs/protocol/`） | **仅作为可选模块化底盘 / ROS 2 扩展演示层的参考素材**，与比赛核心规划软件零耦合、不阻塞主线交付 |
 
 ---

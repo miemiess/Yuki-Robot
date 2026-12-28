@@ -3,6 +3,7 @@
 > **适用项目**：Yuki（NAISC 2027 Local Track 03 — Micron Technology 美光赛道）<br>
 > **文档定位**：面向马总、核心队友与后续接手成员的权威顶层指南（赛道定位、精力铁律、核心算法与物理闭环技术路线、合规边界与协作总纲）<br>
 > **当前基线**：`main @ 9bef141`（Phase 1 v0.1 + v0.2 已合入，113 项单测全绿、前后端联调 735/735 一致、CI 与 GitHub Pages 双绿）<br>
+> **本地整合进度**：`A8` Corridor-ALT 与 `A9` 三大特色及 Phase 2 仿真已在本地集成分支整合，195 项单测全部通过，**待合入 `main`**<br>
 > **配套导航**：[`README.md`](../README.md) · [`README.en.md`](../README.en.md) · [`NAISC-2027-Micron-任务拆解与分工清单.md`](NAISC-2027-Micron-任务拆解与分工清单.md) · [`architecture-and-dataflow.md`](architecture-and-dataflow.md)
 
 ---
@@ -28,7 +29,7 @@
 
 1. **`#1` 架构与数据流演示文稿**：地图导入 → 约束建模 → 路径下发 → 突发障碍实时重规划（见 [`architecture-and-dataflow.md`](architecture-and-dataflow.md)、[`presentation/outline.md`](presentation/outline.md)）。
 2. **`#2` 支持 Micron 3 类机器人规格的可运行点对点规划器**：现场支持任意合法起终点查询（见 `planner/`、`configs/`）。
-3. **`#3` 算法选型与对比分析**：同图同代价下横向对比 ≥2 种备选算法的距离、行驶时间与可行性（已含 Dijkstra / Time-Weighted A\* / D\* Lite，叠加规划中的 Heading-Aware A\* 与 Corridor-ALT A\*）。
+3. **`#3` 算法选型与对比分析**：同图同代价下横向对比 ≥2 种备选算法的距离、行驶时间与可行性（已含 Dijkstra / Time-Weighted A\* / D\* Lite，另有 Heading-Aware A\* 原型与待合入 `main` 的 Corridor-ALT A\*）。
 4. **`#4` 路径规划与障碍动态更新可视化演示**：零依赖单机离线交互演示与本地 Python 核心桥接（见 [`simulation/index.html`](../simulation/index.html)、`planner/server.py`）。
 5. **`#5` 首次规划与重规划的实测计算耗时**：明确隔离纯求解耗时并统计 Typical（P50）与 Worst-case（P100）（见 [`benchmarks/results/latest.md`](../benchmarks/results/latest.md)）。
 6. **`#6` 空间约束建模说明**：含具体可复现的“几何最短路径被拒绝”案例与数值依据（见 [`reports/spatial-constraints-analysis.md`](reports/spatial-constraints-analysis.md)）。
@@ -78,7 +79,7 @@
 
 ### 2.3 Yuki 专属冠军级改造路线：Corridor-Contracted ALT A\* 架构
 
-综合晶圆厂“**长直无分叉洁净室巷道 + 密集枢纽交叉口 + 3 类异构车型 + 局部突发动态封堵**”的典型物理结构，Yuki 在既有 `PlanningGraph` 基础上确立 **Corridor-Contracted ALT A\***（规划模块路径 `planner/algorithms/corridor_alt.py` `[规划中]`，对应 WBS `A8`）四大核心机制：
+综合晶圆厂“**长直无分叉洁净室巷道 + 密集枢纽交叉口 + 3 类异构车型 + 局部突发动态封堵**”的典型物理结构，Yuki 在既有 `PlanningGraph` 基础上确立 **Corridor-Contracted ALT A\***（[`corridor_alt.py`](../planner/algorithms/corridor_alt.py)，已本地整合，待合入 `main`，对应 WBS `A8`）四大核心机制：
 
 1. **按 3 类车型离线/启动期预剪枝（Per-Class Feasibility Pre-Pruning）**：
    - 在地图加载或服务启动阶段，针对 Micron Class A / B / C 分别执行一次性静态可行性剪枝（巷道净宽、禁行区多边形、转角扫掠包络），缓存各车型专属的紧凑可行子图；
@@ -95,7 +96,25 @@
 4. **2/18 Briefing 后按官方规模择机底层加速**：
    - 坚持“**先算法复杂度降维，后工程常数压榨**”顺序；
    - 2/18 获知官方真实地图规模后，若图规模达数千至数万节点，在验证 Corridor-ALT 展开节点数显著领先后，可进一步引入紧凑整数索引、`array` 连续内存布局或其他符合 OSI 规范的底层加速手段；
-   - **数据诚实承诺**：Corridor-ALT 在 1,200–3,600 节点合成晶圆厂及后续官方地图上的具体毫秒耗时与加速比，均列为 **`[设计目标 / 待 A8 代码合拢实测后回填]`**，本文严禁预先编造任何未实测数据。
+   - 官方地图上的耗时须在 2/18 之后实测，不得由下表的合成图外推。
+
+### 2.4 Corridor-ALT 本地实测结果
+
+命令 `python -m benchmarks.benchmark_speed_ace`，每图 100 次查询、每次重复 3 遍，`seed = 2027`，Intel Core i9-14900HX / Windows 11 / CPython 3.14.7。完整数据见 [`speed_ace.md`](../benchmarks/results/speed_ace.md)。加速比均相对 A\*：
+
+| 地图（合成） | 节点 / 边 | 首次 P50：A\* / Corridor-ALT (ms) | 首次加速比 | 重规划 P50：A\* / Corridor-ALT (ms) | 重规划加速比 | 平均展开减少（首次 / 重规划） |
+|---|---|---:|---:|---:|---:|---:|
+| `sample_fab` | 21 / 32 | 0.0143 / 0.0311 | **0.46×** | 0.0163 / 0.0277 | **0.59×** | 51.9% / 58.9% |
+| `medium_fab` | 98 / 143 | 0.0399 / 0.0473 | **0.84×** | 0.0374 / 0.0354 | **1.06×** | 68.8% / 83.1% |
+| `synthetic_grid_30x30` | 900 / 1740 | 0.3202 / 0.1578 | **2.03×** | 0.1003 / 0.0902 | **1.11×** | 85.5% / 75.6% |
+| `fab_1200` | 1174 / 1226 | 0.2893 / 0.0771 | **3.75×** | 0.2233 / 0.0581 | **3.84×** | 97.5% / 96.0% |
+| `fab_3600` | 3638 / 3815 | 1.2284 / 0.1729 | **7.11×** | 0.4996 / 0.0924 | **5.41×** | 98.4% / 96.9% |
+
+- **最优性**：每次查询的行驶时间与 Dijkstra 相差 < 1e-9 s，全部路线通过约束复检；封堵后无需重算地标表。
+- **小图不领先**：同机连续三次运行，首次规划 P50 加速比在 `sample_fab` 为 0.42–0.46×，在 `medium_fab` 为 0.81–0.85×（模块交付时的另一次记录为 0.42× 与 0.76×），`fab_3600` 为 7.1–8.0×。默认算法仍为 A\*，最终选型待 `A7`。
+- **合成图边界**：`fab_1200` / `fab_3600` 专为长巷道结构生成，是该算法的有利情形，不代表 Micron 官方布局；无走廊的 30×30 网格上重规划 P50 与 A\* 接近。
+- **离线开销**：每图每车型构建一次走廊索引（`fab_3600` 为 39.2 ms），另需共享约束图（同图 2.2 s），均不计入求解耗时。
+- **与设计的差异**：起终点或障碍位于走廊内部时，代码按位置计算剩余路段，并只重新汇总受影响的走廊，不需要真正解包；临时限速高于地图值时，地标下界会按比例缩小以保持可采纳。
 
 ---
 
@@ -144,7 +163,7 @@ flowchart TB
 - **定位**：竞赛 70% 核心得分主阵地，100% 优先保障 Micron 3 类官方固定车型与现场任意起终点查询。
 - **能力矩阵**：
   - 既有已合入模块：[`planner/graph.py`](../planner/graph.py) 入边朝向状态图、[`dijkstra.py`](../planner/algorithms/dijkstra.py)、[`astar.py`](../planner/algorithms/astar.py)、[`dstar_lite.py`](../planner/algorithms/dstar_lite.py)、[`heading_astar.py`](../planner/algorithms/heading_astar.py)、确定性 [`decision.py`](../planner/decision.py) 与三角分布风险决策 [`risk_decision.py`](../planner/risk_decision.py)；
-  - 在研跃迁模块：`planner/algorithms/corridor_alt.py` `[规划中]`（走廊收缩局部解包 + 动态安全 ALT 地标启发式）。
+  - 已本地整合、待合入 `main`：[`corridor_alt.py`](../planner/algorithms/corridor_alt.py)（走廊收缩 + 动态安全 ALT 地标启发式），可用 `--algo corridor_alt` 调用。
 
 ### 3.2 Layer 2 · 硬件物理感知规划层（Physics-Aware Planning Layer）
 
@@ -176,7 +195,7 @@ flowchart TB
   - **闭环反馈机制**：检滑触发后即时对当前路段实施有效摩擦降额（$\mu_{\text{eff}} \downarrow$）并注入高滑移惩罚（$J_{\text{slip}} \uparrow$），反向推送给 Layer 2 规划层触发安全限速或绕行重规划。
 - **纯软件三方对照实验设计（`PID vs 一阶 SMC vs Super-Twisting HOSMC`）**：
   - 在同一段含急弯、加减速阶跃与局部低摩擦扰动的晶圆厂路径上，横向记录三类控制器的**托盘峰值倾角、稳态高频抖振幅度、扰动恢复时间与路径跟踪横向误差**；
-  - 所有控制器实测对比数值均标明 **`[设计目标 / 待 Phase 2 代码合拢实测后回填]`**。
+  - **实测结果**（默认种子）：PID / SMC / HOSMC 的峰值倾角为 0.356° / 0.077° / 0.064°，力矩总变差为 6.46 / 69.14 / 30.21 N·m，恢复时间为 0.960 / 0.075 / 0.080 s。HOSMC 的抖振低于 SMC，但力矩变化仍高于 PID；20 个种子下两种滑模的峰值倾角范围有重叠。
 
 ### 3.4 Layer 4 · 激光/视觉扫描校准与预期线路 100% 锁轨护栏（Scan Calibration & Expected-Route Corridor Guardrail）
 
@@ -187,6 +206,24 @@ flowchart TB
   - 沿途持续监测前向扫描扇区与横向偏移包络：
     1. 保证横向偏移严格收敛在预期走廊内，**禁行区与未扫描盲区 100% 零越界**；
     2. 一旦前向扫描扇区检测到未知突发障碍，在满足摩擦圆与托盘倾角上限的安全制动距离内执行**平衡优先平稳制动**，并无缝唤醒 Layer 1 的 `Wait-vs-Detour` 重规划器切换至已通过物理校验的备选预期走廊。
+
+---
+
+### 3.5 当前实现边界与实测（已本地整合，待合入 main）
+
+本章描述目标架构。以下内容**尚未实现**，对外介绍时不得说成已完成：
+
+- 滑移代价 $w_s J_{\text{slip}}$ 与摩擦圆约束没有写入寻路；[`hardware_dynamics.py`](../planner/hardware_dynamics.py) 只计算弯道限速，并在检滑后降低建议车速。
+- 检滑不会自动触发绕行；护栏不会自动调用 `Wait-vs-Detour`，备选路线由调用方提供。
+- 平衡代价在独立的 [`balance_planner.py`](../planner/balance_planner.py) 中，默认 A\* 不使用；Jerk 与 `2×2` 转向同步动力学未建模。
+
+| 模块 | 实测结果（合成场景，软件仿真） |
+|---|---|
+| [`balance_planner.py`](../planner/balance_planner.py) | `sample_fab` `S1→M2`：时间 +12.6%，峰值等效倾角 8.70° → 2.04°；`medium_fab` `A01→T08BC`：时间 +4.8%，倾角降幅相同 |
+| [`corridor_guard.py`](../planner/corridor_guard.py) | 0.8 m/s、障碍在 2.0 m 外出现：停车后剩余 0.34 m，50 帧全部在线；障碍直接闯入车体包络时在线率 75% |
+| [`sensor_fusion.py`](../planner/sensor_fusion.py) | 打滑后 70 ms 报警；真实在线率由仅轮速的 36.9% 升至 100%，最大真实偏移由 2.611 m 降至 0.006 m（20 个种子最差 0.011 m） |
+
+复现命令 `python -m benchmarks.signature_metrics`，完整论证见 [`signature-differentiators.md`](reports/signature-differentiators.md)。标题中的“100% 锁轨”只是设计目标；上述仿真结果不构成实机安全保证。
 
 ---
 
@@ -222,7 +259,7 @@ flowchart TB
 | 阶段 | 时间窗口 | 核心目标与官方节点 | 阶段硬门控（Exit Gate） |
 |---|---|---|---|
 | **已达成基线** | 已合入 `main @ 9bef141` | **Phase 1 v0.1 + v0.2 全量合拢**：纯 Python 核心规划器（Dijkstra / A\* / D\* Lite / Heading-Aware A\* / Wait-vs-Detour + 风险决策原型）、可选轻量桥接（`planner/server.py`）、评委可解释性 Web UI、113 项单测全绿、前后端联调 735/735 一致、CI 与 GitHub Pages 双绿、D1–D4 起步文档、合规审计与双语 README | 已达成并冻结为当前开发基线 |
-| **并行攻坚冲刺** | **Now – 2027-02-17**<br>（含 **2027-02-07 12:00 SGT 官方报名硬截止**，最迟 **2/10** 录取通知） | 1. 最高优先闭环 `E3` 官方报名与 `E2` 根 `LICENSE` 落盘；<br>2. 推进 `A8` Corridor-ALT 寻路王牌与 1,200–3,600 节点大规模晶圆厂对比基准；<br>3. 推进 `A9` 三大特色论证与 Phase 2 物理感知闭环（HOSMC / 检滑 / 扫描校准）纯软件验证；<br>4. 全队在 2/15 前审阅定稿 [`briefing-questions-2027-02-18.md`](briefing-questions-2027-02-18.md) | 完成报名与根许可；`A8`/`A9` 实测数据回填并通过 CI 全绿；带齐 2/18 提问清单参会 |
+| **并行攻坚冲刺** | **Now – 2027-02-17**<br>（含 **2027-02-07 12:00 SGT 官方报名硬截止**，最迟 **2/10** 录取通知） | 1. 最高优先闭环 `E3` 官方报名与 `E2` 根 `LICENSE` 落盘；<br>2. 将已在本地完成的 `A8` Corridor-ALT 与大图基准合入 `main`；<br>3. 将已在本地完成的 `A9` 三大特色与 Phase 2 仿真合入 `main`；<br>4. 全队在 2/15 前审阅定稿 [`briefing-questions-2027-02-18.md`](briefing-questions-2027-02-18.md) | 完成报名与根许可；`A8`/`A9` 实测数据回填并通过 CI 全绿；带齐 2/18 提问清单参会 |
 | **官方说明会解构** | **2027-02-18** | **Micron Challenge Briefing**：获取官方地图格式、3 类正式机器人规格、附加约束与评测口径，48 小时内重排节点（`E5`） | 产出说明会纪要，启动非侵入式官方适配器 `B4` |
 | **官方规格冻结** | **2027-02-19 – 2027-03-28** | 官方地图与 3 类正式车型全量适配（`B4`、`A6`、`C4`），跑通官方基准（`B5`），完成首版终稿报告（`D5`）与首轮干净环境盲测（`B6`） | **2027-03-28 冻结可提交软件 v1.0**（官方 3 类车型与任意起终点 100% 跑通） |
 | **压测定型与加演门控** | **2027-03-29 – 2027-05-09** | 决赛主求解器最终调优定型（`A7`）、终版耗时冻结（`B5`）、离线单机包（`C5`）；仅在余力下推进可选加演 `F1`–`F3` | **2027-05-09 完成性能优化定型与 F 类可选展示最终 Go/No-Go 决策**（不稳即切纯仿真/3D 查看器） |
@@ -239,7 +276,7 @@ flowchart TB
 
 ## 六、仓库文档地图（导航索引表）
 
-> 按“顶层企划 → 任务分工 → 架构与算法设计 → 专项技术报告 → 2/18 提问与答辩 → 合规与基准 → 历史参考底盘资料”顺序排列。仅对当前 `main` 上真实存在的文件建立相对链接；尚未合入 `main` 或处于规划中的文件以行内代码加状态标注，保证全站零死链。
+> 按“顶层企划 → 任务分工 → 架构与算法设计 → 专项技术报告 → 2/18 提问与答辩 → 合规与基准 → 历史参考底盘资料”顺序排列。仅对仓库中真实存在的文件建立相对链接，尚未合入 `main` 的标注“待合入 `main`”；规划中的文件以行内代码加状态标注，保证全站零死链。
 
 | 阅读顺序 | 类别 | 文档 / 路径 | 状态 | 核心用途与对应交付物 |
 |---:|---|---|---|---|
@@ -249,13 +286,13 @@ flowchart TB
 | 4 | 参赛周计划 | [`NAISC-2027-Micron-开发计划.md`](NAISC-2027-Micron-开发计划.md) | 已合入 `main` | 2026-12 至 2027-05 内部周排期与可选 ROS 2 / 底盘阶段验收 |
 | 5 | 架构与数据流 | [`architecture-and-dataflow.md`](architecture-and-dataflow.md) | 已合入 `main` | 端到端数据流、状态图设计、接口 Schema 与官方适配器扩展点（交付物 `#1`） |
 | 6 | 算法扩展 | [`design/algorithm-extensions.md`](design/algorithm-extensions.md) | 已合入 `main` | `A5` 航向 A\* 与三角分布清障风险加权决策设计及微基准（交付物 `#3`, `#6`, `#7`） |
-| 7 | 三大特色论证 | `docs/reports/signature-differentiators.md` | `[待整合]` | 多车编队、托盘绝对平衡与扫描锁轨三大独家特色论证报告（待并行分支合入 `main`） |
+| 7 | 三大特色论证 | [`reports/signature-differentiators.md`](reports/signature-differentiators.md) | 已本地整合，待合入 `main` | 多车编队、托盘平衡与走廊护栏的模型、实现边界与仿真实测 |
 | 8 | 空间约束报告 | [`reports/spatial-constraints-analysis.md`](reports/spatial-constraints-analysis.md) | 已合入 `main` | 净宽/禁行区/转角扫掠公式与“几何最短路被拒”复现案例（交付物 `#6`） |
 | 9 | 障碍决策报告 | [`reports/obstacle-decision-analysis.md`](reports/obstacle-decision-analysis.md) | 已合入 `main` | Wait-vs-Detour ETA 模型、临界清障时间与敏感性分析（交付物 `#7`） |
 | 10 | 能力与局限 | [`reports/system-overview-and-limitations.md`](reports/system-overview-and-limitations.md) | 已合入 `main` | 系统能力矩阵、技术栈、占位数据清单与已知局限 L1–L8（交付物 `#8`） |
 | 11 | 2/18 说明会 | [`briefing-questions-2027-02-18.md`](briefing-questions-2027-02-18.md) | 已合入 `main` | 2027-02-18 Micron Challenge Briefing 分级（P0/P1/P2）中英现场必问清单 |
 | 12 | 决赛答辩 | [`presentation/outline.md`](presentation/outline.md) | 已合入 `main` | 英文决赛 Pitch Deck 逐页骨架与 7/10/12 分钟弹性时间编排（交付物 `#1`） |
-| 13 | 实测基准 | [`benchmarks/results/latest.md`](../benchmarks/results/latest.md) | 已合入 `main` | 可一键复跑的场景对比与 P50/P100 隔离纯求解耗时实测基线（交付物 `#3`, `#5`） |
+| 13 | 实测基准 | [`benchmarks/results/latest.md`](../benchmarks/results/latest.md) · [`speed_ace.md`](../benchmarks/results/speed_ace.md) | 前者已合入 `main`，后者待合入 `main` | 三算法 P50/P100 基线与 Corridor-ALT 大图对比（交付物 `#3`, `#5`） |
 | 14 | 开源合规 | [`license-and-compliance-audit.md`](license-and-compliance-audit.md) | 已合入 `main` | 零依赖验证、隐私边界扫描与 OSI 许可合规审计（根 `LICENSE` `[待马总拍板后落盘]`） |
 | 15 | 终版交付报告 | `docs/reports/NAISC-2027-Micron-Final-Report.md` | `[规划中]` | 2/18 官方题包接入并冻结实测数据后的正式交付总报告（WBS `D5`） |
 | 16 | 官方条款追踪 | `docs/micron-requirements-traceability.md` | `[规划中]` | 2/18 Briefing 后“官方条款 → 测试用例”追踪矩阵（WBS `B4`） |

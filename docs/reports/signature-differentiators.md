@@ -2,7 +2,7 @@
 
 > **适用赛道**：NAISC 2027 · Local Track 03（Micron Technology 美光赛道）<br>
 > **对应官方交付物**：横跨 Deliverable `#1`–`#8`（在 100% 满足美光官方 3 类固定车型必测基线之上构建差异化技术护城河）<br>
-> **文档基线**：基于仓库 Phase 1 v0.1 / v0.2 已验证软件基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md) · [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md)）编写；**所有已有基线数据严格引用实测文件，尚未合拢实测的新特色模块指标一律以数学模型与评测口径呈现并标注 `[待新模块代码合拢后实测回填]`**。<br>
+> **文档基线**：基于仓库 Phase 1 v0.1 / v0.2 已验证软件基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md) · [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md)）编写；**基线数据引用实测文件，特色模块数据来自 `python -m benchmarks.signature_metrics` 与 [`test_signature_features.py`](../../tests/test_signature_features.py)；全部为合成场景的软件仿真**。代码已在本地集成分支整合，待合入 `main`。<br>
 > **关联文档**：[项目主页](../../README.md) · [系统架构与数据流](../architecture-and-dataflow.md) · [决赛英文 Pitch Deck 骨架](../presentation/outline.md) · [空间约束分析](spatial-constraints-analysis.md) · [障碍决策分析](obstacle-decision-analysis.md) · [系统能力与局限](system-overview-and-limitations.md) · [航向与风险决策原型](../design/algorithm-extensions.md)
 
 ---
@@ -16,11 +16,11 @@ Yuki 在严格满足 Micron 官方 3 类固定车型（`Class A / B / C`）全�
 | 三大核心特色（中英） | 命中 **Algorithmic Novelty & Soundness**（算法新颖性与严谨性） | 命中 **Presentation & Visualisation**（展示与可视化效果） | 命中 **Live Calculation Speed**（现场实测计算速度） | 关联官方交付物 |
 |---|---|---|---|---|
 | **特色一：多车联动适配多场景搬运**<br>*Modular Multi-Robot Formation Adaptation* | 将 `1×1` / `1×2` / `2×2`（先仿真验证）编队抽象为同一约束引擎下的参数化包络族，统一处理净宽、禁行区与转角扫掠约束，并与 `Class A/B/C` 严格正交 | 在离线 2D 交互界面与可选模块化底盘 / 3D 展示中直观对比“小件 `1×1` 穿窄巷”与“大件 `1×2` 自动绕避紧转角”的视觉冲击 | 复用预剪枝 `PlanningGraph` 整数状态图；编队几何静态预计算与在线搜索隔离，不向官方 `Class A/B/C` 查询增加任何额外状态或分支开销 | `#1`, `#2`, `#4`, `#6`, `#8` |
-| **特色二：算法加权「小车托盘绝对平衡」**<br>*Algorithm-Weighted "Absolute Tray Balance"* | 将晶圆载具最敏感的横向加速度 $a_{\text{lat}}$、等效托盘倾角 $\phi_{\text{tilt}}$、纵向加减速冲击（Accel/Jerk）与联体同步平整度量化纳入 $J = w_t T_{\text{travel}} + w_b J_{\text{balance}}$，并严格保持 A\* 可采纳性与一致性 | 支持 **Speed Mode（$w_b=0$）** 与 **Absolute Balance Mode（$w_b>0$）** 一键切换对比，直观展示路线平滑度、弯道限速与托盘倾角安全包络的 Pareto 权衡 | 极速模式 $w_b=0$ 与纯 ETA 基线完全等价（零开销）；平衡模式下转移平滑惩罚可在建图期预计算，保持毫秒级在线重规划响应（实测增量 `[待新模块代码合拢后实测回填]`） | `#1`, `#3`, `#4`, `#5`, `#7` |
+| **特色二：算法加权「小车托盘绝对平衡」**<br>*Algorithm-Weighted "Absolute Tray Balance"* | 将晶圆载具最敏感的横向加速度 $a_{\text{lat}}$、等效托盘倾角 $\phi_{\text{tilt}}$、纵向加减速冲击（Accel/Jerk）与联体同步平整度量化纳入 $J = w_t T_{\text{travel}} + w_b J_{\text{balance}}$，并严格保持 A\* 可采纳性与一致性 | 支持 **Speed Mode（$w_b=0$）** 与 **Absolute Balance Mode（$w_b>0$）** 一键切换对比，直观展示路线平滑度、弯道限速与托盘倾角安全包络的 Pareto 权衡 | 极速模式 $w_b=0$ 与纯 ETA 基线完全等价（零开销）；平衡模式由独立规划器求解，中位耗时 `0.36 ms`（21 节点）/ `4.42 ms`（98 节点） | `#1`, `#3`, `#4`, `#5`, `#7` |
 | **特色三：扫描场景保证一定在预期线路上**<br>*Active Scan-Cone & Expected-Route Corridor Guardrail* | 提出“前方实时扫描视距（Scan Cone）× 预期线路安全走廊包络”闭环硬护栏，形式化给出三条可检验硬不变式，并与 `Wait-vs-Detour` ETA 决策无缝衔接 | 实时绘制前方探测扇区（$R_{\text{scan}}, \theta_{\text{fov}}$）、双侧预期走廊包络线、平稳制动安全距离及遇障后的走廊切换动画，极具晶圆厂安全工程说服力 | 走廊校验与视距制动判定均为 $O(1)$ 几何/代数检查；仅在扫描扇区命中预期走廊障碍时按需触发增量重规划（`A*` / `D* Lite`），避免无意义的每帧全图重算 | `#1`, `#4`, `#5`, `#6`, `#7`, `#8` |
 
 > **英文电梯陈述（Judge Elevator Pitch）**：<br>
-> *"Yuki is 100% baseline-first for Micron's three fixed robot classes, delivering sub-millisecond verified planning and explainable spatial rejections. On top of the exact same constraint engine, we plug in three fab-grade differentiators—modular multi-robot formations (`1×1 / 1×2 / 2×2`), an admissibility-preserving Absolute Tray Balance objective for wafer carriers, and an active Scan-Cone corridor guardrail that guarantees smooth braking or verified detour handoff without ever slowing down the official baseline."*
+> *"Yuki is 100% baseline-first for Micron's three fixed robot classes, delivering sub-millisecond verified planning and explainable spatial rejections. On top of the exact same constraint engine, we plug in three fab-grade differentiators—modular multi-robot formations (`1×1 / 1×2 / 2×2`), a separate Absolute Tray Balance planner for wafer carriers, and a corridor guard that brakes or hands off to a verified detour in simulation, all outside the official baseline's solve path."*
 
 ---
 
@@ -55,6 +55,18 @@ flowchart TB
     F3 -. "监测障碍并触发<br/>decide() / replan()" .-> B5
 ```
 
+### 2.1 实现边界（以代码为准）
+
+第 3 节的公式描述完整目标模型，当前代码只实现了其中一部分。答辩时以下表为准：
+
+| 目标模型 | 当前实现 | 尚未实现 |
+|---|---|---|
+| 编队选择 | [`formation.py`](../../planner/formation.py)：按载重、所需车辆数和全程可行性，选出最小可行编队 | 按时间与平衡综合代价择优；刚性连杆与轮速差动力学 |
+| 平衡代价 | [`balance_planner.py`](../../planner/balance_planner.py)：独立规划器，在“巷道 + 车速 + 转弯历史”状态上运行 Dijkstra，对给定速度策略精确最优 | 在默认 A\* 中启用平衡代价；Jerk 约束；$\phi_{\max}$ 硬上限；第 3.2.3 节的预计算 A\* 方案 |
+| 走廊护栏 | [`corridor_guard.py`](../../planner/corridor_guard.py)：逐帧检查横向偏差、禁行区、盲区限速与制动距离，输出限速、停车或切换 | 扇形视场（目前以前向可视距离代替）；自动调用 `decide()`；Jerk 项 |
+| 托盘控制 | [`hosmc_controller.py`](../../planner/hosmc_controller.py)：PID / SMC / HOSMC 同条件对照仿真 | 实机参数标定；稳定性证明 |
+| 检滑与融合 | [`sensor_fusion.py`](../../planner/sensor_fusion.py)、[`hardware_dynamics.py`](../../planner/hardware_dynamics.py)：轮速与陀螺仪差值检滑、扫描校准、净距按 $3\sigma$ 膨胀，并据此限速 | 检滑后自动重规划；把滑移代价写入寻路 |
+
 ### 四条架构隔离保证（Four Architectural Guarantees）
 
 1. **配置空间零耦合（Zero Config Pollution）**：Micron 官方 `Class A / B / C` 独立存放在官方车型配置中；模块化编队（`yuki_1x1`、`yuki_1x2` 及仿真验证的 `yuki_2x2`）以完全相同的 `Robot` Schema 注册为附加配置项，不修改官方车型的任何几何或速度参数。
@@ -78,7 +90,7 @@ flowchart TB
 |---|---|---|---|
 | **`1×1`（单车敏捷模式）** | 窄巷道紧急备件、单晶圆盒高频敏捷派送 | 极小占地与扫掠半径，可穿梭中央窄捷径与高密度机台支路；占位示例 `yuki_1x1`：`0.70 m × 0.65 m`，$c_{\text{safe}} = 0.20\text{ m}$，$W_{\text{req}} = 1.10\text{ m}$，$D_{\text{turn}} = 1.521\text{ m}$，$v_{\max} = 1.20\text{ m/s}$ | **已实测（v0.1 合成占位）**，见 [`micron_placeholder.json`](../../configs/robot_classes/micron_placeholder.json) 与 [`obstacle-decision-analysis.md`](obstacle-decision-analysis.md) |
 | **`1×2`（双车联体托盘模式）** | 中大件托盘、双载具刚性托板协同搬运 | 联合包络宽度显著增大，自动触发窄巷道与紧转角剪枝；占位示例 `yuki_1x2`：`1.90 m × 1.65 m`，$c_{\text{safe}} = 0.20\text{ m}$，$W_{\text{req}} = 2.30\text{ m}$，$D_{\text{turn}} = 3.081\text{ m}$，$v_{\max} = 1.05\text{ m/s}$ | **已实测（v0.1 合成占位）**，在 `sample_fab` 中已被验证会自动拒收 `2.20 m` 服务旁路并绕走 `3.40 m` 外环干道 |
-| **`2×2`（四车重载矩阵模式）** | 重型大型载具与高载荷长宽托盘搬运 | 高载荷且高稳定性，但刚性连接下的弯道内/外轮速差、扫掠多边形与同步平整度约束极为严苛；**明确采用“先仿真验证转向与同步约束，再评估物理验证”的工程路径** | **架构与数学模型已定义；具体尺寸与转向仿真指标 `[待新模块代码合拢后实测回填]`** |
+| **`2×2`（四车重载矩阵模式）** | 重型大型载具与高载荷长宽托盘搬运 | 高载荷且高稳定性，但刚性连接下的弯道内/外轮速差、扫掠多边形与同步平整度约束极为严苛；**明确采用“先仿真验证转向与同步约束，再评估物理验证”的工程路径** | **路线级仿真已完成**：`2.00 m × 2.20 m`，$W_{\text{req}} = 2.40\text{ m}$，$D_{\text{turn}} = 3.538\text{ m}$；转向同步动力学尚未仿真 |
 
 #### 3.1.2 统一参数化包络与场景选型模型
 
@@ -101,10 +113,10 @@ $$\Omega(\mathcal{T}) = \Big\{\mathcal{F} \;\Big|\; M_{\max}(\mathcal{F}) \ge m_
 
 | 评测指标 | 口径说明 | 当前已实测基线数据（`sample_fab`, v0.1） | 新模块扩展目标与状态 |
 |---|---|---|---|
-| 编队直行净宽 / 90° 扫掠直径 | $W_{\text{req}}$ / $D_{\text{turn}}$（m） | `yuki_1x1`: `1.10 m` / `1.521 m`；`yuki_1x2`: `2.30 m` / `3.081 m`（对照 `class_c`: `1.80 m` / `2.843 m`） | `yuki_2x2` 参数与多边形扫掠校核 `[待新模块代码合拢后实测回填]` |
-| 同障碍下跨编队临界清障时间 | `A2→G1` 封堵 `A2-A3` 时的 $T_{\text{clear}}^*$（s） | `yuki_1x1`: `20.00 s`（走旁路 `40.00 s`）；`yuki_1x2`: `49.52 s`（拒收 `2.20 m` 旁路，绕外环 `72.38 s`） | 官方地图 + `2×2` 编队 $T_{\text{clear}}^*$ 实测 `[待新模块代码合拢后实测回填]` |
-| `2×2` 刚性转向约束违反率 | 仿真回放中扫掠越界与轮速差越界次数 | —（当前未含 `2×2` 仿真用例） | 要求 **0 次约束违反**，先仿真闭环验证 `[待新模块代码合拢后实测回填]` |
-| 对 `Class A/B/C` 基线耗时增量 | 启用编队配置表后官方 3 类车型求解 P50 变化 | 零侵入：`A*` 900 节点图首算 `0.406 ms` / 重算 `0.130 ms` | 严格保持 **0% 基线性能回退** `[待新模块代码合拢后实测回填]` |
+| 编队直行净宽 / 90° 扫掠直径 | $W_{\text{req}}$ / $D_{\text{turn}}$（m） | `yuki_1x1`: `1.10 m` / `1.521 m`；`yuki_1x2`: `2.30 m` / `3.081 m`（对照 `class_c`: `1.80 m` / `2.843 m`） | `2×2`（`2.00 m × 2.20 m`，净距 `0.20 m`）：`2.40 m` / `3.538 m`，按矩形对角线校核。网页展示用的是另一组占位尺寸（`2.54 m` / `3.59 m`） |
+| 同障碍下跨编队临界清障时间 | `A2→G1` 封堵 `A2-A3` 时的 $T_{\text{clear}}^*$（s） | `yuki_1x1`: `20.00 s`（走旁路 `40.00 s`）；`yuki_1x2`: `49.52 s`（拒收 `2.20 m` 旁路，绕外环 `72.38 s`） | `2×2`：没有可行绕行路线，$T_{\text{clear}}^*$ 无定义，只能等待；官方地图数据待 2/18 后实测 |
+| `2×2` 刚性转向约束违反率 | 仿真回放中扫掠越界与轮速差越界次数 | — | 仅完成路线级校验：选出的路线 0 违规，拐角宽度小于 `3.538 m` 时拒绝通行（有单测）。**轮速差与刚性连杆转向尚未仿真** |
+| 对 `Class A/B/C` 基线耗时增量 | 启用编队模块后官方 3 类车型求解 P50 变化 | `A*` 900 节点图首算 `0.406 ms` / 重算 `0.130 ms` | 三种基线算法、约束与图代码相对 `9bef141` 无任何改动，编队模块不在其调用路径上；未单独做耗时对照 |
 
 ---
 
@@ -156,10 +168,10 @@ $$J_{\text{balance}}(\pi) = \lambda_{\text{lat}} J_{\text{lat}}(\pi) + \lambda_{
    - 取缩放欧氏启发函数 $h(s) = w_t \cdot \frac{d_{\text{euclid}}(v, g)}{v_{\max}} \cdot (1 - 10^{-9})$。由欧氏三角不等式 $d_{\text{euclid}}(v, g) \le d_{\text{euclid}}(v, w) + d_{\text{euclid}}(w, g)$，立得：
      $$h(s) \le w_t \, \frac{d_{\text{euclid}}(v, w)}{v_{\max}} (1 - 10^{-9}) + h(t) \le c(s, t) + h(t)$$
    - **结论**：$h(s)$ 在任意 $w_t > 0,\; w_b \ge 0$ 下**严格可采纳（Admissible）且一致（Consistent）**，A\* 保证找到加权目标 $J$ 的全局精确最优解，绝不会出现节点重复展开死循环或次优偏差。
-2. **保持实时求解速度的工程机制**：
+2. **保持实时求解速度的工程机制（设计方案，尚未实现，见第 2.1 节）**：
    - 与仓库中已验证的 [`planner/algorithms/heading_astar.py`](../../planner/algorithms/heading_astar.py)（详见 [`docs/design/algorithm-extensions.md`](../design/algorithm-extensions.md)）相同，所有静态路口转角 $\theta(u \to v \to w)$、弯道平衡项与相邻边限速跳变项均在**建图/查询初始化阶段一次性预计算为扁平数组**；
    - 在线 A\* 扩展每条转移时仅做一次浮点加法 `g + time[e] + w_b * bal_cost[trans_idx]`，零在线三角函数或开方计算；
-   - 作为先导工程证据，`HeadingAStarPlanner` 原型在预计算转移转向代价后已验证保持启发式可采纳且保持微秒级响应（具体见 [`algorithm-extensions.md`](../design/algorithm-extensions.md)），完整四项平衡加权模块的实测延迟留待代码合拢后补齐。
+   - 作为先导工程证据，`HeadingAStarPlanner` 原型在预计算转移转向代价后已验证保持启发式可采纳且保持微秒级响应（具体见 [`algorithm-extensions.md`](../design/algorithm-extensions.md)）。当前平衡规划器采用另一种实现（独立 Dijkstra），实测耗时见第 3.2.4 节。
 
 #### 3.2.4 现有代码集成点与评测指标口径
 
@@ -168,11 +180,11 @@ $$J_{\text{balance}}(\pi) = \lambda_{\text{lat}} J_{\text{lat}}(\pi) + \lambda_{
 
 | 评测指标 | 数学口径 | 已有基线参考（Speed Mode, $w_b=0$） | Absolute Balance Mode（$w_b>0$）实测 |
 |---|---|---|---|
-| 路径总行驶时间 $T_{\text{travel}}$ | $\sum t_{\text{edge}}$（s） | `sample_fab` 典型场景 `20.00 s` – `70.00 s`（见 [`latest.md`](../../benchmarks/results/latest.md)） | `[待新模块代码合拢后实测回填]` |
-| 峰值等效托盘倾角 $\max \phi_{\text{tilt}}$ | $\max_k \arctan(a_{\text{lat},k}/g)$（deg） | 基线未约束转弯倾角 | `[待新模块代码合拢后实测回填]` |
-| 峰值横向加速度 / 纵向 Jerk | $\max |a_{\text{lat}}|$（$\text{m/s}^2$）、$\max |\dot{a}_{\text{long}}|$（$\text{m/s}^3$） | 基线未施加平衡惩罚 | `[待新模块代码合拢后实测回填]` |
-| 纯求解耗时（P50 / P100） | `perf_counter_ns()` 隔离计时（ms） | `synthetic_grid_30x30` A\* 首算 `0.406 / 4.710 ms`，重算 `0.130 / 4.481 ms` | `[待新模块代码合拢后实测回填]` |
-| 求解耗时增量（vs Speed Mode） | $(t_{\text{balance}} - t_{\text{speed}}) / t_{\text{speed}}$ | `0%`（$w_b=0$ 零开销） | `[待新模块代码合拢后实测回填]` |
+| 路径总行驶时间 $T_{\text{travel}}$ | 含加减速与转向的总时间（s） | 最快模式：`24.43`（`sample_fab` `S1→M2`）/ `83.41`（`medium_fab` `A01→T08BC`） | `27.52`（+12.6%）/ `87.39`（+4.8%） |
+| 峰值等效托盘倾角 $\max \phi_{\text{tilt}}$ | $\max_k \arctan(a_{\text{lat},k}/g)$（deg） | `8.70`（两张图相同，由横向加速度上限决定） | `2.04` |
+| 峰值横向加速度 | $\max \lvert a_{\text{lat}} \rvert$（$\text{m/s}^2$） | `1.500` | `0.350`。纵向 Jerk 未建模，以加减速冲击代价代替 |
+| 纯求解耗时 | 同一查询 50 次求解的中位数（ms） | `0.483` / `6.412` | `0.360` / `4.422` |
+| 与时间最优 A\* 的耗时关系 | 状态空间不同，不可直接比较 | A\* 不受影响，默认流程不调用平衡规划器 | 平衡规划器的状态还包含车速与转弯历史，明显慢于默认 A\*，目前仅用于独立仿真 |
 
 ---
 
@@ -223,10 +235,35 @@ $$J_{\text{balance}}(\pi) = \lambda_{\text{lat}} J_{\text{lat}}(\pi) + \lambda_{
 
 | 评测指标 | 数学口径 | 已有基线参考（v0.1） | Scan-Cone 护栏模块实测 |
 |---|---|---|---|
-| 走廊越界 / 禁行区入侵率 | 违规帧数 / 总仿真帧数（%） | 静态全路径复检 **0 违规**（113 项单元测试验证） | 动态执行期目标 **0.00%** `[待新模块代码合拢后实测回填]` |
-| 闭环检测-决策-重规划延时 $\tau_{\text{loop}}$ | 扫描命中 → `decide()` + `replan()` 输出（ms） | 纯重规划 P50：`0.016 ms`（21 节点）/ `0.130 ms`（900 节点，A\*） | 含扫描射线与走廊校验的端到端 $\tau_{\text{loop}}$ `[待新模块代码合拢后实测回填]` |
-| 突发障碍平稳制动达标率 | 制动末段 $d_{\text{stop}} \ge d_{\text{margin}}$ 且 $\max \phi_{\text{tilt}} \le \phi_{\max}$ 占比 | — | 目标 **100%**（所有满足 $R_{\text{scan}}$ 场景）`[待新模块代码合拢后实测回填]` |
-| 备选预期走廊切换成功率 | 触发 `DETOUR` 后无缝衔接合法替代走廊占比 | 静态/动态 `DETOUR` 决策均输出零违规合法路径 | 含在线走廊包络切换校验 `[待新模块代码合拢后实测回填]` |
+| 走廊越界 / 禁行区入侵率 | 违规帧数 / 总仿真帧数（%） | 静态全路径复检 **0 违规** | 正常、扰动（120 帧）与可控制动（50 帧）用例均为 **0%**；障碍直接闯入车体包络的用例为 **25%**（30 / 120 帧），护栏会停车但无法避免 |
+| 闭环延时 $\tau_{\text{loop}}$ | 扫描命中 → 指令输出（ms） | 纯重规划 P50：`0.016 ms`（21 节点）/ `0.130 ms`（900 节点，A\*） | 端到端延时未单独测量。制动用例按 `100 ms` 周期 + `150 ms` 指令延迟仿真；整套融合跟踪仿真（含两个护栏）约 `0.08 ms` / 帧 |
+| 突发障碍制动 | 停车后与障碍的剩余间距 | — | `0.8 m/s`、障碍在 `2.0 m` 外出现：停车后剩余 `0.34 m`，全程可用距离比所需制动距离至少多 `0.29 m`。只验证了这一组参数，不是达标率统计 |
+| 备选预期走廊切换 | 切换后路线是否合法 | 静态/动态 `DETOUR` 决策均输出零违规合法路径 | 单测覆盖合法切换与 6 类非法备选的拒绝。备选路线由调用方提供，只在路口静止时切换 |
+
+---
+
+### 3.4 Phase 2：托盘控制与检滑融合仿真结果
+
+全部为固定随机种子的软件仿真，参数为合成假设。复现命令：`python -m benchmarks.signature_metrics`。
+
+**托盘控制**（急弯 + 0.5 kg 加载 + 湿滑地面，5 s，默认种子 41；范围来自 20 个种子）：
+
+| 控制器 | 峰值倾角 (deg) | 稳态平均误差 (deg) | 恢复时间 (s) | 力矩总变差 (N·m) | 峰值倾角范围 (deg) | 力矩总变差范围 (N·m) |
+|---|---:|---:|---:|---:|---:|---:|
+| PID | 0.3559 | 0.0029 | 0.960 | 6.46 | 0.3488–0.3623 | 5.99–6.50 |
+| 一阶 SMC | 0.0773 | 0.0025 | 0.075 | 69.14 | 0.0720–0.0842 | 65.96–71.76 |
+| HOSMC | 0.0639 | 0.0032 | 0.080 | 30.21 | 0.0599–0.0978 | 28.04–33.97 |
+
+HOSMC 的抗扰能力与 SMC 相当，力矩变化不到其一半；但力矩变化仍是 PID 的约 4.7 倍，稳态误差与恢复时间也略逊于 SMC。三者的横向跟踪误差相同（最大 0.036 m）。
+
+**检滑与融合**（1000 帧直巷，3.0–4.5 s 右轮丢失 14% 接触速度，默认种子 23；最差值来自 20 个种子）：
+
+| 观测方式 | 真实在线率 | 自认在线率 | 最大真实偏移 (m) | 检滑报警延迟 (ms) | 最差真实在线率 | 最差真实偏移 (m) |
+|---|---:|---:|---:|---:|---:|---:|
+| 仅轮速里程计 | 36.9% | 100% | 2.611 | — | 36.8% | 2.620 |
+| 轮速 + 陀螺仪 + 扫描校准 | 100% | 100% | 0.006 | 70 | 100% | 0.011 |
+
+仅靠轮速时，机器人偏离 2.6 m 仍认为自己在线，这正是需要外部校准的原因。该场景没有障碍、丢包或扫描离群值，不能外推为实机的 100% 保证。
 
 ---
 
@@ -234,6 +271,8 @@ $$J_{\text{balance}}(\pi) = \lambda_{\text{lat}} J_{\text{lat}}(\pi) + \lambda_{
 
 为了让评委在 1 分钟内看懂“三大特色不是孤立堆砌的三个功能，而是一条完整的晶圆厂精密搬运闭环”，我们以一条端到端故事线串联全局：
 
+> **说明**：这是目标闭环流程。各模块目前分别验证，模块之间的自动联动尚未实现，见第 2.1 节。
+>
 > **故事场景（Fab Precision Wafer-Carrier Mission）**：某洁净室需将一组对微振极度敏感的大尺寸精密晶圆载具，从南侧上料区运送至东侧工艺机台；中途主干道突发临时设备维护封堵。
 
 ```mermaid
@@ -281,8 +320,8 @@ sequenceDiagram
 
 ### Q2 · *Does adding the Absolute Tray Balance term $w_b J_{\text{balance}}$ break A\* optimality or slow down live calculation speed?*
 - **English Answer Backbone**:
-  > *"It neither breaks optimality nor slows down the baseline. First, in Speed Mode ($w_b = 0$), the solver is byte-for-byte identical to our pure-ETA baseline (`0.406 ms` initial / `0.130 ms` replan P50 on the 900-node grid). Second, when $w_b > 0$, every balance penalty term is non-negative, so the scaled Euclidean lower bound $h(n) = w_t \cdot d(n,g)/v_{\max}$ remains strictly admissible and consistent—preserving exact global optimality. Third, static turn and speed-step balance terms are precomputed per graph transition, just like our verified `HeadingAStarPlanner` prototype, keeping online expansion lightweight."*
-- **中文核心防御点**：用第 3.2.3 节不等式直接证明 $c(s,t) \ge w_t d/v_{\max} \implies$ 可采纳且一致；区分 $w_b=0$ 零开销基线与 $w_b>0$ 预计算转移代价；如实说明完整四项平衡加权的实测耗时将在代码合拢后补充实测报告，不夸大未测数字。
+  > *"It neither breaks optimality nor slows down the baseline. First, the official baseline solvers are unchanged and never call the balance code (`0.406 ms` initial / `0.130 ms` replan P50 on the 900-node grid). Second, the balance planner is a separate Dijkstra search over aisle, speed and turn history, so it is exactly optimal for its fixed speed policy without needing a heuristic. Third, it costs more: a median of about `0.36 ms` on 21 nodes and `4.4 ms` on 98 nodes. An admissible A* version is designed but not implemented yet."*
+- **中文核心防御点**：官方基线不调用平衡代码，因此不受影响；平衡规划器用 Dijkstra 求解，对给定速度策略精确最优，代价是更慢。第 3.2.3 节的可采纳性证明对应尚未实现的 A\* 方案，不要说成已完成。
 
 ### Q3 · *How do you calibrate the weights $w_t$ and $w_b$ instead of tuning magic numbers by hand?*
 - **English Answer Backbone**:
@@ -291,25 +330,25 @@ sequenceDiagram
 
 ### Q4 · *Without a physical LiDAR on stage, how can we trust your Scan-Cone and Expected-Route Corridor Guardrail validation?*
 - **English Answer Backbone**:
-  > *"Our verification is deterministic and sensor-agnostic. In the standalone software stack, we run ray-cast synthetic Scan-Cone simulation directly against the exact map geometry, keep-out polygons, and injected dynamic obstacles, asserting all three hard invariants—corridor lateral margin, zero keep-out/blind-spot encroachment, and braking-horizon compliance—on every simulation tick. Because the guardrail consumes an abstract obstacle-and-corridor interface rather than raw driver packets, the exact same safety logic transfers unchanged if a physical LiDAR or ROS 2 sensor stream is attached later."*
-- **中文核心防御点**：强调“确定性几何射线仿真 + 逐帧硬不变式断言 + 传感器抽象解耦”；不依赖真机就能 100% 可复现地验证安全走廊逻辑，符合 Standalone-First 原则。
+  > *"Our verification is deterministic and sensor-agnostic. In the standalone software stack, we intersect the expected corridor with the exact map geometry, keep-out polygons, and injected obstacles, given a forward visible range, and check lateral margin, keep-out and blind-zone speed, and stopping distance on every simulation tick. We do not model a real LiDAR beam or its noise. Because the guardrail consumes an abstract obstacle-and-corridor interface rather than raw driver packets, the same logic can be fed by a physical LiDAR or ROS 2 stream later, after calibration."*
+- **中文核心防御点**：强调“确定性几何仿真 + 逐帧检查 + 传感器抽象解耦”，结果可复现；同时说明没有模拟真实激光束与噪声，实机接入前仍需标定。
 
 ### Q5 · *What happens if a sudden obstacle pops up closer than the balance-safe braking distance $d_{\text{brake}}(v, a_{\text{dec,balance}})$?*
 - **English Answer Backbone**:
-  > *"We handle that with two layers of defense: prevention first, and tiered safety fallback second. First, whenever a corner or blind intersection shortens the effective scan range $R_{\text{scan,eff}}$, our speed governor proactively reduces cruising speed so $d_{\text{brake}}(v, a_{\text{dec,balance}}) + d_{\text{margin}} \le R_{\text{scan,eff}}$ always holds. Second, if an external actor instantaneously teleports inside the braking envelope, safety strictly overrides comfort: the guardrail escalates from balance-limited deceleration to maximum physical emergency braking ($a_{\text{dec,max}}$) and triggers `SAFE_HOLD` with operator escalation—zero collision always beats tray smoothness."*
-- **中文核心防御点**：明确“两级防线”：正常几何遮挡靠弯道视距限速**事前杜绝**；极端外部突闯场景下明确**安全绝对优先于平稳**（允许降级启用最大物理制动 + `SAFE_HOLD` 上报），展现成熟工业安全观。
+  > *"We handle that with two layers of defense: prevention first, and tiered safety fallback second. First, whenever a corner or blind intersection shortens the effective scan range $R_{\text{scan,eff}}$, the guard lowers the speed limit so the robot can stop within the visible distance. Second, if an obstacle appears inside the braking distance, safety overrides comfort: the guard commands zero speed at once and reports `BALANCED_SAFE_HOLD`. It cannot stop a moving load instantly, and our simulation shows this honestly: when an obstacle is placed inside the robot envelope, 25% of the frames are logged as violations."*
+- **中文核心防御点**：明确“两级防线”：正常几何遮挡靠弯道视距限速**事前杜绝**；极端外部突闯场景下明确**安全优先于平稳**，立即下发零速指令并记录违规。必须承认护栏无法让运动中的载荷瞬间停下。
 
 ### Q6 · *A rigid `2×2` four-robot matrix faces severe turning kinematics and inter-robot slip issues—are you overclaiming it?*
 - **English Answer Backbone**:
-  > *"We are very deliberate about not overclaiming `2×2`. Right now, `1×1` and `1×2` are already modeled in our constraint baseline, while `2×2` is explicitly scoped as simulation-first. In our architecture, `2×2` requires verifying rigid-body swept polygons, minimum turning radius, and inter-robot velocity synchronization ($J_{\text{sync}}$) in simulation before any physical test—and our optional hardware showcase follows a strict May 9 Go/No-Go gate so unproven hardware never threatens the core competition deliverable."*
-- **中文核心防御点**：坦诚边界反而是高分项！明确区分 `1×1 / 1×2`（已有参数化模型验证）与 `2×2`（明确先仿真验证转向与同步约束，不夸大实机能力），并强调 `2027-05-09` Go/No-Go 门控保障主线零风险。
+  > *"We are very deliberate about not overclaiming `2×2`. Right now, `1×1`, `1×2` and `2×2` all pass route-level checks for width, turns and keep-out zones, but `2×2` is simulation only. Before any physical test it still requires verifying rigid-body swept polygons, minimum turning radius, and inter-robot velocity synchronization ($J_{\text{sync}}$) in simulation before any physical test—and our optional hardware showcase follows a strict May 9 Go/No-Go gate so unproven hardware never threatens the core competition deliverable."*
+- **中文核心防御点**：坦诚边界反而是高分项！明确区分 `1×1 / 1×2`（已有参数化模型验证）与 `2×2`（只完成路线级校验，转向与同步动力学尚未仿真，不夸大实机能力），并强调 `2027-05-09` Go/No-Go 门控保障主线零风险。
 
 ### Q7 · *Once Micron releases the official fab map and rules at the Feb 18 Briefing, how fast can you adapt both the baseline and your three differentiators?*
 - **English Answer Backbone**:
   > *"Our entry layer is built specifically for fast post-briefing turnaround. Within one week of Feb 18, we implement a non-invasive `micron_adapter` to ingest the official map and replace our placeholder `Class A / B / C` specs without modifying the core search algorithms, immediately locking in the mandatory deliverables `#1`–`#8`. If the briefing specifies one-way aisles, minimum turning radius, or turn-time penalties (our prepared questions `Q-P0-02` and `Q-P1-03`), they plug straight into `ConstraintValidator` and `PlanningGraph`—and our three differentiators automatically inherit the official geometry for re-benchmarking."*
-- **中文核心防御点**：引用 [`briefing-questions-2027-02-18.md`](../briefing-questions-2027-02-18.md) 中的 `Q-P0-01` / `Q-P0-02` / `Q-P1-03` 与非侵入式 Adapter 边界，证明团队节奏清晰：2/18 后先 1 周内稳拿官方必测全套分，再同步在官方地图上复跑回填三大特色实测指标。
+- **中文核心防御点**：引用 [`briefing-questions-2027-02-18.md`](../briefing-questions-2027-02-18.md) 中的 `Q-P0-01` / `Q-P0-02` / `Q-P1-03` 与非侵入式 Adapter 边界，证明团队节奏清晰：2/18 后先 1 周内完成官方必测项，再在官方地图上复跑三大特色。
 
 ### Q8 · *Won't having both Speed Mode ($w_b=0$) and Absolute Balance Mode ($w_b>0$) confuse benchmark comparisons across algorithms?*
 - **English Answer Backbone**:
-  > *"Never, because we enforce strict benchmark separation. All official algorithm parity and live calculation speed tables run first in pure Speed Mode ($w_b = 0$) where Dijkstra, A\*, and D\* Lite are automatically asserted to produce identical optimal travel times. Absolute Balance Mode is always reported as a clearly labeled side-by-side comparison with explicit $(w_t, w_b)$ weights and Pareto metrics—time delta versus peak tilt and jerk reduction."*
+  > *"Never, because we enforce strict benchmark separation. All official algorithm parity and live calculation speed tables run first in pure Speed Mode ($w_b = 0$) where Dijkstra, A\*, and D\* Lite are automatically asserted to produce identical optimal travel times. Absolute Balance Mode is always reported as a clearly labeled side-by-side comparison with explicit $(w_t, w_b)$ weights and Pareto metrics: time delta versus peak tilt and lateral acceleration."*
 - **中文核心防御点**：基线测速口径与加权模式严格分层展示，保证 [`benchmarks/run_all.py`](../../benchmarks/run_all.py) 的三算法一致性与纯求解 `perf_counter_ns()` 隔离计时始终 100% 透明可复核。
