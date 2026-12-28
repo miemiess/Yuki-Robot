@@ -65,7 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--start", required=True, help="start node, or the robot's current node when re-planning")
     parser.add_argument("--goal", required=True, help="goal node")
     parser.add_argument("--arrived-from", help="previous node; fixes the initial heading so the first turn is checked")
-    parser.add_argument("--algo", "--algorithm", dest="algo", choices=list(PLANNERS), default="astar")
+    parser.add_argument("--algo", "--algorithm", dest="algo", choices=list(PLANNERS), default="astar",
+                        help="search algorithm (auto selects a backend for the graph)")
     parser.add_argument("--block-edge", action="append", default=[], metavar="U-V", help="blocked aisle; repeatable")
     parser.add_argument(
         "--clearing-time", action="append", default=[], type=float, metavar="S",
@@ -157,14 +158,15 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"unknown robot {args.robot!r}; choose from {', '.join(robots)}")
         blockages = read_blockages(args, fab_map)
         graph = PlanningGraph(fab_map, robots[args.robot])
-        plan = make_planner(args.algo, graph, args.start, args.goal, args.arrived_from).plan()
-        report = explain_shortest(
-            fab_map, graph.robot, args.start, args.goal, args.arrived_from, graph.blocked_edges()
-        )
         decision = None
         if blockages:
             decision = decide(graph, args.start, args.goal, blockages, args.arrived_from, args.algo)
             plan = decision.original
+        else:
+            plan = make_planner(args.algo, graph, args.start, args.goal, args.arrived_from).plan()
+        report = explain_shortest(
+            fab_map, graph.robot, args.start, args.goal, args.arrived_from, graph.blocked_edges()
+        )
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
