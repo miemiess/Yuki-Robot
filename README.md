@@ -12,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已在整合分支完成，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)。全套单测共 301 项：未安装 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)。全套单测共 301 项：未安装 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
 
 ---
 

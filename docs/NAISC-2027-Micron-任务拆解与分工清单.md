@@ -22,7 +22,7 @@
   - **硬件物理感知闭环与旗舰白皮书（`A9`、`D5` 预备）**：Sprint 3 三大特色与 Phase 2 纯软件仿真（编队/平衡/护栏/HOSMC/检滑融合）及 Sprint 4 耦合流程 [`coupled_pipeline.py`](../planner/coupled_pipeline.py)、软件协议层 [`hil_protocol.py`](../planner/hil_protocol.py)（49 项故障注入测试）、几何包络 [`geometry_envelope.py`](../planner/geometry_envelope.py)（31 项测试）与旗舰白皮书 [`reports/hardware-aware-closed-loop.md`](reports/hardware-aware-closed-loop.md) 已全部整合合入；
   - **零 CDN 雪白看板、C3 官方队标与交互可视化（`C1`–`C3`）**：[`simulation/dashboard.html`](../simulation/dashboard.html)（雪白主题、中英双语、单文件零 CDN）与 C3 官方队标 SVG 套件（[`yuki-logo.svg`](../simulation/assets/yuki-logo.svg) 等）已随 GitHub Pages 发布；[`simulation/index.html`](../simulation/index.html) 已支持 Python 核心桥接（735/735 一致）、拒因高亮、ETA 对比图以及打滑注入与 PID / SMC / HOSMC 波形对比；
   - **当前最高优先待闭环主线事项**：**`E2`**（合规审计 [`license-and-compliance-audit.md`](license-and-compliance-audit.md) 已完成，根目录正式 `LICENSE` 仍待马总在 `MIT` / `Apache-2.0` 中二选一拍板落盘）与 **`E3`**（**2027-02-07 12:00 SGT 官方报名硬截止**）。
-- **Sprint 5 整合分支（待合入 `main`）**：新增协作指引 [`AGENTS.md`](../AGENTS.md)、开发日志 [`DEVLOG.md`](DEVLOG.md) 与 `F1` 的 MuJoCo 阶段 1 原型 [`simulation/mujoco/`](../simulation/mujoco/README.md)。单测增至 301 项：无 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
+- **Sprint 5（已合入 `main`）**：新增协作指引 [`AGENTS.md`](../AGENTS.md)、开发日志 [`DEVLOG.md`](DEVLOG.md) 与 `F1` 的 MuJoCo 阶段 1 原型 [`simulation/mujoco/`](../simulation/mujoco/README.md)。单测增至 301 项：无 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
 - **历史里程碑归档**：Phase 1 v0.1 + v0.2（`main @ 9bef141`，113 项单测）与 Sprint 3（`A8` + `A9`，195 项单测）均已归档并由 Sprint 4 @ `a145556` 完整继承；Sprint 4 逐项产出、实测与边界见附表一第 4 节。
 
 ### 0.2 状态标签说明
@@ -33,7 +33,7 @@
 | `【已完成 (v0.2)】` | v0.2 已合并至 `main`（`9bef141`）并通过 CI 验收；后续接续事项见附表一第 3 节 |
 | `【已完成 (Sprint 3)】` | 已合入 `main` 并通过当时全部 195 项单测；未实现的后续项见各任务说明 |
 | `【已完成 (Sprint 4)】` | 已完成整合至 `origin/main @ a145556` 并通过全部 288 项单测；边界见附表一第 4 节 |
-| `【已完成 (阶段 1 原型)】` | `F1` 可选 MuJoCo 原型已在 Sprint 5 整合分支完成；边界见 `F1` 任务说明 |
+| `【已完成 (阶段 1 原型)】` | `F1` 可选 MuJoCo 原型已随 Sprint 5 合入 `main`；边界见 `F1` 任务说明 |
 | `【现在可立即做】` | **不依赖 2/18 官方题包**，待立即认领或拍板闭环的最高优先主线任务 |
 | `【等 2/18 官方题包后启动】` | 需待 2027-02-18 Micron Briefing 发布官方地图/3 类正式车型规格/评测口径后启动 |
 | `【中后期冲刺】` | 3 月下旬至 5 月决赛前的性能优化、压测、冻结与彩排工作 |
@@ -402,7 +402,7 @@
 > 4. **2027-05-09 最终 Go/No-Go 门控**：仅将经过固定种子复现验证的实测对照结果或稳定离线素材并入决赛展示与 Q&A；未达标项果断保持纯软件核心与零 CDN 雪白 2D 看板呈现，绝不影响决赛发挥。
 
 ### `F1` 阶段 1 · MuJoCo（Apache-2.0）单一物理真值源刚体场景与托盘模型搭建
-- **启动时机 / 状态**：`【已完成 (阶段 1 原型)】`（`e50e6cc`，Sprint 5 整合分支，待合入 `main`）
+- **启动时机 / 状态**：`【已完成 (阶段 1 原型)】`（`e50e6cc`，已随 Sprint 5 合入 `main`）
 - **前置依赖**：依赖 `A9` 纯软件物理参数接口（在独立可选虚拟环境中推进，绝不阻塞 `E2` / `E3` 与主线核心）
 - **具体内容与产出路径**：
   - 基于 Apache-2.0 许可的 MuJoCo 构建类晶圆厂洁净室窄巷、转角、局部低摩擦斑块刚体场景与含载荷托盘的 AMR 多体动力学模型（MJCF/XML），确立全项目**唯一刚体物理真值源（Single Source of Physics Truth）**；
