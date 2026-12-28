@@ -2,8 +2,8 @@
 
 > **适用赛道 / Track**：NAISC 2027 · Local Track 03（Micron Technology 美光赛道）<br>
 > **目标读者 / Audience**：NAISC 2027 Micron Track Technical Judges & Engineering Reviewers<br>
-> **仓库代码基线 / Code Baseline**：`origin/main @ c7d4537`（Sprint 3 全量合入，纯 Python 3.11+ 标准库零第三方依赖）<br>
-> **实测复验状态 / Verification Status**：`py -m unittest discover -s tests` **195 / 195 项测试全部通过**；全部性能与仿真数据均可由仓库脚本一键复现<br>
+> **仓库代码基线 / Code Baseline**：第 2–5 章的性能与仿真数据采自 Sprint 3 基线 `c7d4537`；模块状态、测试数量与实现边界已更新至 Sprint 4 整合版本（纯 Python 3.11+ 标准库零第三方依赖）<br>
+> **实测复验状态 / Verification Status**：`py -m unittest discover -s tests` **288 / 288 项测试全部通过**（Sprint 3 为 195 项，Sprint 4 新增 93 项；CPython 3.11.9、3.12.10、3.14.7 均已在 Windows 上实跑）；全部性能与仿真数据均可由仓库脚本一键复现<br>
 > **诚实性边界声明 / Placeholder Notice**：截至 2027-02-18 Micron Challenge Briefing 前，本文引用的全部厂区地图、3 类 Micron 车型、Yuki 编队尺寸、地坪摩擦系数与传感器噪声参数均为**合成占位数据（Synthetic Placeholders）**，且 Layer 3–4 闭环为**纯软件确定性仿真**，不替代实机标定与安全认证<br>
 > **关联仓库文档 / Related Docs**：[项目总企划与技术路线](../NAISC-2027-Micron-项目总企划与技术路线.md) · [系统架构与数据流](../architecture-and-dataflow.md) · [三大差异化特色论证](signature-differentiators.md) · [Corridor-ALT 测速基准](../../benchmarks/results/speed_ace.md) · [三算法基线汇总](../../benchmarks/results/latest.md) · [系统能力与局限](system-overview-and-limitations.md) · [2/18 说明会提问清单](../briefing-questions-2027-02-18.md)
 
@@ -21,9 +21,9 @@
   2. **Absolute Tray Balance Planning** (`BalancePlanner`), cutting peak lateral acceleration from `1.500` to `0.350 m/s²` and equivalent wafer-tray tilt from `8.70°` to `2.04°` at `+12.6%` (`sample_fab`) / `+4.8%` (`medium_fab`) travel-time overhead;
   3. **Super-Twisting Second-Order HOSMC & IMU/Wheel-Odometry Slip Detection**, lowering peak tray roll to `0.0639°` (vs. `0.3559°` PID) and cutting torque total variation by **56.3%** relative to first-order SMC (`30.21` vs. `69.14 N·m`), while flagging a 14% wet-epoxy wheel slip within **`70 ms`**;
   4. **Periodic Scan Calibration & Expected-Route Corridor Guardrail**, compressing lateral localization uncertainty $\sigma_{\text{loc}}$ from `0.0321 m` to `0.0064 m` (tightening $3\sigma$ clearance inflation from `0.2964 m` to `0.2191 m`), raising true on-route compliance through a wet patch from **`36.9%` to `100.0%`** (peak true drift `2.6112 m` → `0.0060 m`), and enforcing bounded-latency braking (`0.3415 m` stop margin from `0.8 m/s` at `2.0 m` obstacle range).
-- **10% Visualisation & Technical Defense**: Zero-CDN offline 2D interactive visualiser backed by optional local HTTP bridge (`planner/server.py`) and 195 reproducible unit tests (`195 / 195` passing).
+- **10% Visualisation & Technical Defense**: Zero-CDN offline 2D interactive visualiser backed by optional local HTTP bridge (`planner/server.py`) and 288 reproducible unit tests (`288 / 288` passing; 195 at the Sprint 3 baseline).
 
-**Engineering Honesty & Boundaries**: All current benchmarks and closed-loop replays use synthetic placeholder maps, robot classes, and friction/noise assumptions prior to the **2027-02-18 Micron Challenge Briefing**. On small graphs (`sample_fab`: 21 nodes; `medium_fab`: 98 nodes), `corridor_alt` is intentionally documented as slower than plain `A*` (`0.46×` and `0.84×` initial P50) due to fixed per-query setup overhead; therefore `astar` remains the default until post-briefing scale profiling selects an automatic size-based router. Furthermore, Layers 2–4 are currently verified as independent software modules rather than an automatically coupled online replanning loop; end-to-end coupling and official spec ingestion are explicitly scoped for the post-briefing phase.
+**Engineering Honesty & Boundaries**: All current benchmarks and closed-loop replays use synthetic placeholder maps, robot classes, and friction/noise assumptions prior to the **2027-02-18 Micron Challenge Briefing**. On small graphs (`sample_fab`: 21 nodes; `medium_fab`: 98 nodes), `corridor_alt` is intentionally documented as slower than plain `A*` (`0.46×` and `0.84×` initial P50) due to fixed per-query setup overhead; therefore `astar` remains the default. Sprint 4 added an optional router (`--algo auto`) that picks `astar` or `corridor_alt` from the map structure; its thresholds still need profiling on the official maps. Sprint 4 also added `coupled_pipeline.py`, which couples formation, balance planning, localization uncertainty, the corridor guard and Wait-vs-Detour in software simulation. It is not connected to the CLI, the local API or the web demo, dispatches new routes only while stopped at a junction, and does not include the HOSMC controller or the slip alarm. Official spec ingestion and those remaining links are scoped for the post-briefing phase.
 
 ---
 
@@ -37,9 +37,9 @@
   2. **托盘绝对平衡规划器**（`BalancePlanner`），仅以 `+12.6%`（`sample_fab`）/ `+4.8%`（`medium_fab`）的行驶时间增量，将峰值横向加速度由 `1.500` 压降至 `0.350 m/s²`，等效托盘倾角由 `8.70°` 压降至 `2.04°`；
   3. **Super-Twisting 二阶高阶滑模控制（HOSMC）与 IMU/轮速差检滑**，将急弯加载湿滑工况的峰值托盘倾角压至 `0.0639°`（PID 为 `0.3559°`），力矩总变差较一阶 SMC 降低 **56.3%**（`30.21` vs. `69.14 N·m`），并在湿滑地坪发生 14% 轮速损失后 **`70 ms`** 内完成去抖检滑报警与摩擦/车速降额；
   4. **激光/视觉周期校准与预期线路安全走廊硬护栏**，通过 5 Hz 周期校准将横向定位标准差 $\sigma_{\text{loc}}$ 从 `0.0321 m` 压至 `0.0064 m`（$3\sigma$ 膨胀后单侧净距从 `0.2964 m` 收紧至 `0.2191 m`），将湿滑直巷真实在线率由仅轮速里程计的 **`36.9%` 提升至 `100.0%`**（最大真实偏移 `2.6112 m` → `0.0060 m`），并在 150 ms 指令延迟下实现 `0.8 m/s` 突障平稳刹停（剩 `0.3415 m` 间距）。
-- **10% 交互可视化与现场答辩**：零 CDN 单文件离线 2D 交互界面配合可选本地 Python 桥接服务（`planner/server.py`）与 **195 / 195 项**全绿自动化单测。
+- **10% 交互可视化与现场答辩**：零 CDN 单文件离线 2D 交互界面配合可选本地 Python 桥接服务（`planner/server.py`）与 **288 / 288 项**全绿自动化单测（Sprint 3 基线为 195 项）。
 
-**严谨诚实的工程边界声明**：本文全部地图、3 类 Micron 车型与动力学/传感参数均为 **2027-02-18 官方说明会前的合成占位数据**。我们如实保留并剖析 `corridor_alt` 在小图（`sample_fab` 21 节点、`medium_fab` 98 节点）上因固定查询开销而慢于 `A*`（首次 P50 `0.46×` / `0.84×`）的实测事实，故当前默认求解器仍为 `astar`，待 2/18 获取官方图规模后再按阈值自动路由；同时清晰界定 Layer 2–4 当前为**独立模块级纯软件验证**，尚未自动耦合写入默认寻路图边权与在线重规划主循环，相关端到端集成已明确排入 2/18 后工程路线。
+**严谨诚实的工程边界声明**：本文全部地图、3 类 Micron 车型与动力学/传感参数均为 **2027-02-18 官方说明会前的合成占位数据**。我们如实保留并剖析 `corridor_alt` 在小图（`sample_fab` 21 节点、`medium_fab` 98 节点）上因固定查询开销而慢于 `A*`（首次 P50 `0.46×` / `0.84×`）的实测事实，故当前默认求解器仍为 `astar`。Sprint 4 新增可选的 `--algo auto`，按地图结构在 `astar` 与 `corridor_alt` 之间选择，其阈值仍须用官方地图复测。Sprint 4 还新增 `coupled_pipeline.py`，在**纯软件仿真**中耦合编队、平衡规划、定位不确定度、走廊护栏与等待/绕行决策；它没有接入 CLI、本地接口与网页，只在路口静止时派发新路线，也不包含 HOSMC 控制器与检滑报警。这些剩余环节与官方规格接入排入 2/18 后工程路线。
 
 ---
 
@@ -71,7 +71,7 @@ flowchart TB
         P2["BalancePlanner<br/>(planner/balance_planner.py)<br/>J = w_t * T + w_b * J_balance<br/>FASTEST vs ABSOLUTE_BALANCE"]
         P3["corner_limits() & effective_clearance()<br/>(planner/hardware_dynamics.py)<br/>v_slip / v_tip / c_eff = c_safe + 3*sigma_loc"]
         P1 --> P2
-        P3 -. "独立物理限速与净距校核" .-> P2
+        P3 -->|"coupled_pipeline.py: 横向限速与 c_eff 净距"| P2
     end
 
     subgraph L3["Layer 3: Robust Control & Slip Detection (Pure-Software Simulation)"]
@@ -90,15 +90,15 @@ flowchart TB
     P2 -->|"平衡路线 path & slew_mps2"| S2
     C2 -->|"打滑降额: segment_mu, recommended_mps, slip_ratio"| S1
     S1 -->|"3*sigma_loc 动态净距与限速请求"| P3
-    S2 -. "目标闭环 (2/18 后自动联动):<br/>突障触发 decide() 与重规划" .-> G3
-    C2 -. "目标闭环 (2/18 后自动联动):<br/>打滑路段 mu 降额写回图边权" .-> G0
+    S2 -->|"coupled_pipeline.py (仅软件仿真):<br/>路口静止时触发 decide() / decide_risk()"| G3
+    C2 -. "目标闭环 (尚未实现):<br/>打滑路段 mu 降额写回图边权" .-> G0
 ```
 
-> **图注（实线 vs 虚线边界）**：图中**实线箭头**代表当前 `origin/main @ c7d4537` 仓库代码中**已实现并通过单元测试验证**的真实调用与数据流；**虚线箭头**代表已在架构中预留接口、计划于 2027-02-18 官方地图发布后打通的端到端在线耦合反馈（详列于第 6 章）。
+> **图注（实线 vs 虚线边界）**：图中**实线箭头**代表当前仓库代码中**已实现并通过单元测试验证**的调用与数据流，其中标注 `coupled_pipeline.py` 的两条只存在于该软件仿真流程中，不在默认求解路径上；**虚线箭头**代表尚未实现的反馈（详列于第 6 章）。
 
 ### 1.3 核心代码模块与验证矩阵表（Module & Verification Matrix）
 
-下表将 Phase 2 四层闭环的全部 7 个核心 Python 模块、基准评测脚本、实测结果文件与对应单元测试文件逐一映射：
+下表将 Phase 2 四层闭环的 7 个核心 Python 模块、Sprint 4 新增的 4 个模块、基准评测脚本、实测结果文件与对应单元测试文件逐一映射：
 
 | 架构层级 | 核心源码模块（点击直达） | 关键公开符号 / 接口 | 对应基准脚本与实测产出 | 对应测试文件（用例数） |
 |---|---|---|---|---|
@@ -110,6 +110,10 @@ flowchart TB
 | **Layer 3**<br>HOSMC 控制 | [`hosmc_controller.py`](../../planner/hosmc_controller.py) | `SuperTwisting`, `TrayController`, `TurnScenario`, `TrayResult`, `simulate_turn` | [`signature_metrics.py`](../../benchmarks/signature_metrics.py)（`tray()`） | [`test_hardware_closed_loop.py`](../../tests/test_hardware_closed_loop.py)（`TrayTests` 4 项 + `TimingTests` 1 项） |
 | **Layer 4**<br>融合校准 | [`sensor_fusion.py`](../../planner/sensor_fusion.py) | `Pose`, `Covariance`, `Scan`, `CorridorEstimator`, `CorridorScenario`, `simulate_corridor` | [`signature_metrics.py`](../../benchmarks/signature_metrics.py)（`corridor()`） | [`test_hardware_closed_loop.py`](../../tests/test_hardware_closed_loop.py)（`EstimatorTests` 3 项 + `FeedbackTests` 6 项） |
 | **Layer 4**<br>走廊护栏 | [`corridor_guard.py`](../../planner/corridor_guard.py) | `Obstacle`, `Frame`, `Audit`, `CorridorGuard`, 四态动作常量 | 被 `sensor_fusion.py` 与 `test_signature_features.py` 实测 | [`test_signature_features.py`](../../tests/test_signature_features.py)（`CorridorTests` 19 项） |
+| **Layer 1**<br>自适应选择（Sprint 4） | [`adaptive.py`](../../planner/algorithms/adaptive.py) | `adaptive_planner`, `bind_adaptive_backend`（`--algo auto`） | `py -m tests.test_adaptive_planner --benchmark` | [`test_adaptive_planner.py`](../../tests/test_adaptive_planner.py)（4 项） |
+| **Layer 1 / 2 / 4**<br>软件耦合流程（Sprint 4） | [`coupled_pipeline.py`](../../planner/coupled_pipeline.py) | `CoupledPipeline`, `Observation`, `Dispatch`, `Execution` | 仅合成场景测试 | [`test_multi_scenario_e2e.py`](../../tests/test_multi_scenario_e2e.py)（9 项） |
+| **Layer 2 旁路**<br>几何包络（Sprint 4，未接入规划器） | [`geometry_envelope.py`](../../planner/geometry_envelope.py) | `corner_width_m`, `compare_corner`, `tipping_limits`, `corner_speed_limit_mps` | 占位参数计算 | [`test_geometry_envelope.py`](../../tests/test_geometry_envelope.py)（31 项） |
+| **外部接口**<br>软件协议层（Sprint 4，未接入规划器） | [`hil_protocol.py`](../../planner/hil_protocol.py) | `encode_frame`, `StreamDecoder`, `WatchdogSafetySupervisor` | 合成字节与故障注入 | [`test_hil_protocol.py`](../../tests/test_hil_protocol.py)（49 项） |
 
 ---
 
@@ -215,7 +219,9 @@ py -m benchmarks.benchmark_speed_ace
 > [!IMPORTANT]
 > **小图不领先的真实规律与原因**：在 `sample_fab`（21 节点）与 `medium_fab`（98 节点）上，尽管 `corridor_alt` 的平均展开数仍比 `astar` 少 `51.9%–83.1%`，但其 P50 耗时却慢于或接近 `astar`（`sample_fab` 首算 `0.0311` vs `0.0143 ms`，加速比 `0.46×`；`medium_fab` 首算 `0.0473` vs `0.0399 ms`，加速比 `0.84×`）。根因在于 `corridor_alt` 每次查询需要支付约 `15–25 μs` 的固定常数开销（`sync()` 边时检查、起终点走廊两端挂载、Top-4 地标排序与路径宏边展开）。当普通 `astar` 仅展开 7–30 个状态就能结束时，固定开销占主导。
 
-**工程建议与跨拓扑观察**：
+**Sprint 4 落地结果**：下方第 1 条建议已由 [`adaptive.py`](../../planner/algorithms/adaptive.py) 实现（`--algo auto`）：节点少于 128 个或可收缩走廊不足时选 `astar`，否则选 `corridor_alt`。大图 `fab_3600` 热查询首次 P50 为 A\* 的 10.36×（整合后复测 9.26×）；密集网格比直接调用 A\* 高 3.05%（复测为 −1.4%）；中、大图首次使用需构建索引，冷启动慢于 A\*。完整数据见 [README 第 3.5 节](../../README.md)，默认算法仍为 `astar`。
+
+**Sprint 3 阶段的工程建议与跨拓扑观察**：
 
 1. **按图规模自动路由（Scale-Aware Auto-Routing）**：2/18 获取官方地图后，可根据节点/状态规模与走廊压缩率配置确定性路由器：例如在 `n_nodes <= 120`（或高连通小图）直接路由至纯 `astar`（`~0.01–0.04 ms`），在 `n_nodes > 120` 或长廊主导的中大规模图路由至 `corridor_alt`——且对**最坏情况 P95/P100 尾部延迟**而言，即便在 `medium_fab` 上 `corridor_alt` 的首算 P95/P100（`0.0841 / 0.1211 ms`）和重规划 P95/P100（`0.0686 / 0.1249 ms`）已分别领先 `astar` 达 `1.31×–3.63×`。
 2. **无走廊网格下的净地标收益**：`synthetic_grid_30x30` 几乎不含可收缩走廊（状态仅因 Hub 合并从 `4,380` 降至 `2,139`），但仅凭动态安全 ALT 地标启发式，首次 P50 仍取得 `2.03×`、P95 取得 `2.85×` 加速；而在 `fab_1200` 与 `fab_3600` 这类晶圆厂长廊拓扑上，“走廊收缩 × ALT 地标”叠加效应将 P95/P100 加速比推升至 **`9.99×–16.97×`**（相对 `astar`）。同时需诚实声明：`fab_1200` / `fab_3600` 由 `corridor_fab()` 专为长巷道结构合成，属于该算法的有利结构，不可直接外推为官方真实布局的实测加速比。
@@ -430,14 +436,14 @@ $$\rho_{\text{slip}} = \frac{|\Delta\omega| \cdot B}{\max(\max(|v_L|, |v_R|),\; 
 
 ## 第 6 章：验证边界、工程诚实性声明与 2/18 Briefing 后集成路线 | Verification Scope & Honest Boundaries
 
-### 6.1 195 项自动化单元测试分布与一键复验命令
+### 6.1 288 项自动化单元测试分布与一键复验命令
 
 **一键复验命令**（纯标准库，零外部依赖）：
 ```powershell
 py -m unittest discover -s tests -v
 ```
 
-本次实测结果：**`Ran 195 tests in 21.787s — OK`**（195 / 195 全绿，0 失败，0 跳过）：
+当前实测结果：**288 / 288 全绿，0 失败，0 跳过**，单进程顺序运行约 1–2 分钟，视机器负载而定（Sprint 3 基线为 195 项、21.787 s）：
 
 | 测试文件 | 用例数 | 核心验证范围 |
 |---|---:|---|
@@ -453,18 +459,23 @@ py -m unittest discover -s tests -v
 | [`test_cli.py`](../../tests/test_cli.py) | `7` | CLI 中英文本 / 严格 JSON 输出与退出码 `0/1/2` |
 | [`test_web_bridge.py`](../../tests/test_web_bridge.py) | `7` | 前端 [`simulation/index.html`](../../simulation/index.html) 与 Python 核心同图同车型一致性校验 |
 | [`test_map_loader.py`](../../tests/test_map_loader.py) | `6` | Schema v1 地图/车型/场景强校验与边长下界断言 |
-| **合计** | **`195`** | **100% 通过（0 Failed, 0 Skipped）** |
+| [`test_hil_protocol.py`](../../tests/test_hil_protocol.py)（Sprint 4） | `49` | 帧编解码、CRC、流式重同步、看门狗与故障注入 |
+| [`test_geometry_envelope.py`](../../tests/test_geometry_envelope.py)（Sprint 4） | `31` | 扫掠轮廓、直角弯净宽、抗倾覆包络与现有模型对照 |
+| [`test_multi_scenario_e2e.py`](../../tests/test_multi_scenario_e2e.py)（Sprint 4） | `9` | 软件耦合流程的端到端合成场景 |
+| [`test_adaptive_planner.py`](../../tests/test_adaptive_planner.py)（Sprint 4） | `4` | `auto` 的后端选择与精确性 |
+| **合计** | **`288`** | **100% 通过（0 Failed, 0 Skipped）** |
 
-### 6.2 严格边界对照：已独立验证能力 vs 2/18 Briefing 后待打通端到端耦合项
+### 6.2 严格边界对照：已验证能力 vs 尚未完成项
 
-为了确保面向评委的技术陈述 100% 严谨、绝不越界宣称，下表严格区分“**当前代码已独立实测验证**”与“**2027-02-18 官方题包发布后待集成事项**”：
+为了确保面向评委的技术陈述 100% 严谨、绝不越界宣称，下表严格区分“**当前代码已验证**”与“**尚未完成事项**”：
 
-| 技术维度 | 当前已在 Python 模块与 195 项单测中独立验证的能力（`origin/main @ c7d4537`） | 2027-02-18 Briefing 后待打通的端到端耦合与工程演进项 |
+| 技术维度 | 当前已由 288 项单测验证的能力（含 Sprint 4） | 尚未完成的耦合与工程演进项 |
 |---|---|---|
-| **Layer 1 · 核心地图、车型与主求解器** | `PlanningGraph`、`Dijkstra` / `A*` / `D* Lite` / `CorridorAltPlanner` 均已在合成图与占位 `Class A/B/C` 上实现 `< 1e-9 s` 精确最优与零违规；`corridor_alt` 已注册至 `make_planner` 与 CLI | 1. 编写非侵入式官方地图适配器（WBS `B4`）替换全部合成占位地图与 3 类正式车型规格；<br>2. 在官方真实规模地图上复测 `astar` vs `corridor_alt` P50/P95/P100，依据实测结果落地**按图规模自动路由策略**（WBS `A7` / `B5`）；<br>3. 按官方说明会答复（见 [2/18 提问清单](../briefing-questions-2027-02-18.md)）确认是否增补单向边、转弯时间惩罚或连续坐标起终点投影 |
-| **Layer 2 · 编队、平衡规划与 $3\sigma$ 净距** | `select_formation()` 已完成 `1x1 / 1x2 / 2x2` 路线级包络筛选；`BalancePlanner` 在独立 Dijkstra 状态空间上完成 `FASTEST` vs `ABSOLUTE_BALANCE` 精确对比；`corner_limits()` 与 `effective_clearance()` 通过边界单测 | 1. 将 `BalancePlanner` 的平衡代价与可采纳缩放欧氏启发式整合进高速 A\* 路径（消除独立 Dijkstra 在大图上的速度短板），并视官方需求补齐连续 Jerk 上限与 $\phi_{\max}$ 硬剪枝；<br>2. 将 $w_s J_{\text{slip}}$ 与实时 $c_{\text{eff}} = c_{\text{safe}} + 3\sigma_{\text{loc}}$ 接入动态图边权/可行性过滤；<br>3. 若启用 `2x2` 深入仿真，补充刚性连杆轮速差与转向同步动力学模型 |
-| **Layer 3 · HOSMC 与检滑反馈** | `simulate_turn()` 已在同源噪声与电机滞后下完成 `PID` / `SMC` / `HOSMC` 20 种子统计对照；`SlipDetector` 已在 `simulate_corridor()` 中实现 `70 ms` 去抖检滑与实时降速/摩擦先验降额 | 1. 打通 `SlipDetector` 报警到 Layer 1 `PlanningGraph.set_speed_limit()` / 重规划器的自动事件桥接，使湿滑路段自动触发全局绕行评估；<br>2. 若后续进入实体测试（严格排在 `2027-03-28` 主线 v1.0 冻结之后并受 `2027-05-09` Go/No-Go 门控），须先开展实机惯量、轮径、摩擦曲线与陀螺仪零偏标定 |
-| **Layer 4 · 扫描校准与走廊护栏** | `CorridorEstimator` + `CorridorGuard` 已在 1,000 帧直巷湿滑闭环与 50 帧延迟制动中验证 `100%` 真实在线率与 `0.3415 m` 制动净距；单测覆盖合法切换与 6 类非法备选拒绝 | 1. 将 `CorridorGuard` 扩展为显式 2D 扇区视场（Scan Cone）射线模型，并自动调用 `decision.decide()` 生成备选验证走廊（而非由调用方手工传入 `alternative`）；<br>2. 补充多障碍、扫描丢包与离群点（Outlier Rejection / Mahalanobis 门限）鲁棒性仿真测试；<br>3. 在 [`simulation/index.html`](../../simulation/index.html) 统一接入 Phase 2 实时仪表与闭环动画呈现（WBS `C4`） |
+| **Layer 1 · 核心地图、车型与主求解器** | `PlanningGraph`、`Dijkstra` / `A*` / `D* Lite` / `CorridorAltPlanner` 均已在合成图与占位 `Class A/B/C` 上实现 `< 1e-9 s` 精确最优与零违规；`corridor_alt` 与按地图结构选择后端的 `auto` 已注册至 `make_planner` 与 CLI | 1. 编写非侵入式官方地图适配器（WBS `B4`）替换全部合成占位地图与 3 类正式车型规格；<br>2. 在官方真实规模地图上复测 `astar` / `corridor_alt` / `auto` 的 P50/P95/P100 与冷启动，依据实测结果**校准 `auto` 的阈值并决定默认算法**（WBS `A7` / `B5`）；<br>3. 按官方说明会答复（见 [2/18 提问清单](../briefing-questions-2027-02-18.md)）确认是否增补单向边、转弯时间惩罚或连续坐标起终点投影 |
+| **Layer 2 · 编队、平衡规划与 $3\sigma$ 净距** | `select_formation()` 已完成 `1x1 / 1x2 / 2x2` 路线级包络筛选；`BalancePlanner` 在独立 Dijkstra 状态空间上完成 `FASTEST` vs `ABSOLUTE_BALANCE` 精确对比；`corner_limits()` 与 `effective_clearance()` 通过边界单测；`coupled_pipeline.py` 已把实时 $c_{\text{eff}}$ 与横向限速用于重新选路；`geometry_envelope.py` 可计算精确直角弯净宽与抗倾覆限速（占位参数，须与打滑限速取较小值，未接入规划器） | 1. 将 `BalancePlanner` 的平衡代价与可采纳缩放欧氏启发式整合进高速 A\* 路径（消除独立 Dijkstra 在大图上的速度短板），并视官方需求补齐连续 Jerk 上限与 $\phi_{\max}$ 硬剪枝；<br>2. 将 $w_s J_{\text{slip}}$ 写入寻路代价，并把耦合流程接入 CLI 与本地接口；<br>3. 若启用 `2x2` 深入仿真，补充刚性连杆轮速差与转向同步动力学模型 |
+| **Layer 3 · HOSMC 与检滑反馈** | `simulate_turn()` 已在同源噪声与电机滞后下完成 `PID` / `SMC` / `HOSMC` 20 种子统计对照；`SlipDetector` 已在 `simulate_corridor()` 中实现 `70 ms` 去抖检滑与实时降速/摩擦先验降额。两者均未接入 `coupled_pipeline.py` | 1. 打通 `SlipDetector` 报警到 Layer 1 `PlanningGraph.set_speed_limit()` / 重规划器的自动事件桥接，使湿滑路段自动触发全局绕行评估；<br>2. 若后续进入实体测试（严格排在 `2027-03-28` 主线 v1.0 冻结之后并受 `2027-05-09` Go/No-Go 门控），须先开展实机惯量、轮径、摩擦曲线与陀螺仪零偏标定 |
+| **Layer 4 · 扫描校准与走廊护栏** | `CorridorEstimator` + `CorridorGuard` 已在 1,000 帧直巷湿滑闭环与 50 帧延迟制动中验证 `100%` 真实在线率与 `0.3415 m` 制动净距；单测覆盖合法切换与 6 类非法备选拒绝；`coupled_pipeline.py` 可在路口静止时根据扫描入侵自动调用 `decide()` / `decide_risk()`，并把备选路线交给护栏校验；网页已加入 Phase 2 打滑注入与控制波形演示（浏览器内独立仿真） | 1. 将 `CorridorGuard` 扩展为显式 2D 扇区视场（Scan Cone）射线模型；行驶途中目前只能限速或停车，不能直接换路；<br>2. 补充多障碍、扫描丢包与离群点（Outlier Rejection / Mahalanobis 门限）鲁棒性仿真测试；<br>3. 让 [`simulation/index.html`](../../simulation/index.html) 直接调用 Python 耦合流程（WBS `C4`） |
+| **外部接口 · 软件协议层** | [`hil_protocol.py`](../../planner/hil_protocol.py) 已通过软件协议层与故障注入测试：CRC-16 帧、流式解码、超时/急停/超限进入 `SAFE_HOLD` | 只使用合成字节，未连接真实底盘，不代表硬件在环验证或安全认证，也不保证硬实时；阈值为占位值，未与规划器相连 |
 
 > [!WARNING]
 > **零越界宣称原则**：本文引用的全部 `100.0%` 在线率、`0.0639°` 峰值倾角与 `7.11×` 加速比均对应**明确标注的合成场景与固定随机种子**，用于证明算法机制与架构正确性，**不构成实机物理安全保证，也不直接等同于 2027-02-18 后官方地图上的最终评测成绩**。
@@ -485,7 +496,7 @@ py -m unittest discover -s tests -v
 - **中文深度技术拆解**：
   1. **零侵入测速保护**：官方必测主线走 `planner/graph.py` + `planner/algorithms/`，压根不导入 `hosmc_controller.py` 或 `sensor_fusion.py`，因此对现场实测计算速度的额外开销严格为 **`0 ms`**；
   2. **命中工业痛点与 Algorithmic Novelty**：半导体晶圆厂搬运一盒 300 mm 晶圆最忌讳“几何上绕过去了，物理上急弯甩飞或湿滑飘出走廊”。用纯软件动力学仿真量化证明路径的物理可跟踪性，正是高水平工业级 AI 规划器区别于纯教科书栅格寻路的核心含金量；
-  3. **资源纪律**：零实体硬件依赖、零 ROS 2 主线绑定，全部 195 项测试在普通笔记本 22 秒内离线跑完。
+  3. **资源纪律**：零实体硬件依赖、零 ROS 2 主线绑定，全部 288 项测试可在笔记本上离线跑完，顺序运行约 1–2 分钟。
 
 ---
 
@@ -505,10 +516,10 @@ py -m unittest discover -s tests -v
 *How are gyro/wheel-odometry slip detection and $3\sigma$ clearance inflation decoupled from the core pathfinding engine?*
 
 - **English Core Defense**:
-  > *"Through clean, immutable data contracts. Core pathfinding only consumes two normalized fields on `PlanningGraph`: per-edge effective speed limits (`set_speed_limit()`) and per-robot safety clearance (`Robot.clearance_m`). `SlipDetector` runs independently on synchronized wheel and gyro rates and outputs a bounded speed factor and conservative `segment_mu`, while `CorridorEstimator` outputs posterior $\sigma_{\text{loc}}$ into `effective_clearance()`. Right now they are verified independently in `sensor_fusion.py` and `hardware_dynamics.py`; after Feb 18, wiring them into online replanning requires zero changes inside Dijkstra, A\*, or Corridor-ALT."*
+  > *"Through clean, immutable data contracts. Core pathfinding only consumes two normalized fields on `PlanningGraph`: per-edge effective speed limits (`set_speed_limit()`) and per-robot safety clearance (`Robot.clearance_m`). `SlipDetector` runs independently on synchronized wheel and gyro rates and outputs a bounded speed factor and conservative `segment_mu`, while `CorridorEstimator` outputs posterior $\sigma_{\text{loc}}$ into `effective_clearance()`. Today the uncertainty path is coupled in software simulation: `coupled_pipeline.py` replans with the inflated clearance at each stopped junction. The slip alarm does not trigger replanning yet. Neither path required changes inside Dijkstra, A\*, or Corridor-ALT."*
 - **中文深度技术拆解**：
   1. **接口解耦机制**：底层搜索算法只认“边时间数组 `graph.time[]`”和“有效通道可行性”，完全不需要知道速度下调是因为官方限速、人工封堵还是 `SlipDetector` 触发的摩擦降额；
-  2. **现状边界坦诚说明**：当前仓库中，`SlipDetector` 与 `CorridorEstimator` 已在 [`sensor_fusion.py`](../../planner/sensor_fusion.py) 闭环内驱动 `aisle_feasible()` 与 `CorridorGuard` 实时降速，但尚未自动回调 Layer 1 触发全局绕行重规划（已在第 6.2 节明确列为 2/18 后耦合项）；
+  2. **现状边界坦诚说明**：当前仓库中，`SlipDetector` 与 `CorridorEstimator` 已在 [`sensor_fusion.py`](../../planner/sensor_fusion.py) 闭环内驱动 `aisle_feasible()` 与 `CorridorGuard` 实时降速。[`coupled_pipeline.py`](../../planner/coupled_pipeline.py) 已能在路口静止时按膨胀后的净距重新选路，但 `SlipDetector` 报警仍不会自动触发全局绕行（列于第 6.2 节）；
   3. **可插拔可回退**：官方必测模式下 $\sigma_{\text{loc}} = 0$、默认干地坪无滑，自动零开销退化回标准静态净距 $c_{\text{safe}}$。
 
 ---
@@ -517,11 +528,11 @@ py -m unittest discover -s tests -v
 *Since Corridor-ALT is slower than plain A\* on `sample_fab` and `medium_fab`, what if Micron's official map turns out to be small?*
 
 - **English Core Defense**:
-  > *"That is exactly why we benchmarked across five scales—from 21 nodes to 3,638 nodes—and kept `astar` as our current default rather than blindly forcing `corridor_alt` everywhere. On 21–98 node maps, plain `astar` already solves in `14–40 μs`, so `corridor_alt`'s fixed `~20 μs` setup overhead isn't amortized yet (`0.46×` and `0.84×` P50). Once the official map arrives on Feb 18, a trivial deterministic router—selecting `astar` for small maps and `corridor_alt` for medium-to-large fab topologies—gives us the best of both worlds with zero risk."*
+  > *"That is exactly why we benchmarked across five scales—from 21 nodes to 3,638 nodes—and kept `astar` as our default rather than blindly forcing `corridor_alt` everywhere. On 21–98 node maps, plain `astar` already solves in `14–40 μs`, so `corridor_alt`'s fixed `~20 μs` setup overhead isn't amortized yet (`0.46×` and `0.84×` P50). We have since added a deterministic router, `--algo auto`: it picks `astar` for small or dense maps and `corridor_alt` for long-corridor maps. It is not free: large maps pay an index build on first use, and on a dense grid it brings no gain. We will calibrate its thresholds on the official map before changing the default."*
 - **中文深度技术拆解**：
   1. **直面实测不遮掩**：承认在 21 节点 `sample_fab`（`0.0311` vs `0.0143 ms`）和 98 节点 `medium_fab`（`0.0473` vs `0.0399 ms`）上，`astar` 已经快到十几微秒，任何额外预处理挂接开销都会显形；
   2. **尾部延迟与大图优势互补**：即便在 `medium_fab` 上，`corridor_alt` 的 P95/P100 尾部耗时（尤其是重规划 P95 `0.0686` vs `0.2491 ms`，快 `3.63×`）已反超 `astar`；到了 `fab_1200` / `fab_3600` 更是达到 `3.75×–7.11×`（P50）与 `9.99×–16.97×`（P95/P100）；
-  3. **零风险自适应方案**：两个求解器共享同一 `PlanningGraph` 与同一调用接口，2/18 实测官方地图后只需按图节点数/走廊压缩率做一次性静态路由，小图跑 `astar`、大图跑 `corridor_alt`，两头通吃。
+  3. **自适应方案已实现**：`auto` 对每张图按节点数与可收缩走廊比例分类一次，小图与密集图跑 `astar`、长走廊图跑 `corridor_alt`。代价是大图首次查询要构建索引（冷启动 33.274 ms，A\* 为 1.563 ms），密集网格没有收益；阈值待 2/18 后用官方地图校准。
 
 ---
 
@@ -566,9 +577,9 @@ py -m unittest discover -s tests -v
 - **English Core Defense**:
   > *"Almost zero refactoring inside the core solvers—just a thin adapter at the ingestion boundary. Our `FabMap` and `Robot` schemas are completely decoupled from file formats. Within one week of Feb 18, we plug in a non-invasive `micron_adapter` to ingest the official map and replace `micron_placeholder.json` with official Class A/B/C dimensions and speeds. All four layers—`PlanningGraph`, `Dijkstra`/`A*`/`D* Lite`/`Corridor-ALT`, `BalancePlanner`, and `CorridorGuard`—immediately inherit the official geometry for re-benchmarking, while our pre-drafted P0/P1 briefing questions lock down edge cases like one-way aisles or turn-time penalties on Day 1."*
 - **中文深度技术拆解**：
-  1. **非侵入式边界隔离**：[`planner/map_loader.py`](../../planner/map_loader.py) 与 [`planner/models.py`](../../planner/models.py) 将外部格式与内部规划数据结构完全解耦。2/18 获取官方题包后，仅需新增官方格式解析适配器并替换 3 类车型配置，Layer 1 全部算法与 195 项测试框架可立即复用；
+  1. **非侵入式边界隔离**：[`planner/map_loader.py`](../../planner/map_loader.py) 与 [`planner/models.py`](../../planner/models.py) 将外部格式与内部规划数据结构完全解耦。2/18 获取官方题包后，仅需新增官方格式解析适配器并替换 3 类车型配置，Layer 1 全部算法与现有测试框架可复用；
   2. **高风险规则前置排查**：团队已提前定稿 [2027-02-18 Micron 说明会提问清单](../briefing-questions-2027-02-18.md)（按 P0/P1/P2 分级覆盖单向巷道、最小转弯半径、转弯耗时口径、连续坐标起终点与多车边界）；
-  3. **清晰冻结节奏**：2/18 后 1 周内优先 100% 跑通官方必测基线与基准冻结，**2027-03-28 冻结主线可提交软件 v1.0**，随后在官方地图上完成自动路由定型与 Phase 2 端到端闭环耦合验证。
+  3. **清晰冻结节奏**：2/18 后 1 周内优先 100% 跑通官方必测基线与基准冻结，**2027-03-28 冻结主线可提交软件 v1.0**，随后在官方地图上校准 `auto` 阈值，并验证 Phase 2 耦合流程。
 
 ---
 
@@ -577,7 +588,7 @@ py -m unittest discover -s tests -v
 以下命令均在仓库根目录使用纯 Python 标准库离线执行（零写入、不修改仓库文件）：
 
 ```powershell
-# 1. 运行全量 195 项自动化单元测试（含 Layer 1–4 全部模块与微基准）
+# 1. 运行全量 288 项自动化单元测试（含 Layer 1–4 全部模块与微基准）
 py -m unittest discover -s tests -v
 
 # 2. 复现 Layer 2–4 编队、托盘平衡、PID/SMC/HOSMC 对照与湿滑融合闭环精确指标
@@ -588,4 +599,7 @@ py -m benchmarks.benchmark_speed_ace
 
 # 4. 单点体验 Corridor-ALT 命令行求解（支持 sample_fab / medium_fab 与 JSON 输出）
 py -m planner.cli --map configs/maps/sample_fab.json --robots configs/robot_classes/micron_placeholder.json --robot class_c --start S1 --goal G4 --algo corridor_alt
+
+# 5. 复现 auto 自适应选择的热查询、重规划与冷启动数据（约 1–2 分钟）
+py -m tests.test_adaptive_planner --benchmark
 ```

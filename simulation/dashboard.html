@@ -583,7 +583,7 @@
       <div class="metric-cell">
         <div class="metric-k" data-zh="整合分支自动化单测" data-en="Unit Tests, Integration Branch">整合分支自动化单测</div>
         <div class="metric-v pine"><span class="ticker" data-target="288">288</span> / 288</div>
-        <div class="metric-sub" data-zh="本机 Python 3.14.7；基线 195 项，新增 93 项" data-en="Local Python 3.14.7; 195 baseline + 93 new">本机 Python 3.14.7；基线 195 项，新增 93 项</div>
+        <div class="metric-sub" data-zh="Python 3.11 / 3.12 / 3.14 本机实跑；基线 195 项，新增 93 项" data-en="Run locally on Python 3.11 / 3.12 / 3.14; 195 baseline + 93 new">Python 3.11 / 3.12 / 3.14 本机实跑；基线 195 项，新增 93 项</div>
       </div>
       <div class="metric-cell">
         <div class="metric-k" data-zh="auto 大图热查询（对 A*）" data-en="auto on Large Map, Warm (vs A*)">auto 大图热查询（对 A*）</div>
@@ -695,7 +695,7 @@
           <div class="mile current">
             <div class="mile-date">2026-12-28 · SPRINT 4</div>
             <div class="mile-title" data-zh="六路整合完成" data-en="Six Tracks Integrated">六路整合完成</div>
-            <div class="mile-desc" data-zh="auto 自适应路由、四层软件耦合与端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。" data-en="Adaptive auto router, 4-layer software coupling with E2E tests, repo_guard CI, HIL-style software protocol, swept geometry, fault-injection demo and whitepaper (288 tests).">auto 自适应路由、四层软件耦合与端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。</div>
+            <div class="mile-desc" data-zh="auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。" data-en="Adaptive auto router, software coupling of planning and guard with E2E tests, repo_guard CI, HIL-style software protocol, swept geometry, fault-injection demo and whitepaper (288 tests).">auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。</div>
           </div>
           <div class="mile">
             <div class="mile-date">2027-02-07 &amp; 02-18</div>
@@ -751,12 +751,12 @@
     },
     {
       group: "s4", zhOwner: "后端", enOwner: "Backend",
-      zhTitle: "auto 自适应寻路 + 四层软件耦合 + 端到端测试",
-      enTitle: "Adaptive auto Routing + 4-Layer Software Coupling + End-to-End Tests",
+      zhTitle: "auto 自适应寻路 + 规划与护栏软件耦合 + 端到端测试",
+      enTitle: "Adaptive auto Routing + Software Coupling of Planning and Guard + End-to-End Tests",
       zhDesc: "小图与密集图走 A*，长走廊图走 Corridor-ALT；定位不确定度与扫描入侵直接影响等待/绕行",
       enDesc: "A* on small and dense maps, Corridor-ALT on long-corridor maps; localisation uncertainty and scan intrusions drive wait/detour",
-      zhDetail: "planner/algorithms/adaptive.py、planner/coupled_pipeline.py，新增 13 项测试（含 9 项端到端）。耦合流程是合成场景下的软件仿真，未接入 CLI 与网页。",
-      enDetail: "planner/algorithms/adaptive.py and planner/coupled_pipeline.py with 13 new tests (9 end-to-end). The coupled pipeline is a software simulation on synthetic scenarios, not connected to the CLI or web demo."
+      zhDetail: "planner/algorithms/adaptive.py、planner/coupled_pipeline.py，新增 13 项测试（含 9 项端到端）。耦合流程是合成场景下的软件仿真，未接入 CLI 与网页，也不含 HOSMC 与检滑报警。",
+      enDetail: "planner/algorithms/adaptive.py and planner/coupled_pipeline.py with 13 new tests (9 end-to-end). The coupled pipeline is a software simulation on synthetic scenarios, not connected to the CLI or web demo, and without HOSMC or the slip alarm."
     },
     {
       group: "s4", zhOwner: "前端", enOwner: "Frontend",
@@ -782,8 +782,8 @@
       enTitle: "Whitepaper: Hardware-Aware Closed-Loop Architecture",
       zhDesc: "双语摘要、四层架构、可复现数据表与答辩问答",
       enDesc: "Bilingual summary, four-layer architecture, reproducible tables and judge Q&A",
-      zhDetail: "docs/reports/hardware-aware-closed-loop.md，数据口径为 Sprint 3 基线 c7d4537。",
-      enDetail: "docs/reports/hardware-aware-closed-loop.md; its figures describe the Sprint 3 baseline c7d4537."
+      zhDetail: "docs/reports/hardware-aware-closed-loop.md，性能数据采自 Sprint 3 基线 c7d4537，模块状态已更新至 Sprint 4。",
+      enDetail: "docs/reports/hardware-aware-closed-loop.md; its performance data come from the Sprint 3 baseline c7d4537, and its module status is updated to Sprint 4."
     },
     {
       group: "s4", zhOwner: "嵌入式", enOwner: "Embedded",

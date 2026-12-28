@@ -468,7 +468,7 @@
 | **`F2` 软件预研** | [`hil_protocol.py`](../planner/hil_protocol.py)、[`test_hil_protocol.py`](../tests/test_hil_protocol.py) | 软件协议层与故障注入测试，49 项通过；未连接真实硬件，不代表硬件在环验证或安全认证 |
 | **`A5`** | [`geometry_envelope.py`](../planner/geometry_envelope.py)、[`test_geometry_envelope.py`](../tests/test_geometry_envelope.py) | 31 项测试通过；尺寸、质量与重心为占位参数，抗倾覆限速必须与打滑限速取较小值；尚未接入规划器 |
 | **`C2`** | [`simulation/index.html`](../simulation/index.html) 打滑注入与 PID / SMC / HOSMC 波形、[`simulation/dashboard.html`](../simulation/dashboard.html) 进展看板 | 单文件、零外链资源、中英双语 |
-| **`D5` 预备** | [`hardware-aware-closed-loop.md`](reports/hardware-aware-closed-loop.md) 技术白皮书 | 数据以 Sprint 3 基线 `c7d4537` 为准，尚未覆盖 Sprint 4 模块 |
+| **`D5` 预备** | [`hardware-aware-closed-loop.md`](reports/hardware-aware-closed-loop.md) 技术白皮书 | 性能数据采自 Sprint 3 基线 `c7d4537`；模块状态与边界已更新至 Sprint 4 |
 | **`E4`** | [`repo_guard.py`](../scripts/repo_guard.py)、[`CONTRIBUTING.md`](../CONTRIBUTING.md)、[`ci.yml`](../.github/workflows/ci.yml) | 门禁已接入 CI；命令行冒烟覆盖 5 种算法，含 `auto` |
 
 ---

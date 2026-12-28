@@ -32,7 +32,7 @@ In semiconductor fab-like facilities, geometric shortest paths frequently fail d
 <summary>Preview: existing interactive prototype and optional physical chassis asset</summary>
 
 - **Interactive 2D planner prototype**: [English online demo](https://miemiess.github.io/Yuki-Robot/?lang=en) · [Chinese online demo](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [Offline HTML](simulation/index.html)
-- **Team progress board**: [simulation/dashboard.html](simulation/dashboard.html) (single file, bilingual; clone the repository and open it in a browser)
+- **Team progress board**: [online](https://miemiess.github.io/Yuki-Robot/dashboard.html?lang=en) · [offline HTML](simulation/dashboard.html) (single file, bilingual)
 - **3D robot chassis viewer (offline)**: [Solo R4.1 DD 3D viewer](hardware/cad/solo-r41-dd/Solo-R41-DD.html) · [Solo R3 DD 3D viewer](hardware/cad/solo-r3-dd/Solo-R3-DD.html)
 
 ![Solo R4.1 DD reference render](hardware/cad/solo-r41-dd/view/overall.png)
@@ -293,7 +293,7 @@ These modules are software simulations. They are **not connected to the CLI, the
 - HOSMC varies torque less than SMC but still far more than PID. Over 20 random seeds its peak tilt is 0.060–0.098°, overlapping SMC (0.072–0.084°), so it does not beat SMC in every run.
 - The guard does not call the Wait-vs-Detour decision itself: the caller supplies the alternative route, and the switch happens only at a junction while stopped. The coupled pipeline below links the two.
 - The fused run stays 100% on route for all 20 random seeds, with a largest offset of 0.011 m. This is one synthetic scenario, not a safety guarantee.
-- Reproduce with `python -m benchmarks.signature_metrics`; the guard numbers are asserted in [`test_signature_features.py`](tests/test_signature_features.py). Full discussion: [Signature differentiators report](docs/reports/signature-differentiators.md) and [Hardware-aware closed-loop whitepaper](docs/reports/hardware-aware-closed-loop.md) (the whitepaper describes the Sprint 3 baseline `c7d4537` and predates the modules below).
+- Reproduce with `python -m benchmarks.signature_metrics`; the guard numbers are asserted in [`test_signature_features.py`](tests/test_signature_features.py). Full discussion: [Signature differentiators report](docs/reports/signature-differentiators.md) and [Hardware-aware closed-loop whitepaper](docs/reports/hardware-aware-closed-loop.md) (the whitepaper's performance data come from the Sprint 3 baseline `c7d4537`; its module status is updated to Sprint 4).
 
 **New in Sprint 4** (also not connected to the CLI, the local API or the web demo):
 
@@ -380,7 +380,7 @@ python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 python -m benchmarks.benchmark_speed_ace
 python -m benchmarks.signature_metrics
 
-# 10. Adaptive auto benchmark (about 1 minute) and repository guard
+# 10. Adaptive auto benchmark (about 1–2 minutes) and repository guard
 python -m tests.test_adaptive_planner --benchmark
 python scripts/repo_guard.py
 ```

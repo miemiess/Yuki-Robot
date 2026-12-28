@@ -32,7 +32,7 @@
 <summary>预览：现有交互原型与实体底盘视觉参考</summary>
 
 - **交互式 2D 规划原型**：[中文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [英文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=en) · [离线 HTML](simulation/index.html)
-- **团队进展看板**：[simulation/dashboard.html](simulation/dashboard.html)（单文件、中英双语，克隆后用浏览器打开）
+- **团队进展看板**：[在线查看](https://miemiess.github.io/Yuki-Robot/dashboard.html) · [离线 HTML](simulation/dashboard.html)（单文件、中英双语）
 - **3D 机器人底盘查看器（离线）**：[Solo R4.1 DD 3D 查看器](hardware/cad/solo-r41-dd/Solo-R41-DD.html) · [Solo R3 DD 3D 查看器](hardware/cad/solo-r3-dd/Solo-R3-DD.html)
 
 ![Solo R4.1 DD 参考渲染图](hardware/cad/solo-r41-dd/view/overall.png)
@@ -293,7 +293,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - HOSMC 的力矩变化比 SMC 小，但仍明显大于 PID；20 个随机种子下其峰值倾角为 0.060–0.098°，与 SMC（0.072–0.084°）重叠，因此不能说它在每次运行中都优于 SMC。
 - 护栏本身不调用等待/绕行决策：备选路线由调用方提供，并且只在路口静止时切换。两者的联动由下方的耦合流程完成。
 - 融合方案在 20 个随机种子下真实在线率均为 100%，最大偏移 0.011 m。这是单一合成场景的结果，不是安全保证。
-- 复现：`python -m benchmarks.signature_metrics`；护栏数据由 [`test_signature_features.py`](tests/test_signature_features.py) 断言。完整论证见[三大特色论证报告](docs/reports/signature-differentiators.md)与[硬件感知闭环技术白皮书](docs/reports/hardware-aware-closed-loop.md)（白皮书数据以 Sprint 3 基线 `c7d4537` 为准，早于下列模块）。
+- 复现：`python -m benchmarks.signature_metrics`；护栏数据由 [`test_signature_features.py`](tests/test_signature_features.py) 断言。完整论证见[三大特色论证报告](docs/reports/signature-differentiators.md)与[硬件感知闭环技术白皮书](docs/reports/hardware-aware-closed-loop.md)（白皮书的性能数据采自 Sprint 3 基线 `c7d4537`，模块状态已更新至 Sprint 4）。
 
 **Sprint 4 新增模块**（同样未接入 CLI、本地接口与网页演示）：
 
@@ -380,7 +380,7 @@ python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 python -m benchmarks.benchmark_speed_ace
 python -m benchmarks.signature_metrics
 
-# 10. 自适应 auto 测速（约 1 分钟）与仓库门禁
+# 10. 自适应 auto 测速（约 1–2 分钟）与仓库门禁
 python -m tests.test_adaptive_planner --benchmark
 python scripts/repo_guard.py
 ```

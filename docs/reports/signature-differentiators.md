@@ -63,7 +63,7 @@ flowchart TB
 |---|---|---|
 | 编队选择 | [`formation.py`](../../planner/formation.py)：按载重、所需车辆数和全程可行性，选出最小可行编队 | 按时间与平衡综合代价择优；刚性连杆与轮速差动力学 |
 | 平衡代价 | [`balance_planner.py`](../../planner/balance_planner.py)：独立规划器，在“巷道 + 车速 + 转弯历史”状态上运行 Dijkstra，对给定速度策略精确最优 | 在默认 A\* 中启用平衡代价；Jerk 约束；$\phi_{\max}$ 硬上限；第 3.2.3 节的预计算 A\* 方案 |
-| 走廊护栏 | [`corridor_guard.py`](../../planner/corridor_guard.py)：逐帧检查横向偏差、禁行区、盲区限速与制动距离，输出限速、停车或切换 | 扇形视场（目前以前向可视距离代替）；自动调用 `decide()`；Jerk 项 |
+| 走廊护栏 | [`corridor_guard.py`](../../planner/corridor_guard.py)：逐帧检查横向偏差、禁行区、盲区限速与制动距离，输出限速、停车或切换 | 扇形视场（目前以前向可视距离代替）；Jerk 项。自动调用 `decide()` 已由 [`coupled_pipeline.py`](../../planner/coupled_pipeline.py) 在软件仿真中实现（仅限路口静止时） |
 | 托盘控制 | [`hosmc_controller.py`](../../planner/hosmc_controller.py)：PID / SMC / HOSMC 同条件对照仿真 | 实机参数标定；稳定性证明 |
 | 检滑与融合 | [`sensor_fusion.py`](../../planner/sensor_fusion.py)、[`hardware_dynamics.py`](../../planner/hardware_dynamics.py)：轮速与陀螺仪差值检滑、扫描校准、净距按 $3\sigma$ 膨胀，并据此限速 | 检滑后自动重规划；把滑移代价写入寻路 |
 
@@ -271,7 +271,7 @@ HOSMC 的抗扰能力与 SMC 相当，力矩变化不到其一半；但力矩变
 
 为了让评委在 1 分钟内看懂“三大特色不是孤立堆砌的三个功能，而是一条完整的晶圆厂精密搬运闭环”，我们以一条端到端故事线串联全局：
 
-> **说明**：这是目标闭环流程。各模块目前分别验证，模块之间的自动联动尚未实现，见第 2.1 节。
+> **说明**：这是目标闭环流程。Sprint 4 的 `coupled_pipeline.py` 已在软件仿真中耦合编队、平衡、定位不确定度、护栏与等待/绕行决策；检滑报警与 HOSMC 尚未接入，见第 2.1 节。
 >
 > **故事场景（Fab Precision Wafer-Carrier Mission）**：某洁净室需将一组对微振极度敏感的大尺寸精密晶圆载具，从南侧上料区运送至东侧工艺机台；中途主干道突发临时设备维护封堵。
 

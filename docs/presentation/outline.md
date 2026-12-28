@@ -56,7 +56,7 @@
   - 顺着数据流讲清 5 个核心主线模块：`Map & Robot Ingestion (map_loader.py)` → `Heading-Aware Spatial Constraint Graph (constraints.py + graph.py)` → `Multi-Algorithm Solver (Dijkstra / A* / D* Lite)` → `Wait-vs-Detour ETA Engine (decision.py)` → `Isolated Profiler + Offline 2D Visualiser`。
   - **突出“基线优先、特色正交”的双层架构设计**：
     1. **主线 100% 零侵入**：官方 3 类固定车型（`Class A / B / C`）在 Speed Mode（$w_b = 0$）下直接运行纯求解内核，零额外耦合负担、零实时测速回退；
-    2. **三大特色可插拔挂接**：模块化编队经同一 `Robot` Schema 注入、托盘平衡由独立规划器计算、走廊护栏在执行仿真中逐帧监测并限速或停车（自动触发 `decide()` / `replan()` 尚未实现）；
+    2. **三大特色可插拔挂接**：模块化编队经同一 `Robot` Schema 注入、托盘平衡由独立规划器计算、走廊护栏在执行仿真中逐帧监测并限速或停车（Sprint 4 的 `coupled_pipeline.py` 已在软件仿真中实现路口静止时自动触发 `decide()`，未接入 CLI 与网页）；
     3. **非侵入式 Adapter 层**：2/18 后官方地图与 3 类正式规格通过独立转换层接入，不改核心求解器。
 - **建议视觉元素 / 图表来源**：整合 [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md) 第 2 节端到端架构图与 [`signature-differentiators.md`](../reports/signature-differentiators.md) 第 2 节“基线优先 × 可插拔三大特色”正交分层图。
 
@@ -80,7 +80,7 @@
     - `sample_fab`（21 节点 / 32 边）：A\* 首算 P50 `0.011 ms` / P100 `0.080 ms`，重算 P50 `0.016 ms` / P100 `0.055 ms`；
     - `synthetic_grid_30x30`（900 节点 / 1740 边）：A\* 首算 P50 `0.406 ms` / P100 `4.710 ms`，重算 P50 `0.130 ms` / P100 `4.481 ms`（较 Dijkstra 首算 `1.142 ms` 提速 **2.8×**，重算 `0.426 ms` 提速 **3.3×**）；
     - **严谨工程洞察**：900 节点图重规划中 D\* Lite 展开状态数最少（P50 **42** vs A\* **86** vs Dijkstra **502**），但纯 Python 下队列/字典常数开销使墙钟（`0.289 ms`）仍高于 A\*（`0.130 ms`）；故 v0.1 默认 **A\***，待 2/18 官方大图实测再定型（WBS `A7`）。
-    - **Corridor-ALT A\***（可选算法）：结果与 Dijkstra 一致；长巷道合成大图 `fab_3600` 上首算 / 重算 P50 为 A\* 的 **7.1× / 5.4×**。**必须同时说明**：小图不领先，首算 P50 在 `sample_fab` 仅 0.42–0.46×，在 `medium_fab` 为 0.76–0.85×；大图为适合该算法的合成占位图，不代表官方布局。
+    - **Corridor-ALT A\***（可选算法）：结果与 Dijkstra 一致；长巷道合成大图 `fab_3600` 上首算 / 重算 P50 为 A\* 的 **7.1× / 5.4×**。**必须同时说明**：小图不领先，首算 P50 在 `sample_fab` 仅 0.42–0.46×，在 `medium_fab` 为 0.76–0.85×；大图为适合该算法的合成占位图，不代表官方布局。可选的 `--algo auto` 按地图结构自动选择两者之一；密集网格无收益，大图冷启动更慢。
   - **特色二：算法加权「小车托盘绝对平衡」（Absolute Tray Balance）**：
     - 给出统一目标函数 $J = w_t T_{\text{travel}} + w_b J_{\text{balance}}$，拆解 $J_{\text{balance}}$ 四大物理项：横向加速度 $a_{\text{lat}}$、等效托盘倾角 $\phi_{\text{tilt}} = \arctan(a_{\text{lat}}/g)$、纵向 Accel/Jerk 冲击、以及多车联体同步平整度；
     - **显式 Pareto 双模式**：**极速模式（$w_b = 0$，时间最优，含加减速）** vs **绝对平衡模式（$w_b > 0$，晶圆防滑移优先）**；
@@ -118,8 +118,8 @@
 - **分配时间**：`8:18 – 9:00`（42 s）
 - **对应交付物**：`#8`（能力、约束、工具、数据源、局限与 OSI 合规）
 - **中文核心要点**：
-  - **零第三方限制的纯轻量工具链**：核心求解器与 195 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
-  - **数据透明与边界清晰**：明确区分合成占位参数与 2/18 后官方题包；明确区分求解耗时实测与三大特色的软件仿真结果（合成参数，未经实机标定，模块间未自动联动）；所有规划算法、约束引擎与基准均为 NAISC 2027 原创增量。
+  - **零第三方限制的纯轻量工具链**：核心求解器与 288 项单元测试仅依赖 Python 3.11+ 标准库，前端为原生 HTML5 Canvas + JS，完全满足 NAISC OSI 无商用限制合规要求（根目录正式 `LICENSE` 与合规审计文档按 WBS `E2` 落盘）。
+  - **数据透明与边界清晰**：明确区分合成占位参数与 2/18 后官方题包；明确区分求解耗时实测与三大特色的软件仿真结果（合成参数，未经实机标定；模块联动只存在于软件耦合流程，检滑报警与 HOSMC 尚未接入）；所有规划算法、约束引擎与基准均为 NAISC 2027 原创增量。
   - **诚实列出已知局限及缓解方案**：单车/单编队视角暂不含车队级 MAPF（待 2/18 `Q-P0-03` 确认）、$T_{\text{clear}}$ 默认显式输入（已备概率风险原型 [`risk_decision.py`](../../planner/risk_decision.py)）、网页内置 JS 与 Python 核心转弯耗时口径待官方统一（`Q-P1-03`）、`2×2` 编队明确先仿真验证转向与同步约束。
 - **建议视觉元素 / 图表来源**：4 象限精简卡片（Capabilities / Zero-Dependency Stack / Data Provenance / Limitations & Roadmap），数据源 [`system-overview-and-limitations.md`](../reports/system-overview-and-limitations.md)。
 
@@ -140,7 +140,7 @@
 - **中文核心要点**：
   - 3 条 Takeaway 精准呼应美光三大评审维度 + 三大差异化特色：
     1. **Baseline-First & Sound**：100% 合规覆盖 Micron `Class A / B / C`，入边朝向状态图 + 精确转角扫掠与拒收解释 + 量化 ETA `Wait-vs-Detour`；
-    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），195 项测试全绿，三算法同图一致性与计时严格隔离；
+    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），288 项测试全绿，三算法同图一致性与计时严格隔离；
     3. **Distinctive & Fab-Ready**：三大正交特色——**多车联动编队**、**托盘绝对平衡加权**、**扫描视距预期走廊硬护栏**——零外部依赖离线即跑，2/18 后经适配器一周内无损切换官方题包。
   - 屏幕底部保留“随时欢迎评委现场指定新起终点、注入新障碍或切换平衡/走廊模式”的互动邀请。
 - **建议视觉元素 / 图表来源**：核心交付物 `#1`–`#8` 全绿勾选总览条 + 三大特色图标条 + 离线演示快捷入口提示。

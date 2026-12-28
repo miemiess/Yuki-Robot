@@ -8,13 +8,14 @@
 
 ## 1. 系统核心能力清单 | System Capabilities Matrix
 
-| 能力域 | Phase 1 v0.1 已达成能力（已实现并经测试验证） | 计划增量能力（2/18 Briefing 后与冲刺期） | 对应 WBS |
+| 能力域 | 当前已达成能力（已实现并经测试验证） | 计划增量能力（2/18 Briefing 后与冲刺期） | 对应 WBS |
 |---|---|---|---|
 | **点对点路径规划** | 支持加载任意合法 JSON 地图与车型，对任意 `(start, goal)` 节点对及可选初始朝向 `arrived_from` 求解时间最优路径；结构化返回非法输入错误码（CLI 退出码 `0`/`1`/`2`） | 接入 Micron 官方地图格式与 3 类正式车型规格；若官方要求支持自由连续 `(x, y)` 起终点，增加最近边投影接入 | `A6`, `B4` |
 | **空间约束建模与可解释性** | 统一校验巷道直行净宽、显式禁行边、多边形禁行区距离（含直行带与转角扫掠）及任意角度转角扫掠宽度；`explain_shortest()` 诊断所有几何最短路被拒精确原因码与数值 | 按官方规则补充单向巷道、最小转弯半径、异形载台多边形精确扫掠与差异化区域净距 | `A5`, `A6` |
-| **多算法横向对比** | 在同一入边朝向状态图与时间代价模型下运行 `Dijkstra`、`Time-Weighted A*`、`D* Lite`，基准脚本强制校验三者旅行时间与决策一致 | 基于官方大规模地图优化数据结构与 D\* Lite 常数开销，依据实测 P50/P100 拍板决赛主求解器 | `A7`, `B5` |
-| **突发障碍处理与重规划** | `decision.decide()` 支持单/多障碍封堵与已知/未知清障时间，自动计算 $T_{\text{clear}}^*$ 并输出 `CONTINUE` / `WAIT` / `DETOUR` / `SAFE_HOLD` 与中英双语解释及最近安全停靠点 | 扩展随机/区间清障时间下的期望 ETA 或保守风控决策（如 CVaR）与中段突发折返机制 | `A5`, `A6` |
-| **隔离测速与回归验证** | `benchmarks/run_all.py` 以 `time.perf_counter_ns()` 隔离纯求解耗时，输出场景与随机查询的 P50/P100 CSV/JSON/MD；195 项标准库 `unittest` 单元测试全部通过 | 增补官方真实规模地图压测与干净机器冷启动盲测 | `B3`, `B5`, `B6`, `E4` |
+| **多算法横向对比** | 在同一入边朝向状态图与时间代价模型下运行 `Dijkstra`、`Time-Weighted A*`、`D* Lite`，基准脚本强制校验三者旅行时间与决策一致；另有可选的 `corridor_alt` 与按地图结构选择后端的 `auto`（`--algo`） | 基于官方大规模地图优化数据结构与 D\* Lite 常数开销，依据实测 P50/P100 拍板决赛主求解器 | `A7`, `B5` |
+| **突发障碍处理与重规划** | `decision.decide()` 支持单/多障碍封堵与已知/未知清障时间，自动计算 $T_{\text{clear}}^*$ 并输出 `CONTINUE` / `WAIT` / `DETOUR` / `SAFE_HOLD` 与中英双语解释及最近安全停靠点 | 将已有的风险加权决策原型（`risk_decision.py`）接入 CLI；补充中段突发折返机制 | `A5`, `A6` |
+| **隔离测速与回归验证** | `benchmarks/run_all.py` 以 `time.perf_counter_ns()` 隔离纯求解耗时，输出场景与随机查询的 P50/P100 CSV/JSON/MD；288 项标准库 `unittest` 单元测试全部通过 | 增补官方真实规模地图压测与干净机器冷启动盲测 | `B3`, `B5`, `B6`, `E4` |
+| **物理感知仿真与软件接口** | 编队、平衡、护栏、HOSMC、检滑融合的纯软件仿真；[`coupled_pipeline.py`](../../planner/coupled_pipeline.py) 耦合编队、平衡、定位不确定度、护栏与等待/绕行；[`hil_protocol.py`](../../planner/hil_protocol.py) 为软件协议层与故障注入测试；[`geometry_envelope.py`](../../planner/geometry_envelope.py) 计算扫掠与抗倾覆包络 | 均未接入 CLI 与网页求解；检滑报警、HOSMC 未接入耦合流程；未连接真实硬件，参数待标定 | `A5`, `A9` |
 | **离线交互可视化** | [`simulation/index.html`](../../simulation/index.html) 零依赖双语 2D 交互演示：5 车型切换、3 组评委预设、任意起终点点选、三算法切换、点击注入障碍与清障时间滑块 | 已可通过本地 HTTP/JSON 服务（[`planner/server.py`](../../planner/server.py)）调用 Python 核心；待适配官方地图缩放/平移与决赛演示包 | `C2`, `C3`, `C4`, `C5`, `C6` |
 | **可选实体/仿真扩展层** | 仓库保留 3D 装配离线查看器（[`Solo-R41-DD.html`](../../hardware/cad/solo-r41-dd/Solo-R41-DD.html)）及 `yuki_1x1` / `yuki_1x2` 占位编队模型 | 主线 v1.0 冻结后按门控推进 ROS 2 Jazzy 封装与可选模块化底盘单/双车演示（2027-05-09 最终 Go/No-Go） | `F1`–`F4` |
 
@@ -66,7 +67,7 @@
 
 以下全部实测数据直接采自 [`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)（测试环境：**Intel(R) Core(TM) i9-14900HX** / 32 逻辑核，**Windows 11**，**CPython 3.14.7**；命令 `python -m benchmarks.run_all --runs 100 --seed 2027`；纯求解耗时隔离 `perf_counter_ns()`）：
 
-- **单元测试质量**：`python -m unittest discover -s tests -v` **195 / 195 项全部通过**（覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
+- **单元测试质量**：`python -m unittest discover -s tests -v` **288 / 288 项全部通过**（Sprint 3 为 195 项；覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
 - **核心随机查询纯求解耗时（`N = 100` 次合法查询 + 单次实时障碍封堵）**：
 
 | 地图（规模） | 算法 | Initial P50 / P100 (ms) | Replan P50 / P100 (ms) | Expanded P50（首算 / 重算） | 备注 |
@@ -88,7 +89,7 @@
 
 | 归属类别 | 包含目录与内容 | 定位说明 |
 |---|---|---|
-| **NAISC 2027 比赛原创增量（Original Competition Work）** | 全部独立路径规划核心（`planner/`）、类晶圆厂配置与场景库（`configs/`）、多算法与隔离耗时基准（`benchmarks/`）、195 项自动化单元测试（`tests/`）、双语离线 2D 交互演示（`simulation/index.html`）以及全部美光赛道技术报告、架构说明与演示文档（`docs/architecture-and-dataflow.md`、`docs/presentation/`、`docs/reports/`、`docs/briefing-questions-2027-02-18.md`、`docs/NAISC-2027-Micron-*.md`） | **100% 为 NAISC 2027 Micron 赛道全新设计与编写**，独立完成全部 8 项官方交付物 |
+| **NAISC 2027 比赛原创增量（Original Competition Work）** | 全部独立路径规划核心（`planner/`）、类晶圆厂配置与场景库（`configs/`）、多算法与隔离耗时基准（`benchmarks/`）、288 项自动化单元测试（`tests/`）、双语离线 2D 交互演示（`simulation/index.html`）以及全部美光赛道技术报告、架构说明与演示文档（`docs/architecture-and-dataflow.md`、`docs/presentation/`、`docs/reports/`、`docs/briefing-questions-2027-02-18.md`、`docs/NAISC-2027-Micron-*.md`） | **100% 为 NAISC 2027 Micron 赛道全新设计与编写**，独立完成全部 8 项官方交付物 |
 | **复用历史机器人底盘参考资料（Reused Reference Base）** | 既有机械结构 3D CAD 查看器与装配资料（`hardware/cad/`）、历史控制板卡评审记录（`hardware/pcb/`）、早期底盘固件验证示例（`firmware/platformio-eval/`）及早期模块化底盘企划/通信草案（`docs/方案企划.md`、`docs/protocol/`） | **仅作为可选模块化底盘 / ROS 2 扩展演示层的参考素材**，与比赛核心规划软件零耦合、不阻塞主线交付 |
 
 ---
@@ -101,7 +102,7 @@
 | **L2** | **网页两种求解模式的 ETA 口径不同** | 内置 JS 求解器计入转弯时间；经 [`planner/server.py`](../../planner/server.py) 使用的 Python 核心不计入，因此两种模式的 ETA 和路线可能不同。两者的地图与车型参数已一致 | 根据官方规则确定转弯耗时口径后统一（WBS `A6`） |
 | **L3** | **单车/单编队视角，暂不含多车时空冲突消解（MAPF）** | 当前聚焦按 3 类车型做单查询规划与障碍重规划，未对多台同时在途 AMR 进行时空避碰调度 | 在 2/18 Briefing 通过 `Q-P0-03` 向官方明确范围边界；若赛题明确要求多车避碰，可在现有时间边图上扩展时间维状态或 CBS 协调层 |
 | **L4** | **起终点须为预设地图拓扑节点，不支持自由连续 `(x, y)` 坐标** | 若评委直接给出地图上非节点处的任意坐标，当前 CLI 会报 `unknown node` | 在 2/18 Briefing 通过 `Q-P1-02` 确认评委选点格式；如需连续坐标，可在适配器层增加安全区校验与最近可行边临时投影节点插入 |
-| **L5** | **清障时间 $T_{\text{clear}}$ 为显式确定性输入，未做概率分布建模** | 若现场实际清障时间偏离预估值，单点临界判据可能产生次优等待或过早绕行 | 当前对未知清障已安全默认 `DETOUR` / `SAFE_HOLD`；后续 WBS `A5` 预研基于期望 ETA / 风险上界（CVaR）的不确定清障决策，并在 `Q-P2-03` 询问官方是否提供历史统计数据 |
+| **L5** | **CLI 与网页的清障时间 $T_{\text{clear}}$ 为显式确定性输入** | 若现场实际清障时间偏离预估值，单点临界判据可能产生次优等待或过早绕行 | 当前对未知清障已安全默认 `DETOUR` / `SAFE_HOLD`；基于三角分布的风险加权决策已有原型（`risk_decision.py`，WBS `A5`）并用于软件耦合流程，尚未接入 CLI；在 `Q-P2-03` 询问官方是否提供历史统计数据 |
 | **L6** | **纯 Python 下 D\* Lite 常数开销高于 A\*，且转弯检查基于弦线/圆包络** | 900 节点图上 D\* Lite 重规划展开更少（42 vs 86）但墙钟仍慢于 A\*（`0.289 ms` vs `0.130 ms`）；弯曲走廊按节点连线弦近似 | WBS `A7` 针对官方地图规模优化数据结构（数组替代字典、内联键值），以实测 P50/P100 定型主求解器；弯曲走廊可通过增密中间节点逼近 |
-| **L7** | **测试地图覆盖缺中等规模过渡样本，且 P100 受 OS 抖动影响** | 目前压测仅覆盖 21 节点与 900 节点两档；单次最大值 P100 易受后台进程调度抖动影响 | WBS `B5` 补充中等规模（如 100–300 节点）与官方真实地图基准，并同步记录 P50 / P95 / P100 与固定硬件环境 |
+| **L7** | **测试地图均为合成图，且 P100 受 OS 抖动影响** | 三算法基准覆盖 21 与 900 节点，Corridor-ALT 基准另含 98、1174、3638 节点；单次最大值 P100 易受后台进程调度抖动影响 | WBS `B5` 补充官方真实地图基准，并同步记录 P50 / P95 / P100 与固定硬件环境 |
 | **L8** | **可选模块化底盘 / ROS 2 加演存在硬件调试不确定性** | 实体底盘板卡试制、双车协同载荷平衡与赛场摆放条件存在客观风险 | 严格执行“独立软件优先”与 **2027-05-09 Go/No-Go 门控**（`F1`–`F4`）：硬件未达标即无缝降级为离线 3D 查看器或 RViz2 录屏，零风险保障主线得分 |

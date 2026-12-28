@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'simulation/index.html'
+      - 'simulation/dashboard.html'
       - 'simulation/assets/**'
       - 'hardware/cad/solo-r3-dd/Solo-R3-DD.html'
   workflow_dispatch:
@@ -29,6 +30,7 @@ jobs:
           mkdir -p site/hardware/cad/solo-r3-dd
           sed 's|href="../hardware/cad/solo-r3-dd/|href="hardware/cad/solo-r3-dd/|' simulation/index.html > site/index.html
           cp hardware/cad/solo-r3-dd/Solo-R3-DD.html site/hardware/cad/solo-r3-dd/
+          cp simulation/dashboard.html site/dashboard.html
           cp -r simulation/assets site/assets
           grep -Fq 'href="hardware/cad/solo-r3-dd/Solo-R3-DD.html"' site/index.html
       - uses: actions/upload-pages-artifact@v5
