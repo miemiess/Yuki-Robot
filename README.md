@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="simulation/assets/yuki-logo-dark.svg">
+    <img src="simulation/assets/yuki-logo.svg" width="170" alt="YUKI 队标">
+  </picture>
+</p>
+
 **简体中文** | [English](README.en.md) · [中文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [English Demo](https://miemiess.github.io/Yuki-Robot/?lang=en) · [任务拆解清单](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
 
 # Yuki · 面向类晶圆厂环境的 AI 实时 AMR 路径规划系统
@@ -5,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已完成整合，288 项单测全部通过。
 
 ---
 
@@ -25,6 +32,7 @@
 <summary>预览：现有交互原型与实体底盘视觉参考</summary>
 
 - **交互式 2D 规划原型**：[中文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [英文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=en) · [离线 HTML](simulation/index.html)
+- **团队进展看板**：[simulation/dashboard.html](simulation/dashboard.html)（单文件、中英双语，克隆后用浏览器打开）
 - **3D 机器人底盘查看器（离线）**：[Solo R4.1 DD 3D 查看器](hardware/cad/solo-r41-dd/Solo-R41-DD.html) · [Solo R3 DD 3D 查看器](hardware/cad/solo-r3-dd/Solo-R3-DD.html)
 
 ![Solo R4.1 DD 参考渲染图](hardware/cad/solo-r41-dd/view/overall.png)
@@ -62,7 +70,7 @@ flowchart LR
 | **5** | 首次规划与重规划计算耗时实测（典型与最坏情况） | 第 3.4 节 + [`benchmarks/results/`](benchmarks/results/latest.md) + 中等规模压测地图 [`medium_fab.json`](configs/maps/medium_fab.json) | `[v0.1 就绪]` |
 | **6** | 空间约束建模（含具体的“几何最短路被拒”案例） | 第 3.2 节 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) + [空间约束分析](docs/reports/spatial-constraints-analysis.md) | `[v0.1 就绪]` |
 | **7** | 障碍处理分析（绕行与等待场景及假定清障时间） | 第 3.3 节 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) + [障碍决策分析](docs/reports/obstacle-decision-analysis.md) | `[v0.1 就绪]` |
-| **8** | 系统能力、约束、工具、数据来源与已知局限 | 第 4、5 节 + [系统说明与局限](docs/reports/system-overview-and-limitations.md) + [许可证与合规审计](docs/license-and-compliance-audit.md) + [说明会提问清单](docs/briefing-questions-2027-02-18.md) + 持续集成 [`ci.yml`](.github/workflows/ci.yml) | `[已起草]` |
+| **8** | 系统能力、约束、工具、数据来源与已知局限 | 第 4、5 节 + [系统说明与局限](docs/reports/system-overview-and-limitations.md) + [许可证与合规审计](docs/license-and-compliance-audit.md) + [说明会提问清单](docs/briefing-questions-2027-02-18.md) + 持续集成 [`ci.yml`](.github/workflows/ci.yml) + 仓库门禁 [`repo_guard.py`](scripts/repo_guard.py) + [贡献指南](CONTRIBUTING.md) | `[已起草]` |
 
 ### 2.3 仓库目录结构（现状 + 起步规划）
 
@@ -71,9 +79,13 @@ Yuki/
 ├── README.md                         # 项目主文档（全中文版）
 ├── README.en.md                      # 项目主文档（全英文版）
 ├── LICENSE                           # [待办] 根目录 OSI 许可证（MIT 或 Apache-2.0）
-├── .github/workflows/ci.yml          # [现有] 持续集成：测试、命令行与基准冒烟、离线资源检查
+├── CONTRIBUTING.md                   # [现有] 贡献指南：目录边界、自检命令、离线与许可要求
+├── .github/workflows/ci.yml          # [现有] 持续集成：仓库门禁、测试、命令行与基准冒烟、离线资源检查
+├── scripts/repo_guard.py             # [现有] 仓库门禁：目录、链接、隐私、外链资源与 R4.1 校验和
 ├── simulation/
-│   └── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
+│   ├── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
+│   ├── dashboard.html                # [现有] 中英双语团队进展看板
+│   └── assets/                       # [现有] 队标 SVG（亮色、暗色、图标）
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [现有] 任务拆解（WBS）与角色认领表
@@ -87,7 +99,8 @@ Yuki/
 │   │   ├── spatial-constraints-analysis.md     # [现有] 空间约束与最短路被拒案例（交付物 #6）
 │   │   ├── obstacle-decision-analysis.md       # [现有] 等待/绕行分析（交付物 #7）
 │   │   ├── system-overview-and-limitations.md  # [现有] 系统能力与局限（交付物 #8）
-│   │   └── signature-differentiators.md        # [现有] 三大特色论证
+│   │   ├── signature-differentiators.md        # [现有] 三大特色论证
+│   │   └── hardware-aware-closed-loop.md       # [现有] 硬件感知闭环技术白皮书
 │   ├── briefing-questions-2027-02-18.md  # [现有] 说明会提问清单
 │   └── license-and-compliance-audit.md   # [现有] 许可证与合规审计
 ├── planner/                          # [现有] v0.2 独立 Python 规划核心（交付物 #2、#3、#6、#7）
@@ -97,11 +110,14 @@ Yuki/
 │   ├── graph.py                      #   所有算法共用的带朝向搜索图
 │   ├── map_loader.py                 #   地图 / 巷道 / 禁行区解析与适配
 │   ├── constraints.py                #   净距、车体投影与转弯扫掠可行性检查
-│   ├── algorithms/                   #   dijkstra.py、astar.py、dstar_lite.py、heading_astar.py、corridor_alt.py
+│   ├── algorithms/                   #   dijkstra.py、astar.py、dstar_lite.py、heading_astar.py、corridor_alt.py、adaptive.py（auto）
 │   ├── decision.py                   #   等待/绕行 ETA 与清障时间评估
 │   ├── risk_decision.py              #   清障时间不确定时的风险加权决策
 │   ├── formation.py、balance_planner.py、corridor_guard.py              #   [现有] 三大特色
-│   └── hosmc_controller.py、hardware_dynamics.py、sensor_fusion.py      #   [现有] 物理仿真
+│   ├── hosmc_controller.py、hardware_dynamics.py、sensor_fusion.py      #   [现有] 物理仿真
+│   ├── coupled_pipeline.py           #   [现有] 规划、平衡、定位与护栏的软件耦合流程
+│   ├── hil_protocol.py               #   [现有] 软件协议层与看门狗（故障注入测试）
+│   └── geometry_envelope.py          #   [现有] 扫掠轮廓与抗倾覆包络（占位参数）
 ├── configs/                          # [现有] v0.2 合成地图、占位车型与场景
 │   ├── maps/                         #   sample_fab.json、medium_fab.json、web_demo.json（网页地图）
 │   ├── robot_classes/                #   micron_placeholder.json、web_demo.json（网页车型）
@@ -130,6 +146,7 @@ Yuki/
 | **3. D\* Lite（增量）** | 候选 3（增量实时重规划） | 局部增量修复 | 局部巷道封堵时复用先前的搜索树；在 900 节点网格上重规划展开更少（P50 42 对 86），但纯 Python 下墙钟耗时慢于 A\*。 |
 | **4. 连续朝向 A\***（扩展，原型） | 扩展候选（带朝向/转角约束） | 全量重算 | [`heading_astar.py`](planner/algorithms/heading_astar.py) 以巷道航向为状态，并把原地转弯时间计入 ETA；连续航向与最小转弯半径尚未实现。只能通过模块调用，不参与下方对比，见[算法扩展说明](docs/design/algorithm-extensions.md)。 |
 | **5. Corridor-ALT A\***（扩展） | 大图加速候选 | 复用离线索引后重新搜索 | 精确最优；长巷道大图上明显快于 A\*，小图上较慢。用 `--algo corridor_alt` 调用，不参与下方对比，见第 3.5 节。 |
+| **6. 自适应 `auto`**（扩展） | 按地图结构选择算法 | 由所选算法决定 | [`adaptive.py`](planner/algorithms/adaptive.py) 对每张图分类一次：小图与密集图用 A\*，长走廊图用 Corridor-ALT。用 `--algo auto` 调用，默认算法仍是 A\*，见第 3.5 节。 |
 
 **v0.1 实测结论**（纯 Python 标准库，合成地图 + 占位车型）：
 
@@ -247,9 +264,23 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - **不计入求解耗时**：每张图、每个车型需要离线构建一次走廊索引（`fab_3600` 为 39.2 ms），另需构建共享约束图（同图 2.2 s）。
 - 每图 100 次查询，每次重复 3 遍，随机种子 2027，测试平台同第 3.4 节。计时口径与第 3.4 节的脚本不同，两表数字不要混用。完整 P50 / P95 / P100：[`speed_ace.md`](benchmarks/results/speed_ace.md)。
 
+**自适应 `auto`**（[`adaptive.py`](planner/algorithms/adaptive.py)）：节点少于 128 个或可收缩走廊不足时选 A\*，否则选 Corridor-ALT。下表为 P50，每格为 `auto` / A\*：
+
+| 地图（合成） | 节点 / 边 | `auto` 选择 | 热查询首次 (µs) | 首次加速比 | 热查询重规划 (µs) | 冷启动首次 (ms) |
+|---|---|---|---:|---:|---:|---:|
+| 小图 `sample_fab` | 21 / 32 | A\* | 20.00 / 20.48 | 1.02× | 21.95 / 22.05 | 0.029 / 0.030 |
+| 密集网格 30×30 | 900 / 1740 | A\* | 475.73 / 461.65 | **0.97×** | 140.62 / 137.15 | 0.783 / 0.908 |
+| 中型走廊图 | 263 / 272 | Corridor-ALT | 48.65 / 93.83 | **1.93×** | 54.17 / 154.10 | 1.451 / 0.372 |
+| 大图 `fab_3600` | 3638 / 3815 | Corridor-ALT | 148.50 / 1538.45 | **10.36×** | 97.35 / 610.00 | 33.274 / 1.563 |
+
+- **密集网格没有收益**：`auto` 的热查询首次 P50 比直接调用 A\* 高 3.05%，逐查询配对差的中位数为 +0.38 µs。充分预热后，直接指定 Corridor-ALT 在这张图上更快（225.53 µs），但其冷启动约 114 ms。
+- **冷启动更慢**：中、大图首次使用要构建走廊索引，耗时明显高于 A\*（见表中最后一列，不含建图）。只查询一次时应直接用 A\*。
+- **复测波动**：整合后在同一台机器复测，大图首次加速比为 9.26×，中图为 2.03×，密集网格的差值为 −1.4%。四张图上与 Dijkstra 的 ETA 误差均为 0。
+- 每图 120 次查询、8 轮配对，种子 2027，仅用 A 类车型，因此与上表数字不可混用。复现：`python -m tests.test_adaptive_planner --benchmark`。
+
 ### 3.6 三大特色与物理感知仿真（已合入 main）
 
-以下模块是独立的纯软件仿真，**没有接入 CLI、本地接口或默认求解流程**，也不影响 A/B/C 三类车型的结果。载荷、摩擦系数、传感器噪声和车体参数均为合成假设，未经实机标定。
+以下模块是纯软件仿真，**没有接入 CLI、本地接口或默认求解流程**，也不影响 A/B/C 三类车型的结果。载荷、摩擦系数、传感器噪声和车体参数均为合成假设，未经实机标定。
 
 | 模块 | 仿真场景 | 实测结果 |
 |---|---|---|
@@ -260,9 +291,17 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 | 检滑与融合 [`sensor_fusion.py`](planner/sensor_fusion.py) | 1000 帧直巷，中途右轮打滑 | 真实在线率：仅轮速 36.9%，融合陀螺仪与扫描 100%；最大真实偏移 2.611 m / 0.006 m；打滑后 70 ms 报警 |
 
 - HOSMC 的力矩变化比 SMC 小，但仍明显大于 PID；20 个随机种子下其峰值倾角为 0.060–0.098°，与 SMC（0.072–0.084°）重叠，因此不能说它在每次运行中都优于 SMC。
-- 护栏本身不调用等待/绕行决策：备选路线由调用方提供，并且只在路口静止时切换。
+- 护栏本身不调用等待/绕行决策：备选路线由调用方提供，并且只在路口静止时切换。两者的联动由下方的耦合流程完成。
 - 融合方案在 20 个随机种子下真实在线率均为 100%，最大偏移 0.011 m。这是单一合成场景的结果，不是安全保证。
-- 复现：`python -m benchmarks.signature_metrics`；护栏数据由 [`test_signature_features.py`](tests/test_signature_features.py) 断言。完整论证见[三大特色论证报告](docs/reports/signature-differentiators.md)。
+- 复现：`python -m benchmarks.signature_metrics`；护栏数据由 [`test_signature_features.py`](tests/test_signature_features.py) 断言。完整论证见[三大特色论证报告](docs/reports/signature-differentiators.md)与[硬件感知闭环技术白皮书](docs/reports/hardware-aware-closed-loop.md)（白皮书数据以 Sprint 3 基线 `c7d4537` 为准，早于下列模块）。
+
+**Sprint 4 新增模块**（同样未接入 CLI、本地接口与网页演示）：
+
+| 模块 | 内容 | 验证与边界 |
+|---|---|---|
+| 软件耦合流程 [`coupled_pipeline.py`](planner/coupled_pipeline.py) | 把编队、平衡规划、定位不确定度、走廊护栏与等待/绕行决策串成一个流程：定位变差时加大净距并重新选路，扫描到入侵时触发等待、绕行或 `SAFE_HOLD` | [9 项端到端测试](tests/test_multi_scenario_e2e.py)，全部为合成场景；只在路口静止时重新派发路线 |
+| 软件协议层 [`hil_protocol.py`](planner/hil_protocol.py) | 运动指令与底盘遥测的 CRC-16 二进制帧、流式解码与看门狗；超时、急停或传感器超限进入 `SAFE_HOLD`，须显式复位 | 软件协议层与故障注入测试，[49 项](tests/test_hil_protocol.py)。只使用合成字节，未连接真实底盘，不代表硬件在环验证或安全认证，也不保证硬实时 |
+| 几何包络 [`geometry_envelope.py`](planner/geometry_envelope.py) | 直角弯所需净宽与抗倾覆限速。A / B / C 类按最优转弯半径需 1.055 / 1.389 / 2.110 m，现有外接圆模型为 1.421 / 1.844 / 2.843 m | [31 项测试](tests/test_geometry_envelope.py)。车型尺寸、质量与重心均为占位参数；半径偏大时所需净宽反而更大，不能据此放宽现有判定；模块不检查摩擦，限速必须与 `corner_limits` 的打滑限速取较小值 |
 
 ---
 
@@ -287,7 +326,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 
 ## 5. 系统能力、工具栈、数据来源与已知局限
 
-- **当前能力**：带 CLI 的 Python 规划器，支持任意起终点查询、三种算法、带拒绝原因的巷道宽度 / 禁行区 / 转角扫掠检查、等待/绕行决策与 P50/P100 基准测试；供网页调用的本地 JSON 接口；航向 A\* 与风险加权决策原型；可选的 Corridor-ALT A\*；编队、托盘平衡、走廊护栏、托盘控制与检滑融合的纯软件仿真；中英双语离线/在线 2D 演示，支持实时起终点、障碍注入、算法对比与 `1×1 / 1×2 / 2×2` 回放。
+- **当前能力**：带 CLI 的 Python 规划器，支持任意起终点查询、三种算法、带拒绝原因的巷道宽度 / 禁行区 / 转角扫掠检查、等待/绕行决策与 P50/P100 基准测试；供网页调用的本地 JSON 接口；航向 A\* 与风险加权决策原型；可选的 Corridor-ALT A\* 与自适应 `auto`；编队、托盘平衡、走廊护栏、托盘控制与检滑融合的纯软件仿真及其耦合流程；软件协议层与几何包络模块；中英双语离线/在线 2D 演示，支持实时起终点、障碍注入、算法对比与 `1×1 / 1×2 / 2×2` 回放。
 - **核心技术栈**：Python 3.11+（规划器、基准与测试仅使用标准库；在 CPython 3.14 上开发与测试）、HTML5 Canvas / 原生 JS（零依赖离线可视化）、可选 ROS 2 Jazzy（后期实机演示扩展）。
 - **数据来源**：
   - 规划器、基准测试与网页演示使用**合成的晶圆厂巷道与示例机器人尺寸**，均明确标注为占位数据。
@@ -297,7 +336,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
   2. 多智能体动态交通拥堵（车队级 MAPF）不在初始范围内，除非 Micron 说明会另有要求；当前聚焦于面对动态障碍的单次查询 / 单编队实时规划。
   3. 清障时间 $T_{\text{clear}}$ 作为显式的场景参数 / 敏感性输入处理，不从历史晶圆厂遥测数据预测（除非官方题包提供遥测数据）。
   4. 实体双机硬件集成（`1×2`）取决于台架安全验证，不会阻塞软件交付物。
-  5. 第 3.6 节的特色模块只在合成场景中验证，未做实机标定，也未与规划决策自动联动。
+  5. 第 3.6 节的特色模块只在合成场景中验证，未做实机标定。耦合流程已在软件仿真中联动规划决策，但没有接入 CLI、本地接口与网页演示。
   6. 网页中的 `2×2` 编队只由内置求解器支持，其占位尺寸（`2.10 m × 2.10 m`，净距 `0.22 m`）与 Python 模块（`2.00 m × 2.20 m`，净距 `0.20 m`）不同，数字不可直接比较。
 
 ---
@@ -340,9 +379,13 @@ python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 # 9. Corridor-ALT 测速与特色仿真数据（输出到终端）
 python -m benchmarks.benchmark_speed_ace
 python -m benchmarks.signature_metrics
+
+# 10. 自适应 auto 测速（约 1 分钟）与仓库门禁
+python -m tests.test_adaptive_planner --benchmark
+python scripts/repo_guard.py
 ```
 
-- 车型：`class_a`、`class_b`、`class_c`、`yuki_1x1`、`yuki_1x2`。算法：`dijkstra`、`astar`（默认）、`dstar_lite`、`corridor_alt`，通过 `--algo` 或 `--algorithm` 指定。添加 `--json` 可获得机器可读输出。
+- 车型：`class_a`、`class_b`、`class_c`、`yuki_1x1`、`yuki_1x2`。算法：`dijkstra`、`astar`（默认）、`dstar_lite`、`corridor_alt`、`auto`，通过 `--algo` 或 `--algorithm` 指定。添加 `--json` 可获得机器可读输出。
 - 退出码：`0` 找到路线，`1` 无可用路线或 `SAFE_HOLD`，`2` 输入无效。
 - 不加 `--export` 时，基准测试会覆盖 `benchmarks/results/` 中已提交的文件。仅在确实要更新发布数据时这样做，并同步更新第 3.1 与 3.4 节。
 

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="simulation/assets/yuki-logo-dark.svg">
+    <img src="simulation/assets/yuki-logo.svg" width="170" alt="YUKI team logo">
+  </picture>
+</p>
+
 [简体中文](README.md) | **English** · [English Demo](https://miemiess.github.io/Yuki-Robot/?lang=en) · [中文在线演示](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [Task Breakdown (ZH)](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
 
 # Yuki · AI-Driven Real-Time AMR Path Planner for Fab-Like Facilities
@@ -5,7 +12,7 @@
 > **NAISC 2027 · Local Track 03 (Micron Technology)**
 
 **Team**: `LUCA` · `ZOEY` · `YUCHEN` · `AIKO` (3–5 members; role split near the end of this document)<br>
-**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`.
+**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`. The six Sprint 4 tracks (adaptive `auto`, coupled software pipeline, software protocol layer, geometry envelope, repository guard, and the whitepaper with the demo upgrade) are integrated, and all 288 unit tests pass.
 
 ---
 
@@ -25,6 +32,7 @@ In semiconductor fab-like facilities, geometric shortest paths frequently fail d
 <summary>Preview: existing interactive prototype and optional physical chassis asset</summary>
 
 - **Interactive 2D planner prototype**: [English online demo](https://miemiess.github.io/Yuki-Robot/?lang=en) · [Chinese online demo](https://miemiess.github.io/Yuki-Robot/?lang=zh) · [Offline HTML](simulation/index.html)
+- **Team progress board**: [simulation/dashboard.html](simulation/dashboard.html) (single file, bilingual; clone the repository and open it in a browser)
 - **3D robot chassis viewer (offline)**: [Solo R4.1 DD 3D viewer](hardware/cad/solo-r41-dd/Solo-R41-DD.html) · [Solo R3 DD 3D viewer](hardware/cad/solo-r3-dd/Solo-R3-DD.html)
 
 ![Solo R4.1 DD reference render](hardware/cad/solo-r41-dd/view/overall.png)
@@ -62,7 +70,7 @@ flowchart LR
 | **5** | Measured initial planning & replanning compute times (typical & worst case) | Section 3.4 + [`benchmarks/results/`](benchmarks/results/latest.md) + medium-size load-test map [`medium_fab.json`](configs/maps/medium_fab.json) | `[v0.1 Ready]` |
 | **6** | Spatial constraint modelling (with concrete "geometric shortest path rejected" cases) | Section 3.2 + [`rejected_shortest.json`](configs/scenarios/rejected_shortest.json) + [Spatial constraint analysis (Chinese)](docs/reports/spatial-constraints-analysis.md) | `[v0.1 Ready]` |
 | **7** | Obstacle handling analysis (detour vs. wait scenarios & assumed clearing times) | Section 3.3 + [`wait_vs_detour.json`](configs/scenarios/wait_vs_detour.json) + [Obstacle decision analysis (Chinese)](docs/reports/obstacle-decision-analysis.md) | `[v0.1 Ready]` |
-| **8** | System capabilities, constraints, tools, data sources & known limitations | Sections 4 and 5 + [System overview and limitations (Chinese)](docs/reports/system-overview-and-limitations.md) + [License and compliance audit](docs/license-and-compliance-audit.md) + [Briefing questions](docs/briefing-questions-2027-02-18.md) + continuous integration [`ci.yml`](.github/workflows/ci.yml) | `[Drafted]` |
+| **8** | System capabilities, constraints, tools, data sources & known limitations | Sections 4 and 5 + [System overview and limitations (Chinese)](docs/reports/system-overview-and-limitations.md) + [License and compliance audit](docs/license-and-compliance-audit.md) + [Briefing questions](docs/briefing-questions-2027-02-18.md) + continuous integration [`ci.yml`](.github/workflows/ci.yml) + repository guard [`repo_guard.py`](scripts/repo_guard.py) + [Contributing guide](CONTRIBUTING.md) | `[Drafted]` |
 
 ### 2.3 Repository Structure (Current + Initial Plan)
 
@@ -71,9 +79,13 @@ Yuki/
 ├── README.md                         # Project entry (Chinese)
 ├── README.en.md                      # Project entry (English)
 ├── LICENSE                           # [TODO] Root OSI license (MIT or Apache-2.0)
-├── .github/workflows/ci.yml          # [Existing] CI: tests, CLI and benchmark smoke runs, offline asset check
+├── CONTRIBUTING.md                   # [Existing] Contributing guide: directory boundaries, self-checks, offline & license rules
+├── .github/workflows/ci.yml          # [Existing] CI: repository guard, tests, CLI and benchmark smoke runs, offline asset check
+├── scripts/repo_guard.py             # [Existing] Repository guard: directories, links, privacy, external assets & R4.1 checksums
 ├── simulation/
-│   └── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.2, can use the local Python core
+│   ├── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.2, can use the local Python core
+│   ├── dashboard.html                # [Existing] Bilingual team progress board
+│   └── assets/                       # [Existing] Team logo SVGs (light, dark, icon)
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
@@ -87,7 +99,8 @@ Yuki/
 │   │   ├── spatial-constraints-analysis.md     # [Existing] Spatial constraints & rejected shortest paths (Deliverable #6)
 │   │   ├── obstacle-decision-analysis.md       # [Existing] Wait-vs-Detour analysis (Deliverable #7)
 │   │   ├── system-overview-and-limitations.md  # [Existing] Capabilities & limitations (Deliverable #8)
-│   │   └── signature-differentiators.md        # [Existing] Signature features report
+│   │   ├── signature-differentiators.md        # [Existing] Signature features report
+│   │   └── hardware-aware-closed-loop.md       # [Existing] Hardware-aware closed-loop whitepaper
 │   ├── briefing-questions-2027-02-18.md  # [Existing] Questions for the briefing
 │   └── license-and-compliance-audit.md   # [Existing] License & compliance audit
 ├── planner/                          # [Existing] v0.2 standalone Python core planner (Deliverables #2, #3, #6, #7)
@@ -97,11 +110,14 @@ Yuki/
 │   ├── graph.py                      #   Heading-aware search graph shared by all algorithms
 │   ├── map_loader.py                 #   Map / aisle / keep-out zone parser & adapter
 │   ├── constraints.py                #   Clearance, footprint & swept-turn feasibility checker
-│   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py, heading_astar.py, corridor_alt.py
+│   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py, heading_astar.py, corridor_alt.py, adaptive.py (auto)
 │   ├── decision.py                   #   Wait-vs-Detour ETA & clearing-time evaluator
 │   ├── risk_decision.py              #   Risk-weighted decision for uncertain clearing times
 │   ├── formation.py, balance_planner.py, corridor_guard.py              #   [Existing] Signature features
-│   └── hosmc_controller.py, hardware_dynamics.py, sensor_fusion.py      #   [Existing] Physics simulation
+│   ├── hosmc_controller.py, hardware_dynamics.py, sensor_fusion.py      #   [Existing] Physics simulation
+│   ├── coupled_pipeline.py           #   [Existing] Software pipeline coupling planning, balance, localisation & guard
+│   ├── hil_protocol.py               #   [Existing] Software protocol layer & watchdog (fault-injection tests)
+│   └── geometry_envelope.py          #   [Existing] Swept footprint & tip-over envelope (placeholder parameters)
 ├── configs/                          # [Existing] v0.2 synthetic maps, placeholder robot classes & scenarios
 │   ├── maps/                         #   sample_fab.json, medium_fab.json, web_demo.json (web demo map)
 │   ├── robot_classes/                #   micron_placeholder.json, web_demo.json (web demo robots)
@@ -130,6 +146,7 @@ All candidate planners operate on the **exact same graph / grid representation, 
 | **3. D\* Lite (Incremental)** | Candidate 3 (incremental real-time replanning) | Incremental local repair | Reuses the prior search tree when local aisle blockages appear; fewer replanning expansions on the 900-node grid (P50 42 vs 86), but slower than A\* in wall-clock time in pure Python. |
 | **4. Continuous-Heading A\*** *(extension, prototype)* | Extended candidate (heading / turning-angle constraints) | Full recompute | [`heading_astar.py`](planner/algorithms/heading_astar.py) uses the aisle heading as state and adds in-place turning time to the ETA; continuous headings and minimum turning radius are not implemented. It is available as a module only and is not part of the comparison below; see [Algorithm extensions (Chinese)](docs/design/algorithm-extensions.md). |
 | **5. Corridor-ALT A\*** *(extension)* | Speed candidate for large maps | New search on a reused offline index | Exactly optimal; clearly faster than A\* on large maps with long aisles, slower on small ones. Run it with `--algo corridor_alt`; it is not part of the comparison below, see Section 3.5. |
+| **6. Adaptive `auto`** *(extension)* | Picks an algorithm from the map structure | Depends on the selected algorithm | [`adaptive.py`](planner/algorithms/adaptive.py) classifies each graph once: A\* for small and dense maps, Corridor-ALT for maps with long corridors. Run it with `--algo auto`; A\* stays the default, see Section 3.5. |
 
 **What v0.1 measured** (pure Python standard library, synthetic maps and placeholder robot classes):
 
@@ -247,9 +264,23 @@ To support a transparent live speed assessment:
 - **Not included in solve time**: the corridor index is built offline once per map and robot class (39.2 ms on `fab_3600`), on top of the shared constraint graph (2.2 s on the same map).
 - 100 queries per map, 3 repeats each, seed 2027, same test rig as Section 3.4. The timing method differs from the Section 3.4 script, so do not mix numbers from the two tables. Full P50 / P95 / P100: [`speed_ace.md`](benchmarks/results/speed_ace.md).
 
+**Adaptive `auto`** ([`adaptive.py`](planner/algorithms/adaptive.py)): it picks A\* below 128 nodes or when too few corridors can be contracted, and Corridor-ALT otherwise. The table shows P50 values, each cell as `auto` / A\*:
+
+| Map (synthetic) | Nodes / edges | `auto` picks | Warm initial (µs) | Initial speedup | Warm replan (µs) | Cold first plan (ms) |
+|---|---|---|---:|---:|---:|---:|
+| Small, `sample_fab` | 21 / 32 | A\* | 20.00 / 20.48 | 1.02× | 21.95 / 22.05 | 0.029 / 0.030 |
+| Dense 30×30 grid | 900 / 1740 | A\* | 475.73 / 461.65 | **0.97×** | 140.62 / 137.15 | 0.783 / 0.908 |
+| Medium, corridors | 263 / 272 | Corridor-ALT | 48.65 / 93.83 | **1.93×** | 54.17 / 154.10 | 1.451 / 0.372 |
+| Large, `fab_3600` | 3638 / 3815 | Corridor-ALT | 148.50 / 1538.45 | **10.36×** | 97.35 / 610.00 | 33.274 / 1.563 |
+
+- **No gain on the dense grid**: the warm initial P50 of `auto` is 3.05% above calling A\* directly, with a median paired difference of +0.38 µs per query. Once warmed up, choosing Corridor-ALT explicitly is faster on this map (225.53 µs), but its cold start takes about 114 ms.
+- **Slower cold start**: medium and large maps build the corridor index on first use, which takes clearly longer than A\* (last column, excluding graph construction). For a single query, use A\* directly.
+- **Run-to-run variation**: a re-run on the same machine after integration gave an initial speedup of 9.26× on the large map and 2.03× on the medium one, and a difference of −1.4% on the dense grid. The ETA error against Dijkstra is 0 on all four maps.
+- 120 queries per map, 8 paired rounds, seed 2027, Class A only, so do not mix these numbers with the table above. Reproduce with `python -m tests.test_adaptive_planner --benchmark`.
+
 ### 3.6 Signature Features & Physics-Aware Simulation (merged into main)
 
-These modules are standalone software simulations. They are **not connected to the CLI, the local API or the default solvers**, and do not affect Class A/B/C results. Loads, friction, sensor noise and chassis parameters are synthetic assumptions, not calibrated on hardware.
+These modules are software simulations. They are **not connected to the CLI, the local API or the default solvers**, and do not affect Class A/B/C results. Loads, friction, sensor noise and chassis parameters are synthetic assumptions, not calibrated on hardware.
 
 | Module | Simulated scenario | Measured result |
 |---|---|---|
@@ -260,9 +291,17 @@ These modules are standalone software simulations. They are **not connected to t
 | Slip detection & fusion [`sensor_fusion.py`](planner/sensor_fusion.py) | 1000 frames in a straight aisle, right wheel slips midway | Truly on route: 36.9% with wheels only, 100% with gyro and scan fusion; largest true offset 2.611 m / 0.006 m; slip alarm after 70 ms |
 
 - HOSMC varies torque less than SMC but still far more than PID. Over 20 random seeds its peak tilt is 0.060–0.098°, overlapping SMC (0.072–0.084°), so it does not beat SMC in every run.
-- The guard does not call the Wait-vs-Detour decision itself: the caller supplies the alternative route, and the switch happens only at a junction while stopped.
+- The guard does not call the Wait-vs-Detour decision itself: the caller supplies the alternative route, and the switch happens only at a junction while stopped. The coupled pipeline below links the two.
 - The fused run stays 100% on route for all 20 random seeds, with a largest offset of 0.011 m. This is one synthetic scenario, not a safety guarantee.
-- Reproduce with `python -m benchmarks.signature_metrics`; the guard numbers are asserted in [`test_signature_features.py`](tests/test_signature_features.py). Full discussion: [Signature differentiators report](docs/reports/signature-differentiators.md).
+- Reproduce with `python -m benchmarks.signature_metrics`; the guard numbers are asserted in [`test_signature_features.py`](tests/test_signature_features.py). Full discussion: [Signature differentiators report](docs/reports/signature-differentiators.md) and [Hardware-aware closed-loop whitepaper](docs/reports/hardware-aware-closed-loop.md) (the whitepaper describes the Sprint 3 baseline `c7d4537` and predates the modules below).
+
+**New in Sprint 4** (also not connected to the CLI, the local API or the web demo):
+
+| Module | What it does | Verification and limits |
+|---|---|---|
+| Coupled software pipeline [`coupled_pipeline.py`](planner/coupled_pipeline.py) | Runs formation, balance planning, localisation uncertainty, the corridor guard and Wait-vs-Detour as one flow: worse localisation widens the clearance and changes the route, and a scanned intrusion triggers waiting, a detour or `SAFE_HOLD` | [9 end-to-end tests](tests/test_multi_scenario_e2e.py), all on synthetic scenarios; new routes are dispatched only while stopped at a junction |
+| Software protocol layer [`hil_protocol.py`](planner/hil_protocol.py) | CRC-16 binary frames for motion commands and chassis telemetry, a stream decoder and a watchdog; a timeout, emergency stop or sensor limit enters `SAFE_HOLD`, which needs an explicit reset | Software protocol layer with fault-injection tests, [49 in total](tests/test_hil_protocol.py). Uses synthetic bytes only: no real chassis was connected, and it is not hardware-in-the-loop validation, a safety certification or a hard real-time guarantee |
+| Geometry envelope [`geometry_envelope.py`](planner/geometry_envelope.py) | Aisle width for 90° corners and tip-over speed limits. At the best turning radius, Class A / B / C need 1.055 / 1.389 / 2.110 m; the existing circumscribed-circle model gives 1.421 / 1.844 / 2.843 m | [31 tests](tests/test_geometry_envelope.py). Robot sizes, masses and centres of mass are placeholders; a wide radius needs more room, so this does not justify relaxing the existing check; grip is not checked, so always take the lower of this limit and the slip limit from `corner_limits` |
 
 ---
 
@@ -287,7 +326,7 @@ These modules are standalone software simulations. They are **not connected to t
 
 ## 5. Capabilities, Tools, Data Sources & Known Limitations
 
-- **Current Capabilities**: Python planner with a CLI for arbitrary start/goal queries, three algorithms, aisle-width / keep-out / swept-turn checks with rejection reasons, Wait-vs-Detour decisions and P50/P100 benchmarks; local JSON API for the web demo; heading A\* and risk-weighted decision prototypes; optional Corridor-ALT A\*; software-only simulations of formations, tray balance, the corridor guard, tray control and slip detection with fusion; bilingual offline/online 2D demo with live start/goal, obstacle injection, algorithm comparison and `1×1 / 1×2 / 2×2` playback.
+- **Current Capabilities**: Python planner with a CLI for arbitrary start/goal queries, three algorithms, aisle-width / keep-out / swept-turn checks with rejection reasons, Wait-vs-Detour decisions and P50/P100 benchmarks; local JSON API for the web demo; heading A\* and risk-weighted decision prototypes; optional Corridor-ALT A\* and adaptive `auto`; software-only simulations of formations, tray balance, the corridor guard, tray control and slip detection with fusion, plus a pipeline that couples them; software protocol layer and geometry envelope modules; bilingual offline/online 2D demo with live start/goal, obstacle injection, algorithm comparison and `1×1 / 1×2 / 2×2` playback.
 - **Core Stack**: Python 3.11+ (planner, benchmarks and tests use the standard library only; developed and tested on CPython 3.14), HTML5 Canvas / vanilla JS (zero-dependency offline visualiser), optional ROS 2 Jazzy (late-stage physical demo extension).
 - **Data Sources**:
   - The planner, benchmarks and web demo use **synthetic fab corridors and example robot footprints**, explicitly marked as placeholders.
@@ -297,7 +336,7 @@ These modules are standalone software simulations. They are **not connected to t
   2. Multi-agent dynamic traffic congestion (fleet-level MAPF) is out of initial scope unless specified at the Micron briefing; the current focus is single-query / single-formation real-time planning against dynamic obstacles.
   3. Clearing time $T_{\text{clear}}$ is treated as an explicit scenario parameter / sensitivity input rather than predicted from historical fab telemetry (unless telemetry is provided in the official pack).
   4. Physical dual-robot hardware integration (`1×2`) depends on bench safety validation and will not block software deliverables.
-  5. The signature modules in Section 3.6 are verified only in synthetic scenarios, not calibrated on hardware, and not linked automatically to planning decisions.
+  5. The signature modules in Section 3.6 are verified only in synthetic scenarios, not calibrated on hardware. The coupled pipeline links them to planning decisions in software simulation, but it is not connected to the CLI, the local API or the web demo.
   6. The `2×2` formation in the web demo runs only in the built-in solvers. Its placeholder size (`2.10 m × 2.10 m`, clearance `0.22 m`) differs from the Python module (`2.00 m × 2.20 m`, clearance `0.20 m`), so the numbers are not directly comparable.
 
 ---
@@ -340,9 +379,13 @@ python -m benchmarks.run_all --runs 100 --export benchmark-results/latest.csv
 # 9. Corridor-ALT speed and feature simulation data (printed to the terminal)
 python -m benchmarks.benchmark_speed_ace
 python -m benchmarks.signature_metrics
+
+# 10. Adaptive auto benchmark (about 1 minute) and repository guard
+python -m tests.test_adaptive_planner --benchmark
+python scripts/repo_guard.py
 ```
 
-- Robots: `class_a`, `class_b`, `class_c`, `yuki_1x1`, `yuki_1x2`. Algorithms: `dijkstra`, `astar` (default), `dstar_lite`, `corridor_alt`, selected with `--algo` or `--algorithm`. Add `--json` for machine-readable output.
+- Robots: `class_a`, `class_b`, `class_c`, `yuki_1x1`, `yuki_1x2`. Algorithms: `dijkstra`, `astar` (default), `dstar_lite`, `corridor_alt`, `auto`, selected with `--algo` or `--algorithm`. Add `--json` for machine-readable output.
 - Exit codes: `0` route found, `1` no usable route or `SAFE_HOLD`, `2` invalid input.
 - Without `--export`, the benchmark overwrites the committed files in `benchmarks/results/`. Do this only when you mean to update the published numbers, then update Sections 3.1 and 3.4 too.
 

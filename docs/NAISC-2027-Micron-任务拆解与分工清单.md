@@ -21,6 +21,7 @@
   - **验证、压测与工程治理（`B1`–`B3`、`E1`、`E4`）**：合成地图与中等规模地图、P50/P100 隔离纯求解计时基准（数据见 [`benchmarks/results/latest.md`](../benchmarks/results/latest.md)，900 节点网格下 A\* 首次规划 P50 为 `0.406 ms`、重规划 P50 为 `0.130 ms`；D\* Lite 重规划展开数更少但纯 Python 墙钟耗时更长）、**113 项自动化单元测试全绿**、**前后端联调 735/735 一致性验证通过**、**GitHub Actions CI 与 GitHub Pages 双绿**、中英双语 README 同步完成；
   - **起步文档与合规审计（`D1`–`D4`、`E2` 审计部分）**：架构与数据流、决赛 PPT 骨架、空间约束与障碍决策分析初稿、系统能力/局限与 2/18 提问清单、以及 [`license-and-compliance-audit.md`](license-and-compliance-audit.md) 已全部合入 `main`；**根目录 `LICENSE` 仍待马总在 `MIT` / `Apache-2.0` 中二选一拍板落盘（`E2`）**，**2027-02-07 12:00 SGT 官方报名硬截止（`E3`）仍为最高优先待办**。
 - **Sprint 3 已合入 `main`（`【已完成 (Sprint 3)】`）**：**`A8`** Corridor-ALT A\* 与大图基准、**`A9`** 三大特色与 Phase 2 纯软件仿真，连同网页 `2×2` 展示一起，195 项单测全部通过。
+- **Sprint 4 六条工作线已完成整合（`【已完成 (Sprint 4)】`）**：288 项单测全部通过，仓库门禁通过。逐项产出、实测与边界见附表一第 4 节；进展看板见 [`simulation/dashboard.html`](../simulation/dashboard.html)。
 
 ### 0.2 状态标签说明
 | 标签 | 含义 |
@@ -30,6 +31,7 @@
 | `【已完成 (v0.2)】` | v0.2 已合并至 `main`（`9bef141`）并通过 CI 验收；后续接续事项见附表一第 3 节 |
 | `【进行中】` | 当前并行攻坚冲刺中的高优核心任务（不依赖 2/18 官方题包） |
 | `【已完成 (Sprint 3)】` | 已合入 `main` 并通过全部 195 项单测；未实现的后续项见各任务说明 |
+| `【已完成 (Sprint 4)】` | 已完成整合并通过全部 288 项单测；边界见附表一第 4 节 |
 | `【现在可立即做】` | **不依赖 2/18 官方题包**，待立即认领或拍板闭环的高优任务 |
 | `【等 2/18 官方题包后启动】` | 需待 2027-02-18 Micron Briefing 发布官方地图/3 类正式车型规格/评测口径后启动 |
 | `【中后期冲刺】` | 3 月下旬至 5 月决赛前的性能优化、压测、冻结与彩排工作 |
@@ -138,6 +140,7 @@
     4. **大规模晶圆厂压测对比**：构建 1,200–3,600 节点级合成晶圆厂地图集，在同图同代价下与 Dijkstra / Time-Weighted A\* / D\* Lite 做首次规划、动态重规划 P50/P100 及展开节点数全口径对比。
   - 产出路径：[`corridor_alt.py`](../planner/algorithms/corridor_alt.py)、[`benchmark_speed_ace.py`](../benchmarks/benchmark_speed_ace.py)、[`speed_ace.md`](../benchmarks/results/speed_ace.md)、[`test_corridor_alt.py`](../tests/test_corridor_alt.py)（对应交付物 `#2`、`#3`、`#5`）。
   - **实测结果**：首次 / 重规划 P50 相对 A\* 的加速比为 `fab_3600` 7.11× / 5.41×、`fab_1200` 3.75× / 3.84×；**小图不领先**，首次规划在 `sample_fab` 为 0.46×（多次运行 0.42–0.46×），在 `medium_fab` 为 0.84×（多次运行 0.76–0.85×）。大图为合成占位图，不代表官方布局。
+  - **Sprint 4 增补**：自适应 `auto`（[`adaptive.py`](../planner/algorithms/adaptive.py)）按地图结构在 A\* 与 Corridor-ALT 之间选择。大图热查询首次 P50 为 A\* 的 10.36×（整合后复测 9.26×）；密集网格比直接调用 A\* 高 3.05%；中、大图冷启动因构建索引而慢于 A\*。默认算法仍为 A\*。
 - **完成标准（验收口径）**：全部现有测试与 1,200–3,600 节点随机查询 + 动态封堵压测中，最优行驶时间与基线算法 100% 一致（误差 `< 1e-6`），动态加障零地标重算；已达成（基准内误差 `< 1e-9 s`）；官方地图数据待 2/18 后实测。
 - **建议分工方向**：核心算法方向（认领人：`[待认领]`）。
 
@@ -150,8 +153,9 @@
     2. **Layer 3 HOSMC 鲁棒平衡控制与检滑闭环**：在纯软件动力学闭环仿真中实现 Super-Twisting 二阶高阶滑模控制（HOSMC），开展 **PID vs 一阶 SMC vs Super-Twisting HOSMC** 三方量化对照；建立编码器与陀螺仪角速度差检滑机制 $\Delta\omega = \omega_{\text{enc}} - \omega_{\text{gyro}}$，将降额摩擦 $\mu_{\text{eff}}$ 与滑移惩罚反向回馈 Layer 2 触发防滑重规划；
     3. **Layer 4 激光/视觉扫描校准与预期线路 100% 锁轨护栏**：模拟周期性 LiDAR / 视觉标线校准抑制漂移压缩 $\sigma_{\text{loc}}$，并构建前向扫描扇区（Scan Cone）与预期安全走廊硬护栏，保障横向偏移受控、禁行区/未扫描盲区零越界与平衡优先平稳制动/切轨。
   - 产出路径：[`signature-differentiators.md`](reports/signature-differentiators.md)、[`formation.py`](../planner/formation.py)、[`balance_planner.py`](../planner/balance_planner.py)、[`corridor_guard.py`](../planner/corridor_guard.py)、[`hosmc_controller.py`](../planner/hosmc_controller.py)、[`hardware_dynamics.py`](../planner/hardware_dynamics.py)、[`sensor_fusion.py`](../planner/sensor_fusion.py)、[`signature_metrics.py`](../benchmarks/signature_metrics.py)（对应交付物 `#3`、`#4`、`#6`、`#7`）。
-  - **尚未实现，列为后续项**：滑移代价与摩擦圆写入寻路、检滑后自动重规划、护栏自动调用等待/绕行决策、Jerk 与 `2×2` 转向同步动力学。实测数据与边界见论证报告第 2.1 与 3.4 节。
-- **完成标准（验收口径）**：核心求解器仍保持 Python 纯标准库零第三方依赖；极速基线模式（$w_b = w_s = 0$）与既有纯 ETA 规划 100% 一致；三方控制器对照、检滑降速及扫描走廊均有可复现的纯软件仿真与量化数据。检滑触发重规划尚未达成；障碍直接闯入车体包络时无法做到零越界。
+  - **Sprint 4 增补**：[`coupled_pipeline.py`](../planner/coupled_pipeline.py) 已在软件仿真中联动护栏与等待/绕行决策，并按定位不确定度调整净距后重新选路；未接入 CLI 与网页。
+  - **尚未实现，列为后续项**：滑移代价写入寻路、检滑报警直接触发重规划、Jerk 与 `2×2` 转向同步动力学。实测数据与边界见论证报告第 2.1 与 3.4 节。
+- **完成标准（验收口径）**：核心求解器仍保持 Python 纯标准库零第三方依赖；极速基线模式（$w_b = w_s = 0$）与既有纯 ETA 规划 100% 一致；三方控制器对照、检滑降速及扫描走廊均有可复现的纯软件仿真与量化数据。检滑报警直接触发重规划尚未达成；障碍直接闯入车体包络时无法做到零越界。
 - **建议分工方向**：核心算法方向 + 可视化协同（认领人：`[待认领]`）。
 
 ---
@@ -365,6 +369,7 @@
 - **启动时机 / 状态**：`【已完成 (v0.2)】`
 - **前置依赖**：依赖 `B3`（可先建基础 workflow，随 `B3` 测试合入自动生效）
 - **具体内容与产出路径**：
+  - **Sprint 4 增补**：仓库门禁 [`repo_guard.py`](../scripts/repo_guard.py)（目录、链接、隐私、外链资源、R4.1 校验和）已接入 CI，并新增 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
   - 配合团队习惯的协作流程；添加 GitHub Actions CI 工作流，自动运行单元测试、约束回归与基准冒烟测试；随阶段里程碑同步更新 `README.md` 与 `README.en.md`（保持零死链）。
   - 产出路径：`.github/workflows/ci.yml`、`README.md`、`README.en.md`（对应交付物 `#8`）。
 - **完成标准（验收口径）**：`main` 分支始终处于可运行、测试全绿、GitHub Pages 正常渲染的状态。
@@ -433,7 +438,7 @@
 | **`E3`** | `【现在可立即做】` | 团队定编分工与 2/07 官方报名提交（**最高优先级硬截止**） | `#8` | 队长 + 全员 | 完成官方报名与分工表锁定 |
 | **`E2`** | `【现在可立即做】` | 根目录 OSI 许可证落盘（合规审计已完成，待马总拍板 `MIT` / `Apache-2.0`） | `#8` | 文档/合规 + 马总拍板 | 根目录 `LICENSE` |
 | **`A8`** | `【已完成 (Sprint 3)】` | Corridor-Contracted ALT A\* + 1200–3600 节点晶圆厂基准对比 | `#2`, `#3`, `#5` | 核心算法 | 官方地图实测与主算法定型见 `A7` |
-| **`A9`** | `【已完成 (Sprint 3)】` | 三大特色与硬件物理感知仿真（编队/平衡/护栏 + Phase 2 HOSMC/检滑/校准） | `#3`, `#4`, `#6`, `#7` | 核心算法 + 可视化 | 按论证报告第 2.1 节补齐未实现的联动 |
+| **`A9`** | `【已完成 (Sprint 3)】` | 三大特色与硬件物理感知仿真（编队/平衡/护栏 + Phase 2 HOSMC/检滑/校准） | `#3`, `#4`, `#6`, `#7` | 核心算法 + 可视化 | 联动已由 `coupled_pipeline.py` 起步，见第 4 节；其余后续项见 `A9` 说明 |
 
 ### 2. 已合入 `main` 的 Phase 1 v0.1 任务（`【已完成 (Phase 1 v0.1)】`）
 | 编号 | 任务名称 | 当前进展说明 | 组员可立刻切入点 |
@@ -446,7 +451,7 @@
 | 编号 | 产出 | 后续事项 |
 |---|---|---|
 | **`A5`** | [`heading_astar.py`](../planner/algorithms/heading_astar.py)、[`risk_decision.py`](../planner/risk_decision.py)、[算法扩展说明](design/algorithm-extensions.md) | 原型仅供模块调用，尚未接入 CLI 与网页 |
-| **`B3`** | [`test_edge_cases.py`](../tests/test_edge_cases.py)、[`test_server.py`](../tests/test_server.py)、[`medium_fab.json`](../configs/maps/medium_fab.json) | 195 项单测全部通过；覆盖率尚未测量（验收口径为 ≥ 85%） |
+| **`B3`** | [`test_edge_cases.py`](../tests/test_edge_cases.py)、[`test_server.py`](../tests/test_server.py)、[`medium_fab.json`](../configs/maps/medium_fab.json) | 全量 288 项单测通过；覆盖率尚未测量（验收口径为 ≥ 85%） |
 | **`C2`** | [`simulation/index.html`](../simulation/index.html) 拒因高亮、ETA 对比图与耗时仪表盘 | 收集评委视角反馈 |
 | **`C3`** | [`planner/server.py`](../planner/server.py)、[`web_demo.json`](../configs/maps/web_demo.json)、[`test_web_bridge.py`](../tests/test_web_bridge.py) | 735/735 联调一致已验证；JSON 场景导入/导出与转弯耗时口径待统一 |
 | **`D1`** | [架构与数据流](architecture-and-dataflow.md)、[演示文稿大纲](presentation/outline.md) | 随官方题包更新 |
@@ -454,6 +459,17 @@
 | **`D3`** | [障碍决策分析](reports/obstacle-decision-analysis.md) | 替换为官方清障时间口径 |
 | **`D4`** | [系统说明与局限](reports/system-overview-and-limitations.md)、[说明会提问清单](briefing-questions-2027-02-18.md) | 提问清单需在 2027-02-15 前经全队审阅 |
 | **`E4`** | [`ci.yml`](../.github/workflows/ci.yml)、双语 README | GitHub Actions CI 与 GitHub Pages 双绿已达成，后续随迭代同步 |
+
+### 4. 已完成整合的 Sprint 4 任务（`【已完成 (Sprint 4)】`）
+| 关联任务 | 产出 | 实测与边界 |
+|---|---|---|
+| **`A8`** | [`adaptive.py`](../planner/algorithms/adaptive.py)（`--algo auto`）、[`test_adaptive_planner.py`](../tests/test_adaptive_planner.py) | 热查询首次 P50 相对 A\*：大图 10.36×、中型走廊图 1.93×；密集网格慢 3.05%。冷启动 P50（`auto` / A\*）：大图 33.274 / 1.563 ms，中图 1.451 / 0.372 ms。与 Dijkstra 的 ETA 误差为 0 |
+| **`A9`** | [`coupled_pipeline.py`](../planner/coupled_pipeline.py)、[`test_multi_scenario_e2e.py`](../tests/test_multi_scenario_e2e.py) | 9 项端到端测试通过；仅为合成场景的软件仿真，未接入 CLI 与网页 |
+| **`F2` 软件预研** | [`hil_protocol.py`](../planner/hil_protocol.py)、[`test_hil_protocol.py`](../tests/test_hil_protocol.py) | 软件协议层与故障注入测试，49 项通过；未连接真实硬件，不代表硬件在环验证或安全认证 |
+| **`A5`** | [`geometry_envelope.py`](../planner/geometry_envelope.py)、[`test_geometry_envelope.py`](../tests/test_geometry_envelope.py) | 31 项测试通过；尺寸、质量与重心为占位参数，抗倾覆限速必须与打滑限速取较小值；尚未接入规划器 |
+| **`C2`** | [`simulation/index.html`](../simulation/index.html) 打滑注入与 PID / SMC / HOSMC 波形、[`simulation/dashboard.html`](../simulation/dashboard.html) 进展看板 | 单文件、零外链资源、中英双语 |
+| **`D5` 预备** | [`hardware-aware-closed-loop.md`](reports/hardware-aware-closed-loop.md) 技术白皮书 | 数据以 Sprint 3 基线 `c7d4537` 为准，尚未覆盖 Sprint 4 模块 |
+| **`E4`** | [`repo_guard.py`](../scripts/repo_guard.py)、[`CONTRIBUTING.md`](../CONTRIBUTING.md)、[`ci.yml`](../.github/workflows/ci.yml) | 门禁已接入 CI；命令行冒烟覆盖 5 种算法，含 `auto` |
 
 ---
 
