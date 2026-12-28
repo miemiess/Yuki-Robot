@@ -16,19 +16,27 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Check repository governance
+        run: python scripts/repo_guard.py
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Check CLI help
         run: python -m planner.cli --help
+      - name: Smoke test planner algorithms
+        run: |
+          set -eu
+          for algorithm in astar dijkstra dstar_lite corridor_alt; do
+            python -m planner.cli --robot class_b --start S1 --goal G4 --algo "$algorithm" --json > /dev/null
+          done
       - name: Run benchmarks
-        run: python -m benchmarks.run_all --runs 20
+        run: python -m benchmarks.run_all --runs 20 --export "$RUNNER_TEMP/yuki-benchmark-smoke.csv"
       - name: Check whitespace errors
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
