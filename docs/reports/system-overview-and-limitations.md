@@ -66,7 +66,7 @@
 
 以下全部实测数据直接采自 [`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)（测试环境：**Intel(R) Core(TM) i9-14900HX** / 32 逻辑核，**Windows 11**，**CPython 3.14.7**；命令 `python -m benchmarks.run_all --runs 100 --seed 2027`；纯求解耗时隔离 `perf_counter_ns()`）：
 
-- **单元测试质量**：`python -m unittest discover -s tests -v` **195 / 195 项全部通过**（`main` 为 113 项，其余待合入）（覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
+- **单元测试质量**：`python -m unittest discover -s tests -v` **195 / 195 项全部通过**（覆盖 5 车型 × 420 节点对穷举 Oracle 最优性校验、40 轮随机图测试、D\* Lite 40 轮 × 12 步随机动态变更序列校验及全部 CLI 异常路径）。
 - **核心随机查询纯求解耗时（`N = 100` 次合法查询 + 单次实时障碍封堵）**：
 
 | 地图（规模） | 算法 | Initial P50 / P100 (ms) | Replan P50 / P100 (ms) | Expanded P50（首算 / 重算） | 备注 |

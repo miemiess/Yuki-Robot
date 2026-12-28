@@ -5,7 +5,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已在本地集成分支完成整合与测试，待合入 `main`。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`。
 
 ---
 
@@ -77,7 +77,7 @@ Yuki/
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [现有] 任务拆解（WBS）与角色认领表
-│   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [待合入 main] 总企划与技术路线
+│   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [现有] 总企划与技术路线
 │   ├── 方案企划.md                    # [现有] 原始模块化底盘企划
 │   ├── protocol/README.md            # [现有] 通信接口草案
 │   ├── architecture-and-dataflow.md  # [现有] 架构与数据流说明（交付物 #1）
@@ -87,7 +87,7 @@ Yuki/
 │   │   ├── spatial-constraints-analysis.md     # [现有] 空间约束与最短路被拒案例（交付物 #6）
 │   │   ├── obstacle-decision-analysis.md       # [现有] 等待/绕行分析（交付物 #7）
 │   │   ├── system-overview-and-limitations.md  # [现有] 系统能力与局限（交付物 #8）
-│   │   └── signature-differentiators.md        # [待合入 main] 三大特色论证
+│   │   └── signature-differentiators.md        # [现有] 三大特色论证
 │   ├── briefing-questions-2027-02-18.md  # [现有] 说明会提问清单
 │   └── license-and-compliance-audit.md   # [现有] 许可证与合规审计
 ├── planner/                          # [现有] v0.2 独立 Python 规划核心（交付物 #2、#3、#6、#7）
@@ -100,14 +100,14 @@ Yuki/
 │   ├── algorithms/                   #   dijkstra.py、astar.py、dstar_lite.py、heading_astar.py、corridor_alt.py
 │   ├── decision.py                   #   等待/绕行 ETA 与清障时间评估
 │   ├── risk_decision.py              #   清障时间不确定时的风险加权决策
-│   ├── formation.py、balance_planner.py、corridor_guard.py              #   [待合入 main] 三大特色
-│   └── hosmc_controller.py、hardware_dynamics.py、sensor_fusion.py      #   [待合入 main] 物理仿真
+│   ├── formation.py、balance_planner.py、corridor_guard.py              #   [现有] 三大特色
+│   └── hosmc_controller.py、hardware_dynamics.py、sensor_fusion.py      #   [现有] 物理仿真
 ├── configs/                          # [现有] v0.2 合成地图、占位车型与场景
 │   ├── maps/                         #   sample_fab.json、medium_fab.json、web_demo.json（网页地图）
 │   ├── robot_classes/                #   micron_placeholder.json、web_demo.json（网页车型）
 │   └── scenarios/                    #   最短路被拒、等待/绕行场景
 ├── benchmarks/                       # [现有] v0.1 run_all.py + results/latest.{csv,json,md}（交付物 #3、#5）
-│   └── benchmark_speed_ace.py、signature_metrics.py  # [待合入 main] Corridor-ALT 测速与特色仿真数据
+│   └── benchmark_speed_ace.py、signature_metrics.py  # [现有] Corridor-ALT 测速与特色仿真数据
 ├── tests/                            # [现有] v0.2 单元与场景回归测试（标准库 unittest）
 ├── hardware/                         # [现有] 复用的底盘 CAD（Solo R4.1 DD / R3 DD）与 PCB 评审资料
 ├── firmware/                         # [现有] 复用的早期双板 PlatformIO 参考
@@ -129,7 +129,7 @@ Yuki/
 | **2. 时间加权 A\*** | 基线 2（高效启发式搜索） | 全量重算 | 可采纳的下界启发函数 $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$；展开数少于 Dijkstra 且保持精确最优；v0.1 中位耗时最快。 |
 | **3. D\* Lite（增量）** | 候选 3（增量实时重规划） | 局部增量修复 | 局部巷道封堵时复用先前的搜索树；在 900 节点网格上重规划展开更少（P50 42 对 86），但纯 Python 下墙钟耗时慢于 A\*。 |
 | **4. 连续朝向 A\***（扩展，原型） | 扩展候选（带朝向/转角约束） | 全量重算 | [`heading_astar.py`](planner/algorithms/heading_astar.py) 以巷道航向为状态，并把原地转弯时间计入 ETA；连续航向与最小转弯半径尚未实现。只能通过模块调用，不参与下方对比，见[算法扩展说明](docs/design/algorithm-extensions.md)。 |
-| **5. Corridor-ALT A\***（扩展，待合入 main） | 大图加速候选 | 复用离线索引后重新搜索 | 精确最优；长巷道大图上明显快于 A\*，小图上较慢。用 `--algo corridor_alt` 调用，不参与下方对比，见第 3.5 节。 |
+| **5. Corridor-ALT A\***（扩展） | 大图加速候选 | 复用离线索引后重新搜索 | 精确最优；长巷道大图上明显快于 A\*，小图上较慢。用 `--algo corridor_alt` 调用，不参与下方对比，见第 3.5 节。 |
 
 **v0.1 实测结论**（纯 Python 标准库，合成地图 + 占位车型）：
 
@@ -230,7 +230,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - P100 为单次观测最大值，受系统抖动影响，每次运行都会变化。
 - 网页演示显示的是浏览器内或本地 Python 核心的单次求解耗时，与本表无关。
 
-### 3.5 Corridor-ALT A\* 大图加速（已本地整合，待合入 main）
+### 3.5 Corridor-ALT A\* 大图加速（已合入 main）
 
 [`corridor_alt.py`](planner/algorithms/corridor_alt.py) 把无分叉的长巷道收缩成一条边，合并转向选择相同的状态，再用 ALT 地标下界引导 A\*。结果仍为精确最优：基准中的每次查询都与 Dijkstra 比对（误差 < 1e-9 s），路线逐条通过约束复检。封堵只会增大真实行驶时间，因此重规划时无需重算地标表。
 
@@ -247,7 +247,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - **不计入求解耗时**：每张图、每个车型需要离线构建一次走廊索引（`fab_3600` 为 39.2 ms），另需构建共享约束图（同图 2.2 s）。
 - 每图 100 次查询，每次重复 3 遍，随机种子 2027，测试平台同第 3.4 节。计时口径与第 3.4 节的脚本不同，两表数字不要混用。完整 P50 / P95 / P100：[`speed_ace.md`](benchmarks/results/speed_ace.md)。
 
-### 3.6 三大特色与物理感知仿真（已本地整合，待合入 main）
+### 3.6 三大特色与物理感知仿真（已合入 main）
 
 以下模块是独立的纯软件仿真，**没有接入 CLI、本地接口或默认求解流程**，也不影响 A/B/C 三类车型的结果。载荷、摩擦系数、传感器噪声和车体参数均为合成假设，未经实机标定。
 

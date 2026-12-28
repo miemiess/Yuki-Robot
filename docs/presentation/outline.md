@@ -4,7 +4,7 @@
 > **演示语言**：英文主讲与英文幻灯片（本骨架提供每页英文 Slide Title + 中文要点说明，便于队内协同与 2/18 Briefing 后快速定稿）<br>
 > **基准时长编排**：按常见 **10 分钟展示（含 Live Demo）+ 5 分钟评委 Q&A** 编排，文末附 **7 分钟压缩版** 与 **12 分钟扩展版** 弹性调整方案（2/18 Briefing 确认官方时长后按需套用）<br>
 > **核心差异化支撑**：三大核心特色完整数学建模、正交架构证明与评委 Q&A 详见 [`docs/reports/signature-differentiators.md`](../reports/signature-differentiators.md)<br>
-> **数据时效声明**：本骨架当前引用的所有地图、3 类车型与实测耗时均来自仓库 Phase 1 v0.1 合成基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)），**2027-02-18 Micron Briefing 后须统一替换为官方题包正式实测数据（WBS `B5` / `D5`）**；三大特色与 Corridor-ALT 已在本地整合并实测，待合入 `main`；数据来自合成地图与软件仿真，见 [`speed_ace.md`](../../benchmarks/results/speed_ace.md) 与 `python -m benchmarks.signature_metrics`。
+> **数据时效声明**：本骨架当前引用的所有地图、3 类车型与实测耗时均来自仓库 Phase 1 v0.1 合成基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md)），**2027-02-18 Micron Briefing 后须统一替换为官方题包正式实测数据（WBS `B5` / `D5`）**；三大特色与 Corridor-ALT 已实测并合入 `main`；数据来自合成地图与软件仿真，见 [`speed_ace.md`](../../benchmarks/results/speed_ace.md) 与 `python -m benchmarks.signature_metrics`。
 
 ---
 
@@ -80,7 +80,7 @@
     - `sample_fab`（21 节点 / 32 边）：A\* 首算 P50 `0.011 ms` / P100 `0.080 ms`，重算 P50 `0.016 ms` / P100 `0.055 ms`；
     - `synthetic_grid_30x30`（900 节点 / 1740 边）：A\* 首算 P50 `0.406 ms` / P100 `4.710 ms`，重算 P50 `0.130 ms` / P100 `4.481 ms`（较 Dijkstra 首算 `1.142 ms` 提速 **2.8×**，重算 `0.426 ms` 提速 **3.3×**）；
     - **严谨工程洞察**：900 节点图重规划中 D\* Lite 展开状态数最少（P50 **42** vs A\* **86** vs Dijkstra **502**），但纯 Python 下队列/字典常数开销使墙钟（`0.289 ms`）仍高于 A\*（`0.130 ms`）；故 v0.1 默认 **A\***，待 2/18 官方大图实测再定型（WBS `A7`）。
-    - **Corridor-ALT A\***（可选算法，待合入 `main`）：结果与 Dijkstra 一致；长巷道合成大图 `fab_3600` 上首算 / 重算 P50 为 A\* 的 **7.1× / 5.4×**。**必须同时说明**：小图不领先，首算 P50 在 `sample_fab` 仅 0.42–0.46×，在 `medium_fab` 为 0.76–0.85×；大图为适合该算法的合成占位图，不代表官方布局。
+    - **Corridor-ALT A\***（可选算法）：结果与 Dijkstra 一致；长巷道合成大图 `fab_3600` 上首算 / 重算 P50 为 A\* 的 **7.1× / 5.4×**。**必须同时说明**：小图不领先，首算 P50 在 `sample_fab` 仅 0.42–0.46×，在 `medium_fab` 为 0.76–0.85×；大图为适合该算法的合成占位图，不代表官方布局。
   - **特色二：算法加权「小车托盘绝对平衡」（Absolute Tray Balance）**：
     - 给出统一目标函数 $J = w_t T_{\text{travel}} + w_b J_{\text{balance}}$，拆解 $J_{\text{balance}}$ 四大物理项：横向加速度 $a_{\text{lat}}$、等效托盘倾角 $\phi_{\text{tilt}} = \arctan(a_{\text{lat}}/g)$、纵向 Accel/Jerk 冲击、以及多车联体同步平整度；
     - **显式 Pareto 双模式**：**极速模式（$w_b = 0$，时间最优，含加减速）** vs **绝对平衡模式（$w_b > 0$，晶圆防滑移优先）**；
@@ -140,7 +140,7 @@
 - **中文核心要点**：
   - 3 条 Takeaway 精准呼应美光三大评审维度 + 三大差异化特色：
     1. **Baseline-First & Sound**：100% 合规覆盖 Micron `Class A / B / C`，入边朝向状态图 + 精确转角扫掠与拒收解释 + 量化 ETA `Wait-vs-Detour`；
-    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），195 项测试全绿（本地），三算法同图一致性与计时严格隔离；
+    2. **Fast & Verified**：纯求解毫秒级响应（900 节点图 A\* `0.406 ms` / `0.130 ms`），195 项测试全绿，三算法同图一致性与计时严格隔离；
     3. **Distinctive & Fab-Ready**：三大正交特色——**多车联动编队**、**托盘绝对平衡加权**、**扫描视距预期走廊硬护栏**——零外部依赖离线即跑，2/18 后经适配器一周内无损切换官方题包。
   - 屏幕底部保留“随时欢迎评委现场指定新起终点、注入新障碍或切换平衡/走廊模式”的互动邀请。
 - **建议视觉元素 / 图表来源**：核心交付物 `#1`–`#8` 全绿勾选总览条 + 三大特色图标条 + 离线演示快捷入口提示。

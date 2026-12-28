@@ -2,7 +2,7 @@
 
 > **适用赛道**：NAISC 2027 · Local Track 03（Micron Technology 美光赛道）<br>
 > **对应官方交付物**：横跨 Deliverable `#1`–`#8`（在 100% 满足美光官方 3 类固定车型必测基线之上构建差异化技术护城河）<br>
-> **文档基线**：基于仓库 Phase 1 v0.1 / v0.2 已验证软件基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md) · [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md)）编写；**基线数据引用实测文件，特色模块数据来自 `python -m benchmarks.signature_metrics` 与 [`test_signature_features.py`](../../tests/test_signature_features.py)；全部为合成场景的软件仿真**。代码已在本地集成分支整合，待合入 `main`。<br>
+> **文档基线**：基于仓库 Phase 1 v0.1 / v0.2 已验证软件基线（[`benchmarks/results/latest.md`](../../benchmarks/results/latest.md) · [`docs/architecture-and-dataflow.md`](../architecture-and-dataflow.md)）编写；**基线数据引用实测文件，特色模块数据来自 `python -m benchmarks.signature_metrics` 与 [`test_signature_features.py`](../../tests/test_signature_features.py)；全部为合成场景的软件仿真**。代码已合入 `main`。<br>
 > **关联文档**：[项目主页](../../README.md) · [系统架构与数据流](../architecture-and-dataflow.md) · [决赛英文 Pitch Deck 骨架](../presentation/outline.md) · [空间约束分析](spatial-constraints-analysis.md) · [障碍决策分析](obstacle-decision-analysis.md) · [系统能力与局限](system-overview-and-limitations.md) · [航向与风险决策原型](../design/algorithm-extensions.md)
 
 ---

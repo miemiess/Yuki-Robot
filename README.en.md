@@ -5,7 +5,7 @@
 > **NAISC 2027 · Local Track 03 (Micron Technology)**
 
 **Team**: `LUCA` · `ZOEY` · `YUCHEN` · `AIKO` (3–5 members; role split near the end of this document)<br>
-**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are integrated and tested on a local integration branch, pending merge to `main`.
+**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`.
 
 ---
 
@@ -77,7 +77,7 @@ Yuki/
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
-│   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [Pending merge] Master plan & technical roadmap
+│   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [Existing] Master plan & technical roadmap
 │   ├── 方案企划.md                    # [Existing] Original modular chassis proposal
 │   ├── protocol/README.md            # [Existing] Draft communication interface
 │   ├── architecture-and-dataflow.md  # [Existing] Architecture & dataflow (Deliverable #1)
@@ -87,7 +87,7 @@ Yuki/
 │   │   ├── spatial-constraints-analysis.md     # [Existing] Spatial constraints & rejected shortest paths (Deliverable #6)
 │   │   ├── obstacle-decision-analysis.md       # [Existing] Wait-vs-Detour analysis (Deliverable #7)
 │   │   ├── system-overview-and-limitations.md  # [Existing] Capabilities & limitations (Deliverable #8)
-│   │   └── signature-differentiators.md        # [Pending merge] Signature features report
+│   │   └── signature-differentiators.md        # [Existing] Signature features report
 │   ├── briefing-questions-2027-02-18.md  # [Existing] Questions for the briefing
 │   └── license-and-compliance-audit.md   # [Existing] License & compliance audit
 ├── planner/                          # [Existing] v0.2 standalone Python core planner (Deliverables #2, #3, #6, #7)
@@ -100,14 +100,14 @@ Yuki/
 │   ├── algorithms/                   #   dijkstra.py, astar.py, dstar_lite.py, heading_astar.py, corridor_alt.py
 │   ├── decision.py                   #   Wait-vs-Detour ETA & clearing-time evaluator
 │   ├── risk_decision.py              #   Risk-weighted decision for uncertain clearing times
-│   ├── formation.py, balance_planner.py, corridor_guard.py              #   [Pending merge] Signature features
-│   └── hosmc_controller.py, hardware_dynamics.py, sensor_fusion.py      #   [Pending merge] Physics simulation
+│   ├── formation.py, balance_planner.py, corridor_guard.py              #   [Existing] Signature features
+│   └── hosmc_controller.py, hardware_dynamics.py, sensor_fusion.py      #   [Existing] Physics simulation
 ├── configs/                          # [Existing] v0.2 synthetic maps, placeholder robot classes & scenarios
 │   ├── maps/                         #   sample_fab.json, medium_fab.json, web_demo.json (web demo map)
 │   ├── robot_classes/                #   micron_placeholder.json, web_demo.json (web demo robots)
 │   └── scenarios/                    #   Rejected shortest path & Wait-vs-Detour scenarios
 ├── benchmarks/                       # [Existing] v0.1 run_all.py + results/latest.{csv,json,md} (Deliverables #3, #5)
-│   └── benchmark_speed_ace.py, signature_metrics.py  # [Pending merge] Corridor-ALT speed & feature simulation data
+│   └── benchmark_speed_ace.py, signature_metrics.py  # [Existing] Corridor-ALT speed & feature simulation data
 ├── tests/                            # [Existing] v0.2 unit & scenario regression tests (standard-library unittest)
 ├── hardware/                         # [Existing] Reused base chassis CAD (Solo R4.1 DD / R3 DD) & PCB reviews
 ├── firmware/                         # [Existing] Reused early dual-board PlatformIO reference
@@ -129,7 +129,7 @@ All candidate planners operate on the **exact same graph / grid representation, 
 | **2. Time-Weighted A\*** | Baseline 2 (efficient heuristic search) | Full recomputation | Admissible lower-bound heuristic $h(n) = \frac{d_{\text{euclid}}(n, g)}{v_{\max}}$; fewer expansions than Dijkstra with exact optimality preserved; fastest median time in v0.1. |
 | **3. D\* Lite (Incremental)** | Candidate 3 (incremental real-time replanning) | Incremental local repair | Reuses the prior search tree when local aisle blockages appear; fewer replanning expansions on the 900-node grid (P50 42 vs 86), but slower than A\* in wall-clock time in pure Python. |
 | **4. Continuous-Heading A\*** *(extension, prototype)* | Extended candidate (heading / turning-angle constraints) | Full recompute | [`heading_astar.py`](planner/algorithms/heading_astar.py) uses the aisle heading as state and adds in-place turning time to the ETA; continuous headings and minimum turning radius are not implemented. It is available as a module only and is not part of the comparison below; see [Algorithm extensions (Chinese)](docs/design/algorithm-extensions.md). |
-| **5. Corridor-ALT A\*** *(extension, pending merge to main)* | Speed candidate for large maps | New search on a reused offline index | Exactly optimal; clearly faster than A\* on large maps with long aisles, slower on small ones. Run it with `--algo corridor_alt`; it is not part of the comparison below, see Section 3.5. |
+| **5. Corridor-ALT A\*** *(extension)* | Speed candidate for large maps | New search on a reused offline index | Exactly optimal; clearly faster than A\* on large maps with long aisles, slower on small ones. Run it with `--algo corridor_alt`; it is not part of the comparison below, see Section 3.5. |
 
 **What v0.1 measured** (pure Python standard library, synthetic maps and placeholder robot classes):
 
@@ -230,7 +230,7 @@ To support a transparent live speed assessment:
 - P100 is a single observed maximum and changes from run to run with system jitter.
 - The web demo shows single solve times from the browser or the local Python core; those are separate from this table.
 
-### 3.5 Corridor-ALT A\* on Large Maps (integrated locally, pending merge to main)
+### 3.5 Corridor-ALT A\* on Large Maps (merged into main)
 
 [`corridor_alt.py`](planner/algorithms/corridor_alt.py) contracts long aisles without branches into single edges, merges states that have the same legal turns, and guides A\* with ALT landmark bounds. Results stay exactly optimal: every benchmark query is compared with Dijkstra (error < 1e-9 s) and every route passes the constraint check again. A blockage can only increase true travel times, so replanning never recomputes the landmark tables.
 
@@ -247,7 +247,7 @@ To support a transparent live speed assessment:
 - **Not included in solve time**: the corridor index is built offline once per map and robot class (39.2 ms on `fab_3600`), on top of the shared constraint graph (2.2 s on the same map).
 - 100 queries per map, 3 repeats each, seed 2027, same test rig as Section 3.4. The timing method differs from the Section 3.4 script, so do not mix numbers from the two tables. Full P50 / P95 / P100: [`speed_ace.md`](benchmarks/results/speed_ace.md).
 
-### 3.6 Signature Features & Physics-Aware Simulation (integrated locally, pending merge to main)
+### 3.6 Signature Features & Physics-Aware Simulation (merged into main)
 
 These modules are standalone software simulations. They are **not connected to the CLI, the local API or the default solvers**, and do not affect Class A/B/C results. Loads, friction, sensor noise and chassis parameters are synthetic assumptions, not calibrated on hardware.
 
