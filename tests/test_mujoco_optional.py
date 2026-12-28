@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from planner.hosmc_controller import TrayController
+from simulation.mujoco import planner_bridge as bridge
 from simulation.mujoco import run_physics_eval as evaluation
 from simulation.mujoco.policy import INITIAL_WEIGHTS
 from simulation.mujoco.trajectory import Pose, State, export_trajectory
@@ -267,6 +268,150 @@ class TestRealMuJoCo(unittest.TestCase):
                 self.assertAlmostEqual(math.hypot(*frame[body]["quaternion_wxyz"]), 1.0, places=13)
         self.assertFalse(frames[155]["obstacle"]["released"])
         self.assertTrue(frames[156]["obstacle"]["released"])
+
+
+class TestPlannerLoopContracts(unittest.TestCase):
+    def test_offline_cli_and_optional_dependency(self):
+        code = ("from simulation.mujoco import planner_bridge as bridge; "
+                "assert not bridge.mujoco_available(); bridge.main(['--help'])")
+        proc = subprocess.run([sys.executable, "-S", "-B", "-c", code], cwd=bridge.ROOT,
+                              capture_output=True, text=True, check=True)
+        self.assertIn("--train-iterations", proc.stdout)
+        self.assertIn("--output", proc.stdout)
+
+    def test_real_map_units_auto_routes_and_break_even(self):
+        graph = bridge.make_graph()
+        follower = bridge.RouteFollower(graph)
+        original = follower.initial.path
+        self.assertEqual(original, ("A1", "A2", "A3", "A4"))
+        self.assertEqual(follower.initial.distance_m, 24.0)
+        self.assertEqual(bridge.world_xy(graph, "A1"), (0.0, 0.0))
+        self.assertEqual(bridge.world_xy(graph, "P2"), (16.0, -4.0))
+        self.assertEqual(bridge.scene_metadata(graph)["map"]["units"]["length"], "m")
+        short = bridge.evaluate_closure(graph, "A1", 2)
+        long = bridge.evaluate_closure(graph, "A1", 45)
+        self.assertEqual(short.action, "WAIT")
+        self.assertEqual(short.route.path, original[1:])
+        self.assertLess(short.t_wait_s, short.t_detour_s)
+        self.assertEqual(long.action, "DETOUR")
+        self.assertGreater(long.t_wait_s, long.t_detour_s)
+        self.assertEqual(long.route.path, ("A2", "P1", "P2", "A3", "A4"))
+        self.assertEqual(graph.blocked_edges(), set())
+        previous = "A1"
+        for a, b in zip(long.route.path, long.route.path[1:]):
+            self.assertFalse(graph.validator.check_edge(graph.map.edge_between(a, b)))
+            self.assertFalse(graph.validator.check_turn(previous, a, b))
+            previous = a
+
+    def test_replay_validates_clock_and_event_order_without_engine(self):
+        result = export_trajectory([fixture_state(i) for i in range(31)], "PID", 41)
+        result.update({"schema": "yuki.mujoco.planner-loop.v1", "events": [{"time_s": 0.02}]})
+        bridge.validate_replay(result)
+        result["events"].append({"time_s": 0.01})
+        with self.assertRaisesRegex(ValueError, "event outside"):
+            bridge.validate_replay(result)
+        result["events"].pop()
+        result["frames"][2]["time_s"] += 0.00003
+        with self.assertRaisesRegex(ValueError, "nonuniform"):
+            bridge.validate_replay(result)
+
+
+@unittest.skipUnless(evaluation.mujoco_available(), "optional official MuJoCo package is absent")
+class TestPlannerLoopMuJoCo(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.long = bridge.run_episode("HOSMC", 41, record=True)
+        cls.short = bridge.run_episode("HOSMC", 41, clearing_s=2.0, record=True)
+
+    def test_wheel_contact_spatial_bounds_and_dry_wet_dry(self):
+        metrics = self.long.metrics
+        for side, floor in metrics["wheel_floor_contacts"].items():
+            with self.subTest(side=side):
+                dry_west, wet, dry_east = (floor[name] for name in ("dry_west", "wet_epoxy", "dry_east"))
+                self.assertEqual(dry_west["mu"], [0.65, 0.65])
+                self.assertEqual(dry_east["mu"], [0.65, 0.65])
+                self.assertEqual(wet["mu"], [0.25, 0.25])
+                self.assertGreater(wet["first_normal_force_n"], 1.0)
+                self.assertGreaterEqual(wet["position_min_m"][0], 3.0 - 1e-4)
+                self.assertLessEqual(wet["position_max_m"][0], 6.4 + 1e-4)
+                self.assertLess(max(abs(wet[key][1]) for key in ("position_min_m", "position_max_m")), 0.64)
+                self.assertLessEqual(dry_west["last_time_s"], wet["first_time_s"])
+                self.assertLessEqual(wet["last_time_s"], dry_east["first_time_s"])
+
+    def test_same_time_per_wheel_friction_depends_on_contact_position(self):
+        plant = bridge.Plant(bridge.Domain())
+        base = plant.model.joint("base_free").qposadr.item()
+        # Static fixture near the patch's *lateral* boundary. Left and right
+        # tires load different tiles while their sim clocks are identical.
+        plant.data.qpos[base:base + 2] = (4.5, 0.64)
+        measured = bridge.Measurements(plant)
+        for i in range(45):
+            plant.begin()
+            plant.advance((0, 0, 0), False, 0)
+            measured.solved_contacts(i / bridge.PHYSICS_HZ)
+        left, right = (measured.wheel_contacts[side] for side in ("left", "right"))
+        self.assertEqual(set(left), {"dry_north"})
+        self.assertEqual(set(right), {"wet_epoxy"})
+        self.assertEqual(left["dry_north"]["mu"], [0.65, 0.65])
+        self.assertEqual(right["wet_epoxy"]["mu"], [0.25, 0.25])
+
+    def test_gate_has_real_collision_response(self):
+        plant = bridge.Plant(bridge.Domain())
+        base = plant.model.joint("base_free").qposadr.item()
+        plant.data.qpos[base] = 12.0  # Stationary fixture under the gate's sweep.
+        measured = bridge.Measurements(plant)
+        for i in range(600):
+            plant.begin()
+            plant.advance((0, 0, 0), True, 0)
+            measured.solved_contacts(i / bridge.PHYSICS_HZ)
+        self.assertGreater(measured.obstacle_contacts, 0)
+        self.assertGreater(measured.obstacle_impulse_ns, 1.0)
+        self.assertLess(plant.data.xpos[plant.base, 1], -0.05)
+
+    def test_ppo_updates_from_stage15_physics_rollouts(self):
+        seeds = (1000, 1001)
+        self.assertTrue(set(seeds).isdisjoint(bridge.SEEDS))
+        self.assertNotEqual(*(bridge.training_domain(seed) for seed in seeds))
+        episodes = [bridge.run_episode("PPO", seed, explore=True, horizon_s=5.0).transitions for seed in seeds]
+        self.assertTrue(all(len(episode) == 500 for episode in episodes))
+        updated = bridge.ppo_update(INITIAL_WEIGHTS, episodes)
+        self.assertNotEqual(updated, INITIAL_WEIGHTS)
+        self.assertTrue(all(math.isfinite(weight) for weight in updated))
+
+    def test_closed_loop_detours_and_waits_with_clearance(self):
+        for episode, expected in ((self.long, "DETOUR"), (self.short, "WAIT")):
+            with self.subTest(expected=expected):
+                report = episode.metrics
+                deployment, blocked, replanned, *after = report["events"]
+                self.assertLess(deployment["time_s"], blocked["time_s"])
+                self.assertLess(blocked["time_s"], replanned["time_s"])
+                self.assertEqual(replanned["blocked_edge_indices"], [2])
+                self.assertEqual(replanned["action"], expected)
+                self.assertEqual(tuple(v["node"] for v in report["visits"]),
+                                 ("A1", *replanned["selected"]["nodes"]))
+                self.assertLess(report["goal_error_m"], 0.065)
+                self.assertLess(report["cross_track_max_m"], 0.4)
+                self.assertGreater(report["min_obstacle_clearance_m"], 0.4)
+                self.assertGreater(report["min_wall_clearance_m"], 0.6)
+                self.assertEqual(report["obstacle_contact_count"], 0)
+                self.assertEqual(report["wall_contact_count"], 0)
+                if expected == "WAIT":
+                    self.assertEqual(after[0]["kind"], "reopened")
+                    self.assertGreater(after[0]["time_s"] - replanned["time_s"], 2.0)
+                    self.assertLess(report["wait_displacement_m"], 0.05)
+                else:
+                    self.assertFalse(after)
+                    self.assertGreater(report["min_obstacle_clearance_m"], 3.0)
+
+    def test_real_replay_has_continuous_pose_wheels_and_gate(self):
+        frames = self.long.trajectory["frames"]
+        bridge.validate_replay(json.loads(json.dumps(self.long.trajectory, allow_nan=False)))
+        self.assertEqual(len(frames), math.floor(self.long.metrics["end_time_s"] * 60) + 1)
+        for a, b in zip(frames, frames[1:]):
+            self.assertLess(math.dist(a["chassis"]["position_m"], b["chassis"]["position_m"]), 0.04)
+            self.assertLess(math.dist(a["obstacle"]["position_m"], b["obstacle"]["position_m"]), 0.04)
+        self.assertLess(frames[-1]["obstacle"]["position_m"][1], 0.01)
+        self.assertGreater(frames[-1]["wheel_angles_rad"]["left"], 200)
 
 
 if __name__ == "__main__":

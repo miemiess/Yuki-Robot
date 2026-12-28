@@ -1,0 +1,36 @@
+<mujoco model="fab_planner_loop">
+  <!-- Nominal SI dimensions. The bridge inserts the unchanged stage-one chassis assembly. -->
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"
+          cone="elliptic" iterations="35"/>
+  <worldbody>
+    <!-- Coplanar, non-overlapping floor tops. Floor priority overrides tire friction. -->
+    <geom name="dry_west" type="box" pos="-0.5 -1.5 -0.10" size="3.5 5.5 0.10"
+          priority="2" friction="0.65 0.005 0.0001"/>
+    <geom name="dry_east" type="box" pos="17.2 -1.5 -0.10" size="10.8 5.5 0.10"
+          priority="2" friction="0.65 0.005 0.0001"/>
+    <geom name="dry_north" type="box" pos="4.7 2.32 -0.10" size="1.7 1.68 0.10"
+          priority="2" friction="0.65 0.005 0.0001"/>
+    <geom name="dry_south" type="box" pos="4.7 -3.82 -0.10" size="1.7 3.18 0.10"
+          priority="2" friction="0.65 0.005 0.0001"/>
+    <geom name="wet_epoxy" type="box" pos="4.7 0 -0.10" size="1.7 0.64 0.10"
+          priority="2" friction="0.25 0.005 0.0001"/>
+    <!-- Physical barriers of the south trunk and service bypass excerpt. -->
+    <geom name="wall_north" type="box" pos="12 1.84 0.64" size="16 0.14 0.64"/>
+    <geom name="wall_south_west" type="box" pos="1.45 -1.84 0.64" size="5.45 0.14 0.64"/>
+    <geom name="wall_south_east" type="box" pos="22.55 -1.84 0.64" size="5.45 0.14 0.64"/>
+    <geom name="wall_island" type="box" pos="12 -2.33 0.64" size="2.9 0.63 0.64"/>
+    <geom name="wall_bypass" type="box" pos="12 -5.24 0.64" size="5.1 0.14 0.64"/>
+    <geom name="wall_bypass_west" type="box" pos="6.76 -3.62 0.64" size="0.14 1.62 0.64"/>
+    <geom name="wall_bypass_east" type="box" pos="17.24 -3.62 0.64" size="0.14 1.62 0.64"/>
+    <body name="aisle_obstacle" pos="12 1.18 0.42">
+      <joint name="obstacle_slide" type="slide" axis="0 -1 0" range="0 1.18" damping="12"/>
+      <inertial pos="0 0 0" mass="9" diaginertia="0.75 0.65 0.46"/>
+      <geom name="obstacle_shell" type="box" size="0.20 0.43 0.42"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="obstacle_drive" joint="obstacle_slide" kp="110" kv="35"
+              ctrlrange="0 1.18" forcerange="-85 85"/>
+  </actuator>
+</mujoco>
