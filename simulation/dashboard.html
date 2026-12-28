@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUKI · 雪境项目进展看板 | NAISC 2027 Micron Track 03</title>
+<link rel="icon" type="image/svg+xml" href="./assets/yuki-logo-mark.svg">
+<style>
+  /* Scoped Snow-White ("Yuki") design system — never overrides host :root tokens */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #f6f9fc);
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .yuki-snow-stage {
+    --snow-bg: #fafdff;
+    --snow-surface: rgba(255, 255, 255, 0.84);
+    --snow-surface-solid: #ffffff;
+    --snow-frost: rgba(240, 247, 255, 0.72);
+    --snow-border: rgba(148, 179, 212, 0.28);
+    --snow-border-strong: rgba(56, 139, 212, 0.36);
+    --snow-ink: #0f172a;
+    --snow-ink-2: #334155;
+    --snow-muted: #64748b;
+    --snow-ice: #0284c7;
+    --snow-ice-soft: #e0f2fe;
+    --snow-ice-glow: rgba(14, 165, 233, 0.16);
+    --snow-pine: #059669;
+    --snow-pine-soft: #d1fae5;
+    --snow-amber: #b45309;
+    --snow-amber-soft: #fef3c7;
+    --snow-slate: #475569;
+    --snow-radius-lg: 18px;
+    --snow-radius-md: 12px;
+    --snow-radius-sm: 8px;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background:
+      radial-gradient(900px 420px at 8% -10%, rgba(186, 230, 253, 0.45), transparent 62%),
+      radial-gradient(760px 380px at 94% 4%, rgba(224, 242, 254, 0.58), transparent 58%),
+      linear-gradient(180deg, #ffffff 0%, #f5f9fe 52%, #edf4fb 100%);
+    border: 1px solid var(--snow-border);
+    color: var(--snow-ink);
+    padding: 24px 22px 22px;
+  }
+
+  #snowCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .yuki-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Entrance choreography */
+  .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: snowRise 0.65s var(--ease-spring) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes snowRise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Top Header */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--snow-border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .crystal-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #ffffff 0%, #e0f2fe 100%);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 8px 20px -8px rgba(2, 132, 199, 0.25), inset 0 1px 0 #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .crystal-mark svg {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--snow-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--snow-muted);
+  }
+  .pill-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--snow-pine-soft);
+    color: #047857;
+    letter-spacing: 0.01em;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: pulseRing 2.2s infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .frost-btn {
+    appearance: none;
+    border: 1px solid var(--snow-border);
+    background: var(--snow-surface);
+    backdrop-filter: blur(10px);
+    color: var(--snow-ink-2);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+  }
+  .frost-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--snow-border-strong);
+    background: #ffffff;
+  }
+  .frost-btn.active {
+    background: var(--snow-ice-soft);
+    border-color: rgba(2, 132, 199, 0.4);
+    color: var(--snow-ice);
+  }
+
+  /* Unified Glacial Telemetry Strip (avoids over-cardification) */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    background: var(--snow-surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--snow-border);
+    border-radius: var(--snow-radius-lg);
+    box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
+    overflow: hidden;
+  }
+  .metric-cell {
+    padding: 15px 16px;
+    position: relative;
+    transition: background 0.25s ease;
+  }
+  .metric-cell + .metric-cell {
+    border-left: 1px solid rgba(148, 179, 212, 0.22);
+  }
+  .metric-cell:hover {
+    background: rgba(240, 249, 255, 0.65);
+  }
+  .metric-k {
+    font-size: 11.5px;
+    color: var(--snow-muted);
+    font-weight: 500;
+  }
+  .metric-v {
+    margin: 4px 0 2px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--snow-ink);
+  }
+  .metric-v.ice { color: var(--snow-ice); }
+  .metric-v.pine { color: var(--snow-pine); }
+  .metric-sub {
+    font-size: 11.5px;
+    color: var(--snow-muted);
+  }
+
+  /* Spring Segmented Navigation */
+  .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tabs {
+    position: relative;
+    display: inline-flex;
+    background: rgba(226, 238, 250, 0.65);
+    border: 1px solid var(--snow-border);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab-btn {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--snow-ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.25s var(--ease-spring), box-shadow 0.25s ease;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--snow-ice);
+    box-shadow: 0 3px 10px -3px rgba(2, 132, 199, 0.22);
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .f-pill {
+    appearance: none;
+    border: 1px solid var(--snow-border);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--snow-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+  }
+  .f-pill:hover { color: var(--snow-ink); border-color: var(--snow-border-strong); }
+  .f-pill.active {
+    background: var(--snow-ink);
+    color: #ffffff;
+    border-color: var(--snow-ink);
+  }
+
+  /* View Panels */
+  .view { display: none; }
+  .view.active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: viewFade 0.35s var(--ease-spring);
+  }
+  @keyframes viewFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Progress Bar Banner */
+  .frost-panel {
+    background: var(--snow-surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--snow-border);
+    border-radius: var(--snow-radius-lg);
+    padding: 16px 18px;
+    box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--snow-ink);
+  }
+  .panel-head .meta {
+    font-size: 12px;
+    color: var(--snow-muted);
+  }
+
+  /* Streamlined Track List */
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid rgba(148, 179, 212, 0.22);
+  }
+  .track-row {
+    display: grid;
+    grid-template-columns: 128px 1fr 128px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 8px;
+    border-bottom: 1px solid rgba(148, 179, 212, 0.18);
+    transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+    cursor: pointer;
+  }
+  .track-row:hover {
+    background: rgba(224, 242, 254, 0.36);
+    border-radius: 8px;
+  }
+  .track-row:focus-visible { outline: 2px solid var(--snow-ice); outline-offset: -2px; border-radius: 8px; }
+  .track-row:last-child { border-bottom: none; }
+  .owner-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--snow-ink-2);
+  }
+  .avatar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .av-done { background: #10b981; }
+  .av-run { background: #0284c7; animation: pulseRing 2s infinite; }
+  .av-wait { background: #94a3b8; }
+
+  .track-main .t-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--snow-ink);
+  }
+  .track-main .t-desc {
+    font-size: 11.8px;
+    color: var(--snow-muted);
+    margin-top: 2px;
+  }
+  .track-detail {
+    display: none;
+    grid-column: 1 / -1;
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(241, 247, 253, 0.9);
+    border: 1px solid rgba(148, 179, 212, 0.25);
+    font-size: 11.8px;
+    color: var(--snow-ink-2);
+  }
+  .track-row.open .track-detail { display: block; animation: viewFade 0.25s var(--ease-spring); }
+
+  .status-chip {
+    justify-self: end;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .st-done { background: var(--snow-pine-soft); color: #047857; }
+  .st-run { background: var(--snow-ice-soft); color: #0369a1; }
+  .st-wait { background: #f1f5f9; color: #475569; }
+
+  /* Benchmark Interactive Bars */
+  .map-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .bench-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .bench-col h3 {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--snow-ink-2);
+  }
+  .b-item {
+    display: grid;
+    grid-template-columns: 88px 1fr 74px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 12px;
+  }
+  .b-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--snow-ink-2);
+  }
+  .b-track {
+    height: 15px;
+    background: rgba(226, 232, 240, 0.72);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .b-fill {
+    height: 100%;
+    border-radius: 5px;
+    width: 0;
+    transition: width 0.65s var(--ease-spring);
+  }
+  .b-fill.ace { background: linear-gradient(90deg, #0ea5e9, #0284c7); }
+  .b-fill.base { background: linear-gradient(90deg, #94a3b8, #64748b); }
+  .b-fill.slow { background: linear-gradient(90deg, #cbd5e1, #94a3b8); }
+  .b-val {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .honest-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(240, 249, 255, 0.85);
+    border-left: 3px solid var(--snow-ice);
+    font-size: 11.8px;
+    color: var(--snow-ink-2);
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgba(148, 179, 212, 0.22); }
+  th:first-child { text-align: left; }
+  thead th { color: var(--snow-muted); font-weight: 600; }
+  tbody th { font-weight: 600; color: var(--snow-ink-2); }
+
+  /* Timeline Milestones */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .mile {
+    padding: 13px 14px;
+    border-radius: var(--snow-radius-md);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--snow-border);
+    transition: transform 0.25s var(--ease-spring), border-color 0.2s ease;
+  }
+  .mile:hover { transform: translateY(-2px); border-color: var(--snow-border-strong); }
+  .mile.current {
+    background: linear-gradient(160deg, #ffffff 0%, #eff8ff 100%);
+    border-color: rgba(2, 132, 199, 0.45);
+  }
+  .mile-date {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--snow-ice);
+  }
+  .mile-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 4px 0 4px;
+  }
+  .mile-desc {
+    font-size: 11.5px;
+    color: var(--snow-muted);
+    line-height: 1.45;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(226, 238, 250, 0.75);
+    color: #0369a1;
+  }
+
+  .foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--snow-muted);
+    padding-top: 4px;
+  }
+
+  @media (max-width: 620px) {
+    .track-row { grid-template-columns: 1fr auto; }
+    .owner-tag { grid-column: 1 / -1; }
+    .metric-cell + .metric-cell { border-left: none; border-top: 1px solid rgba(148, 179, 212, 0.2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="yuki-snow-stage" id="stage">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="yuki-inner">
+    <header class="hero reveal" style="--d:0ms">
+      <div class="brand">
+        <div class="crystal-mark" aria-hidden="true">
+          <svg viewBox="0 0 360 360" fill="none" aria-hidden="true">
+            <defs>
+              <polyline id="c3-corner" points="-49,-119.7 0,-148 49,-119.7"/>
+              <path id="c3-arm" d="M0 -92V-148M-9.9 -87.9L-30.5 -108.5M9.9 -87.9L30.5 -108.5"/>
+            </defs>
+            <g transform="translate(180 180)" stroke="#000" stroke-width="12" stroke-miterlimit="4">
+              <use href="#c3-corner"/><use href="#c3-corner" transform="rotate(60)"/><use href="#c3-corner" transform="rotate(120)"/>
+              <use href="#c3-corner" transform="rotate(180)"/><use href="#c3-corner" transform="rotate(240)"/><use href="#c3-corner" transform="rotate(300)"/>
+              <use href="#c3-arm"/><use href="#c3-arm" transform="rotate(60)"/><use href="#c3-arm" transform="rotate(120)"/>
+              <use href="#c3-arm" transform="rotate(180)"/><use href="#c3-arm" transform="rotate(240)"/><use href="#c3-arm" transform="rotate(300)"/>
+              <path d="M38.1 -22A44 44 0 0 1 18 40.1M-38.1 -22A44 44 0 0 0 -18 40.1M-26 -35.5A44 44 0 0 1 26 -35.5"/>
+              <path d="M0 15V64M12.99 -7.5L55.43 -32M-12.99 -7.5L-55.43 -32"/>
+              <circle r="15"/><circle cy="-78" r="14"/><circle cx="67.55" cy="-39" r="14"/><circle cx="67.55" cy="39" r="14"/>
+              <circle cy="78" r="14"/><circle cx="-67.55" cy="39" r="14"/><circle cx="-67.55" cy="-39" r="14"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            <span data-zh="YUKI · 雪境项目进展看板" data-en="YUKI · Snow-White Progress Board">YUKI · 雪境项目进展看板</span>
+            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="Sprint 4 已整合 · 基线 c7d4537" data-en="Sprint 4 integrated · base c7d4537">Sprint 4 已整合 · 基线 c7d4537</span></span>
+          </h1>
+          <div class="brand-sub" data-zh="NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略" data-en="NAISC 2027 Micron Track 03 · Team Progress Board · 70/20/10 Strategy">
+            NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-controls">
+        <button class="frost-btn active" id="snowToggle" type="button" aria-pressed="true" title="切换飘雪动效 / Toggle snowfall">❄ <span data-zh="飘雪开" data-en="Snow On">飘雪开</span></button>
+        <button class="frost-btn" id="langToggle" type="button">中 / EN</button>
+      </div>
+    </header>
+
+    <section class="telemetry-strip reveal" style="--d:70ms" aria-label="核心进度指标 / Key metrics">
+      <div class="metric-cell">
+        <div class="metric-k" data-zh="整合分支自动化单测" data-en="Unit Tests, Integration Branch">整合分支自动化单测</div>
+        <div class="metric-v pine"><span class="ticker" data-target="288">288</span> / 288</div>
+        <div class="metric-sub" data-zh="本机 Python 3.14.7；基线 195 项，新增 93 项" data-en="Local Python 3.14.7; 195 baseline + 93 new">本机 Python 3.14.7；基线 195 项，新增 93 项</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-k" data-zh="auto 大图热查询（对 A*）" data-en="auto on Large Map, Warm (vs A*)">auto 大图热查询（对 A*）</div>
+        <div class="metric-v ice"><span class="ticker" data-target="10.36" data-dec="2">10.36</span>×</div>
+        <div class="metric-sub" data-zh="首次 P50 0.149 ms；整合后复测 9.26×" data-en="Initial P50 0.149 ms; 9.26× on re-run">首次 P50 0.149 ms；整合后复测 9.26×</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-k" data-zh="HOSMC 峰值倾角（对 PID，仿真）" data-en="HOSMC Peak Tilt (vs PID, simulated)">HOSMC 峰值倾角（对 PID，仿真）</div>
+        <div class="metric-v">−<span class="ticker" data-target="82.1" data-dec="1">82.1</span>%</div>
+        <div class="metric-sub" data-zh="力矩总变差比 SMC 少 56.3%，仍高于 PID" data-en="Torque variation 56.3% below SMC, still above PID">力矩总变差比 SMC 少 56.3%，仍高于 PID</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-k" data-zh="Sprint 4 工作线" data-en="Sprint 4 Tracks">Sprint 4 工作线</div>
+        <div class="metric-v ice"><span class="ticker" data-target="6">6</span> / 6</div>
+        <div class="metric-sub" data-zh="全部完成，合并零冲突" data-en="All complete, merged without conflicts">全部完成，合并零冲突</div>
+      </div>
+    </section>
+
+    <nav class="nav-bar reveal" style="--d:130ms">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tracks" type="button" data-zh="全员战况与分工" data-en="Team & Tracks">全员战况与分工</button>
+        <button class="tab-btn" data-tab="bench" type="button" data-zh="寻路速度实测" data-en="Speed Benchmarks">寻路速度实测</button>
+        <button class="tab-btn" data-tab="roadmap" type="button" data-zh="赛程与展示节点" data-en="Milestones">赛程与展示节点</button>
+      </div>
+      <div class="filter-pills" id="trackFilters">
+        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (9)" data-en="All (9)">全部 (9)</button>
+        <button class="f-pill" data-filter="s4" type="button" data-zh="Sprint 4 (6)" data-en="Sprint 4 (6)">Sprint 4 (6)</button>
+        <button class="f-pill" data-filter="base" type="button" data-zh="既有基线 (3)" data-en="Baseline (3)">既有基线 (3)</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: TRACKS -->
+    <section class="view active" id="view-tracks">
+      <div class="frost-panel">
+        <div class="panel-head">
+          <h2 data-zh="Yuki 模块状态（点击任意一行展开交付内容与边界）" data-en="Module Status (click any row for deliverables and limits)">Yuki 模块状态（点击任意一行展开交付内容与边界）</h2>
+          <span class="meta" data-zh="数据口径：2026-12-28 本机实测" data-en="Measured locally on 2026-12-28">数据口径：2026-12-28 本机实测</span>
+        </div>
+        <div class="track-list" id="trackList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BENCHMARKS -->
+    <section class="view" id="view-bench">
+      <div class="frost-panel">
+        <div class="panel-head">
+          <h2 data-zh="Corridor-ALT vs 三基线纯求解延迟（P50 越短越快）" data-en="Corridor-ALT vs Baselines Solve Latency (P50, lower is faster)">Corridor-ALT vs 三基线纯求解延迟（P50 越短越快）</h2>
+          <span class="meta" data-zh="i9-14900HX · Python 3.14.7 · 每图 100 次查询" data-en="i9-14900HX · Python 3.14.7 · 100 queries per map">i9-14900HX · Python 3.14.7 · 每图 100 次查询</span>
+        </div>
+        <div class="map-switcher" id="mapSwitcher">
+          <button class="f-pill active" data-map="fab_3600" type="button" data-zh="fab_3600 (3638 节点)" data-en="fab_3600 (3638 nodes)">fab_3600 (3638 节点)</button>
+          <button class="f-pill" data-map="fab_1200" type="button" data-zh="fab_1200 (1174 节点)" data-en="fab_1200 (1174 nodes)">fab_1200 (1174 节点)</button>
+          <button class="f-pill" data-map="medium_fab" type="button" data-zh="medium_fab (98 节点)" data-en="medium_fab (98 nodes)">medium_fab (98 节点)</button>
+          <button class="f-pill" data-map="sample_fab" type="button" data-zh="sample_fab (21 节点)" data-en="sample_fab (21 nodes)">sample_fab (21 节点)</button>
+        </div>
+        <div class="bench-grid">
+          <div class="bench-col">
+            <h3 data-zh="首次规划 P50（ms）" data-en="Initial Planning P50 (ms)">首次规划 P50（ms）</h3>
+            <div id="barsInitial"></div>
+          </div>
+          <div class="bench-col">
+            <h3 data-zh="动态封堵重规划 P50（ms）" data-en="Dynamic Replanning P50 (ms)">动态封堵重规划 P50（ms）</h3>
+            <div id="barsReplan"></div>
+          </div>
+        </div>
+        <div class="honest-note" id="benchNote"></div>
+      </div>
+
+      <div class="frost-panel">
+        <div class="panel-head">
+          <h2 data-zh="auto 自适应路由：auto / A* 的 P50 耗时" data-en="Adaptive auto Router: P50 of auto / A*">auto 自适应路由：auto / A* 的 P50 耗时</h2>
+          <span class="meta" data-zh="每图 120 次查询 × 8 轮配对 · 与上图负载不同，不可混用" data-en="120 queries × 8 paired rounds per map · different workload from the chart above">每图 120 次查询 × 8 轮配对 · 与上图负载不同，不可混用</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col" data-zh="地图（合成）" data-en="Map (synthetic)">地图（合成）</th>
+              <th scope="col" data-zh="节点 / 边" data-en="Nodes / edges">节点 / 边</th>
+              <th scope="col" data-zh="auto 选择" data-en="auto picks">auto 选择</th>
+              <th scope="col" data-zh="热查询首次 (µs)" data-en="Warm initial (µs)">热查询首次 (µs)</th>
+              <th scope="col" data-zh="热查询重规划 (µs)" data-en="Warm replan (µs)">热查询重规划 (µs)</th>
+              <th scope="col" data-zh="冷启动首次 (ms)" data-en="Cold first plan (ms)">冷启动首次 (ms)</th>
+            </tr></thead>
+            <tbody>
+            <tr><th scope="row" data-zh="小图 sample_fab" data-en="Small, sample_fab">小图 sample_fab</th><td>21 / 32</td><td>A*</td><td>20.0 / 20.5</td><td>22.0 / 22.1</td><td>0.029 / 0.030</td></tr>
+            <tr><th scope="row" data-zh="密集网格" data-en="Dense grid">密集网格</th><td>900 / 1740</td><td>A*</td><td>475.7 / 461.7</td><td>140.6 / 137.2</td><td>0.783 / 0.908</td></tr>
+            <tr><th scope="row" data-zh="中型走廊图" data-en="Medium, corridors">中型走廊图</th><td>263 / 272</td><td>Corridor-ALT</td><td>48.7 / 93.8</td><td>54.2 / 154.1</td><td>1.451 / 0.372</td></tr>
+            <tr><th scope="row" data-zh="大图 fab_3600" data-en="Large, fab_3600">大图 fab_3600</th><td>3638 / 3815</td><td>Corridor-ALT</td><td>148.5 / 1538.5</td><td>97.4 / 610.0</td><td>33.274 / 1.563</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="honest-note" data-zh="边界：密集网格上 auto 的热查询首次 P50 比直接调用 A* 高 3.05%（逐查询配对差中位数 +0.38 µs；整合后复测为 −1.4%，属于测量波动量级）。中、大图首次使用需构建走廊索引，冷启动明显慢于 A*。大图加速比交付时为 10.36×，整合后复测为 9.26×。默认算法仍是 A*。" data-en="Limits: on the dense grid the warm initial P50 of auto is 3.05% above calling A* directly (median paired difference +0.38 µs; −1.4% on the re-run after integration, so within run-to-run noise). Medium and large maps must build the corridor index on first use, so a cold start is clearly slower than A*. The large-map speedup was 10.36× at delivery and 9.26× on the re-run. A* remains the default.">边界：密集网格上 auto 的热查询首次 P50 比直接调用 A* 高 3.05%（逐查询配对差中位数 +0.38 µs；整合后复测为 −1.4%，属于测量波动量级）。中、大图首次使用需构建走廊索引，冷启动明显慢于 A*。大图加速比交付时为 10.36×，整合后复测为 9.26×。默认算法仍是 A*。</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROADMAP -->
+    <section class="view" id="view-roadmap">
+      <div class="frost-panel">
+        <div class="panel-head">
+          <h2 data-zh="NAISC 2027 美光赛道里程碑" data-en="NAISC 2027 Micron Track Milestones">NAISC 2027 美光赛道里程碑</h2>
+          <span class="meta" data-zh="所有占位参数将在 2027-02-18 切换为美光官方包" data-en="Placeholders swap to official Micron pack on 2027-02-18">所有占位参数将在 2027-02-18 切换为美光官方包</span>
+        </div>
+        <div class="timeline">
+          <div class="mile">
+            <div class="mile-date">SPRINT 1–3 · DONE</div>
+            <div class="mile-title" data-zh="Sprint 1–3 上线 main" data-en="Sprints 1–3 Live on Main">Sprint 1–3 上线 main</div>
+            <div class="mile-desc" data-zh="Corridor-ALT、三大特色、Phase 2 HOSMC/检滑仿真、双语 README 与 Pages 上线（195 项单测）。" data-en="Corridor-ALT, 3 signature features, HOSMC and slip simulation, bilingual README and Pages live (195 tests).">Corridor-ALT、三大特色、Phase 2 HOSMC/检滑仿真、双语 README 与 Pages 上线（195 项单测）。</div>
+          </div>
+          <div class="mile current">
+            <div class="mile-date">2026-12-28 · SPRINT 4</div>
+            <div class="mile-title" data-zh="六路整合完成" data-en="Six Tracks Integrated">六路整合完成</div>
+            <div class="mile-desc" data-zh="auto 自适应路由、四层软件耦合与端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。" data-en="Adaptive auto router, 4-layer software coupling with E2E tests, repo_guard CI, HIL-style software protocol, swept geometry, fault-injection demo and whitepaper (288 tests).">auto 自适应路由、四层软件耦合与端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。</div>
+          </div>
+          <div class="mile">
+            <div class="mile-date">2027-02-07 &amp; 02-18</div>
+            <div class="mile-title" data-zh="报名截止 → 美光 Briefing" data-en="Registration & Micron Briefing">报名截止 → 美光 Briefing</div>
+            <div class="mile-desc" data-zh="2/7 12:00 SGT 截止报名；2/18 拿到美光官方 3 类车型与真实晶圆厂布局，随后替换占位配置并重跑全套压测。" data-en="Reg closes Feb 7; Feb 18 briefing is expected to release the 3 official robot classes and fab maps; then we replace the placeholders and rerun all benchmarks.">2/7 12:00 SGT 截止报名；2/18 拿到美光官方 3 类车型与真实晶圆厂布局，随后替换占位配置并重跑全套压测。</div>
+          </div>
+          <div class="mile">
+            <div class="mile-date">2027-05-28 – 29</div>
+            <div class="mile-title" data-zh="新加坡现场决赛演示" data-en="Singapore Live Finals">新加坡现场决赛演示</div>
+            <div class="mile-desc" data-zh="现场答辩 + 离线 Web 演示 + 本地 Python 实时计算，全程不依赖外网。" data-en="Live pitch, offline web demo and local Python solving, with no internet dependency.">现场答辩 + 离线 Web 演示 + 本地 Python 实时计算，全程不依赖外网。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot-line reveal" style="--d:220ms">
+      <span data-zh="Yuki（雪）纯白主题 · 动效规范参考 ConardLi/garden-skills" data-en="Yuki Snow-White Theme · Motion guidelines based on ConardLi/garden-skills">Yuki（雪）纯白主题 · 动效规范参考 ConardLi/garden-skills</span>
+      <span data-zh="单文件 · 零 CDN · 可离线打开" data-en="Single file · Zero CDN · Works offline">单文件 · 零 CDN · 可离线打开</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Status as measured on 2026-12-28
+  const tracks = [
+    {
+      group: "base", zhOwner: "主线基线", enOwner: "Baseline",
+      zhTitle: "Sprint 3 六路整合（c7d4537）",
+      enTitle: "Sprint 3 Six-Branch Integration (c7d4537)",
+      zhDesc: "Corridor-ALT、三大特色、Phase 2 仿真、双语 README 与总企划",
+      enDesc: "Corridor-ALT, three signature features, Phase 2 simulation, bilingual README and master plan",
+      zhDetail: "已合入 main，195 项单测，CI 与 Pages 均成功。",
+      enDetail: "Merged into main with 195 unit tests; CI and Pages both succeeded."
+    },
+    {
+      group: "base", zhOwner: "主线基线", enOwner: "Baseline",
+      zhTitle: "Python 算法底座与离线 2D 仿真页",
+      enTitle: "Python Planner Core and Offline 2D Visualiser",
+      zhDesc: "Dijkstra / A* / D* Lite / 航向 A* / Corridor-ALT，支持 1×1 / 1×2 / 2×2 编队",
+      enDesc: "Dijkstra / A* / D* Lite / heading A* / Corridor-ALT with 1×1 / 1×2 / 2×2 formations",
+      zhDetail: "测速数据见 benchmarks/results/latest.md 与 speed_ace.md，特色数据由 benchmarks/signature_metrics.py 复现。",
+      enDetail: "Speed data: benchmarks/results/latest.md and speed_ace.md. Feature data: benchmarks/signature_metrics.py."
+    },
+    {
+      group: "base", zhOwner: "隔离边界", enOwner: "Isolation",
+      zhTitle: "可选硬件工作与参赛软件相互隔离",
+      enTitle: "Optional Hardware Work Kept Separate from the Competition Software",
+      zhDesc: "参赛软件不依赖任何硬件；仓库只保留 R4.1 参考资料",
+      enDesc: "The competition software needs no hardware; the repository only keeps R4.1 reference files",
+      zhDetail: "R4.1 参考资料由 repo_guard 逐一核对，25/25 SHA-256 匹配。",
+      enDetail: "repo_guard verifies the R4.1 reference files: 25/25 SHA-256 matches."
+    },
+    {
+      group: "s4", zhOwner: "后端", enOwner: "Backend",
+      zhTitle: "auto 自适应寻路 + 四层软件耦合 + 端到端测试",
+      enTitle: "Adaptive auto Routing + 4-Layer Software Coupling + End-to-End Tests",
+      zhDesc: "小图与密集图走 A*，长走廊图走 Corridor-ALT；定位不确定度与扫描入侵直接影响等待/绕行",
+      enDesc: "A* on small and dense maps, Corridor-ALT on long-corridor maps; localisation uncertainty and scan intrusions drive wait/detour",
+      zhDetail: "planner/algorithms/adaptive.py、planner/coupled_pipeline.py，新增 13 项测试（含 9 项端到端）。耦合流程是合成场景下的软件仿真，未接入 CLI 与网页。",
+      enDetail: "planner/algorithms/adaptive.py and planner/coupled_pipeline.py with 13 new tests (9 end-to-end). The coupled pipeline is a software simulation on synthetic scenarios, not connected to the CLI or web demo."
+    },
+    {
+      group: "s4", zhOwner: "前端", enOwner: "Frontend",
+      zhTitle: "Phase 2 故障注入与 PID/SMC/HOSMC 双波形演示",
+      enTitle: "Phase 2 Fault Injection and PID/SMC/HOSMC Dual Waveforms",
+      zhDesc: "14% 轮速打滑注入、扫描校准对比，1440×960 双语视觉验收",
+      enDesc: "14% wheel-slip injection, scan calibration comparison, bilingual visual check at 1440×960",
+      zhDetail: "simulation/index.html，单文件零 CDN。",
+      enDetail: "simulation/index.html, a single file with zero CDN assets."
+    },
+    {
+      group: "s4", zhOwner: "仓库治理", enOwner: "Governance",
+      zhTitle: "repo_guard 门禁 + CI/Pages 升级 + 贡献指南",
+      enTitle: "repo_guard Gate + CI/Pages Upgrade + Contributing Guide",
+      zhDesc: "目录白名单、Markdown 死链、隐私与密钥、外链资源、R4.1 校验和",
+      enDesc: "Directory allowlist, dead Markdown links, privacy and secrets, external assets, R4.1 checksums",
+      zhDetail: "scripts/repo_guard.py、CONTRIBUTING.md、ci.yml、pages.yml。整合时已把外链检查扩展到 simulation/ 下全部页面与 SVG。",
+      enDetail: "scripts/repo_guard.py, CONTRIBUTING.md, ci.yml, pages.yml. During integration the asset check was extended to every page and SVG under simulation/."
+    },
+    {
+      group: "s4", zhOwner: "文档", enOwner: "Docs",
+      zhTitle: "技术白皮书：硬件感知闭环架构",
+      enTitle: "Whitepaper: Hardware-Aware Closed-Loop Architecture",
+      zhDesc: "双语摘要、四层架构、可复现数据表与答辩问答",
+      enDesc: "Bilingual summary, four-layer architecture, reproducible tables and judge Q&A",
+      zhDetail: "docs/reports/hardware-aware-closed-loop.md，数据口径为 Sprint 3 基线 c7d4537。",
+      enDetail: "docs/reports/hardware-aware-closed-loop.md; its figures describe the Sprint 3 baseline c7d4537."
+    },
+    {
+      group: "s4", zhOwner: "嵌入式", enOwner: "Embedded",
+      zhTitle: "HIL 风格软件协议层与故障注入测试",
+      enTitle: "HIL-Style Software Protocol Layer and Fault-Injection Tests",
+      zhDesc: "CRC-16 二进制帧、流式解码、超时与丢包触发 SAFE_HOLD 的看门狗",
+      enDesc: "CRC-16 binary frames, stream decoder, and a watchdog that enters SAFE_HOLD on timeout or frame loss",
+      zhDetail: "planner/hil_protocol.py，49 项测试。仅用合成字节与注入故障测试，未连接真实底盘，不是硬件在环验证或安全认证，也不保证硬实时。",
+      enDetail: "planner/hil_protocol.py, 49 tests. Exercised only with synthetic bytes and injected faults: no real chassis, no hardware-in-the-loop validation, no safety certification, no hard real-time guarantee."
+    },
+    {
+      group: "s4", zhOwner: "结构", enOwner: "Mechanical",
+      zhTitle: "精确扫掠轮廓与抗倾覆包络",
+      enTitle: "Exact Swept Footprint and Tip-Over Envelope",
+      zhDesc: "直角弯所需净宽、偏心载荷的 ZMP 与临界加速度限速",
+      enDesc: "Aisle width for 90° corners, plus ZMP and critical-acceleration speed limits for off-centre loads",
+      zhDetail: "planner/geometry_envelope.py，31 项测试。尺寸、质量与重心均为占位参数；模块不检查摩擦，限速必须与打滑限速取较小值；尚未接入规划器。",
+      enDetail: "planner/geometry_envelope.py, 31 tests. Sizes, masses and centres of mass are placeholders. Grip is not checked, so always take the lower of this limit and the slip limit. Not connected to the planner yet."
+    }
+  ];
+
+  // P50 values from benchmarks/results/speed_ace.md
+  const benchData = {
+    fab_3600: {
+      zhNote: "fab_3600（3638 节点 / 3815 边）：Corridor-ALT 的 P50 速度为 A* 的 7.11×（首次）与 5.41×（重规划）。合成长走廊图，是走廊收缩最擅长的情形，不代表官方布局。",
+      enNote: "fab_3600 (3638 nodes / 3815 edges): Corridor-ALT runs at 7.11× (initial) and 5.41× (replan) the P50 speed of A*. A synthetic long-corridor map, the case corridor contraction suits best; not an official layout.",
+      initial: [
+        { k: 'corridor_alt', v: 0.1729, cls: 'ace' },
+        { k: 'astar', v: 1.2284, cls: 'base' },
+        { k: 'dijkstra', v: 3.3062, cls: 'slow' },
+        { k: 'dstar_lite', v: 3.5981, cls: 'slow' }
+      ],
+      replan: [
+        { k: 'corridor_alt', v: 0.0924, cls: 'ace' },
+        { k: 'astar', v: 0.4996, cls: 'base' },
+        { k: 'dstar_lite', v: 1.0718, cls: 'slow' },
+        { k: 'dijkstra', v: 1.5025, cls: 'slow' }
+      ]
+    },
+    fab_1200: {
+      zhNote: "fab_1200（1174 节点 / 1226 边）：Corridor-ALT 的 P50 速度为 A* 的 3.75×（首次）与 3.84×（重规划）。合成长走廊图，是走廊收缩最擅长的情形，不代表官方布局。",
+      enNote: "fab_1200 (1174 nodes / 1226 edges): Corridor-ALT runs at 3.75× (initial) and 3.84× (replan) the P50 speed of A*. A synthetic long-corridor map, the case corridor contraction suits best; not an official layout.",
+      initial: [
+        { k: 'corridor_alt', v: 0.0771, cls: 'ace' },
+        { k: 'astar', v: 0.2893, cls: 'base' },
+        { k: 'dijkstra', v: 0.6823, cls: 'slow' },
+        { k: 'dstar_lite', v: 0.7766, cls: 'slow' }
+      ],
+      replan: [
+        { k: 'corridor_alt', v: 0.0581, cls: 'ace' },
+        { k: 'astar', v: 0.2233, cls: 'base' },
+        { k: 'dijkstra', v: 0.4288, cls: 'slow' },
+        { k: 'dstar_lite', v: 0.7702, cls: 'slow' }
+      ]
+    },
+    medium_fab: {
+      zhNote: "medium_fab（98 节点 / 143 边）：Corridor-ALT 的 P50 速度为 A* 的 0.84×（首次）与 1.06×（重规划）。小图首次规划不领先：每次查询有固定开销。auto 在这类小图上选择 A*。",
+      enNote: "medium_fab (98 nodes / 143 edges): Corridor-ALT runs at 0.84× (initial) and 1.06× (replan) the P50 speed of A*. No lead in initial planning on small maps because each query has a fixed cost. auto picks A* here.",
+      initial: [
+        { k: 'astar', v: 0.0399, cls: 'base' },
+        { k: 'corridor_alt', v: 0.0473, cls: 'ace' },
+        { k: 'dijkstra', v: 0.0824, cls: 'slow' },
+        { k: 'dstar_lite', v: 0.1468, cls: 'slow' }
+      ],
+      replan: [
+        { k: 'corridor_alt', v: 0.0354, cls: 'ace' },
+        { k: 'astar', v: 0.0374, cls: 'base' },
+        { k: 'dijkstra', v: 0.0699, cls: 'slow' },
+        { k: 'dstar_lite', v: 0.1961, cls: 'slow' }
+      ]
+    },
+    sample_fab: {
+      zhNote: "sample_fab（21 节点 / 32 边）：Corridor-ALT 的 P50 速度为 A* 的 0.46×（首次）与 0.59×（重规划）。小图首次规划不领先：每次查询有固定开销。auto 在这类小图上选择 A*。",
+      enNote: "sample_fab (21 nodes / 32 edges): Corridor-ALT runs at 0.46× (initial) and 0.59× (replan) the P50 speed of A*. No lead in initial planning on small maps because each query has a fixed cost. auto picks A* here.",
+      initial: [
+        { k: 'astar', v: 0.0143, cls: 'base' },
+        { k: 'dijkstra', v: 0.0171, cls: 'slow' },
+        { k: 'corridor_alt', v: 0.0311, cls: 'ace' },
+        { k: 'dstar_lite', v: 0.0508, cls: 'slow' }
+      ],
+      replan: [
+        { k: 'astar', v: 0.0163, cls: 'base' },
+        { k: 'dijkstra', v: 0.0202, cls: 'slow' },
+        { k: 'corridor_alt', v: 0.0277, cls: 'ace' },
+        { k: 'dstar_lite', v: 0.0822, cls: 'slow' }
+      ]
+    }
+  };
+
+  let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+  let currentFilter = 'all';
+  let currentMap = 'fab_3600';
+
+  function renderTracks() {
+    const host = document.getElementById('trackList');
+    const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter);
+    host.innerHTML = items.map(t => {
+      const s4 = t.group === 's4';
+      const status = s4
+        ? (lang === 'zh' ? 'Sprint 4 已完成' : 'Sprint 4 done')
+        : (lang === 'zh' ? '既有基线' : 'Baseline');
+      return `<div class="track-row" role="button" tabindex="0" aria-expanded="false">
+        <span class="owner-tag"><span class="avatar-dot av-done"></span>${t[lang + 'Owner']}</span>
+        <div class="track-main">
+          <div class="t-title">${t[lang + 'Title']}</div>
+          <div class="t-desc">${t[lang + 'Desc']}</div>
+        </div>
+        <span class="status-chip ${s4 ? 'st-done' : 'st-run'}">${status}</span>
+        <div class="track-detail">${t[lang + 'Detail']}</div>
+      </div>`;
+    }).join('');
+    host.querySelectorAll('.track-row').forEach(row => {
+      const toggle = () => row.setAttribute('aria-expanded', row.classList.toggle('open'));
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  function renderBars(targetId, rows) {
+    const maxV = Math.max(...rows.map(r => r.v));
+    const el = document.getElementById(targetId);
+    el.innerHTML = rows.map(r => {
+      const pct = Math.max(4, (r.v / maxV) * 100);
+      return `<div class="b-item">
+        <span class="b-name">${r.k}</span>
+        <div class="b-track"><div class="b-fill ${r.cls}" data-w="${pct.toFixed(1)}%"></div></div>
+        <span class="b-val">${r.v.toFixed(3)} ms</span>
+      </div>`;
+    }).join('');
+    requestAnimationFrame(() => {
+      el.querySelectorAll('.b-fill').forEach(bar => {
+        bar.style.width = bar.dataset.w;
+      });
+    });
+  }
+
+  function renderBench() {
+    const d = benchData[currentMap];
+    renderBars('barsInitial', d.initial);
+    renderBars('barsReplan', d.replan);
+    document.getElementById('benchNote').textContent = d[lang + 'Note'];
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.getElementById('view-' + tab).classList.add('active');
+      document.getElementById('trackFilters').style.display = tab === 'tracks' ? 'flex' : 'none';
+      if (tab === 'bench') renderBench();
+    });
+  });
+
+  // Track filters
+  document.querySelectorAll('#trackFilters .f-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#trackFilters .f-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderTracks();
+    });
+  });
+
+  // Map switcher
+  document.querySelectorAll('#mapSwitcher .f-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#mapSwitcher .f-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMap = btn.dataset.map;
+      renderBench();
+    });
+  });
+
+  // Bilingual switch
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = (lang === 'zh' ? 'YUKI · 雪境项目进展看板' : 'YUKI · Snow-White Progress Board') + ' | NAISC 2027 Micron Track 03';
+    document.querySelectorAll('[data-zh]').forEach(el => {
+      el.textContent = lang === 'zh' ? el.dataset.zh : el.dataset.en;
+    });
+    renderTracks();
+    renderBench();
+  }
+  document.getElementById('langToggle').addEventListener('click', () => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    applyLang();
+  });
+
+  // Number Tickers (spring ease-out)
+  document.querySelectorAll('.ticker').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const dec = parseInt(el.dataset.dec || '0', 10);
+    const t0 = performance.now();
+    const dur = 750;
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  // Gentle Glacial Snowfall Canvas with subtle pointer wind
+  const canvas = document.getElementById('snowCanvas');
+  const stage = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  let frame = 0;
+  let snowOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let windTarget = 0;
+  let wind = 0;
+  let flakes = [];
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (flakes.length) return;
+    const count = Math.min(46, Math.max(22, Math.floor(r.width / 22)));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * r.width,
+      y: Math.random() * r.height,
+      r: 1.4 + Math.random() * 2.6,
+      vy: 0.28 + Math.random() * 0.55,
+      vx: (Math.random() - 0.5) * 0.3,
+      a: 0.28 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      crystal: Math.random() > 0.72
+    }));
+  }
+
+  stage.addEventListener('pointermove', e => {
+    const r = stage.getBoundingClientRect();
+    windTarget = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 0.8;
+  });
+  stage.addEventListener('pointerleave', () => { windTarget = 0; });
+
+  function drawSnow() {
+    frame = 0;
+    const r = stage.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    if (!snowOn) return;
+    wind += (windTarget - wind) * 0.04;
+    for (const f of flakes) {
+      f.phase += 0.014;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.phase) * 0.22 + wind;
+      if (f.y > r.height + 6) { f.y = -6; f.x = Math.random() * r.width; }
+      if (f.x > r.width + 6) f.x = -6;
+      if (f.x < -6) f.x = r.width + 6;
+      ctx.save();
+      ctx.globalAlpha = f.a;
+      if (f.crystal) {
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 0.9;
+        const s = f.r * 1.45;
+        ctx.beginPath();
+        ctx.moveTo(f.x - s, f.y); ctx.lineTo(f.x + s, f.y);
+        ctx.moveTo(f.x, f.y - s); ctx.lineTo(f.x, f.y + s);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    frame = requestAnimationFrame(drawSnow);
+  }
+
+  const snowBtn = document.getElementById('snowToggle');
+  function applySnow() {
+    snowBtn.classList.toggle('active', snowOn);
+    snowBtn.setAttribute('aria-pressed', snowOn);
+    const sp = snowBtn.querySelector('span');
+    sp.dataset.zh = snowOn ? '飘雪开' : '飘雪关';
+    sp.dataset.en = snowOn ? 'Snow On' : 'Snow Off';
+    sp.textContent = lang === 'zh' ? sp.dataset.zh : sp.dataset.en;
+    if (!frame) frame = requestAnimationFrame(drawSnow);
+  }
+  snowBtn.addEventListener('click', () => { snowOn = !snowOn; applySnow(); });
+
+  // The stage height changes with tabs and expanded rows, not only with the window.
+  new ResizeObserver(resize).observe(stage);
+  applyLang();
+  resize();
+  applySnow();
+})();
+</script>
+</body>
+</html>

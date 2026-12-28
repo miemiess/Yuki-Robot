@@ -299,6 +299,11 @@ def check_privacy(root: Path) -> tuple[int, list[str]]:
     return checked, failures
 
 
+CSS_EXTERNAL = re.compile(
+    r"""(?:url\(\s*|@import\s+)["']?((?:https?:)?//[^"')\s;]+)""", re.IGNORECASE
+)
+
+
 class AssetReferenceParser(HTMLParser):
     RESOURCE_ATTRIBUTES = {
         "script": ("src",),
@@ -312,6 +317,7 @@ class AssetReferenceParser(HTMLParser):
         "embed": ("src",),
         "object": ("data",),
         "use": ("href", "xlink:href"),
+        "image": ("href", "xlink:href"),
     }
 
     def __init__(self):
@@ -332,16 +338,29 @@ class AssetReferenceParser(HTMLParser):
 
 
 def check_simulation_assets(root: Path) -> tuple[int, list[str]]:
-    page = root / "simulation/index.html"
-    try:
-        parser = AssetReferenceParser()
-        parser.feed(page.read_text(encoding="utf-8"))
-        parser.close()
-    except (OSError, UnicodeError, ValueError) as exc:
-        return 0, [f"simulation/index.html: cannot inspect external assets: {exc}"]
-    return len(parser.external), [
-        f"simulation/index.html: external HTTP(S) asset: {url}" for url in parser.external
+    folder = root / "simulation"
+    pages = sorted(folder.glob("*.html"))
+    failures = [
+        f"simulation/{name}: missing page"
+        for name in ("index.html", "dashboard.html")
+        if folder / name not in pages
     ]
+    # SVG and CSS files can pull in external resources of their own.
+    assets = sorted(p for p in folder.rglob("*") if p.suffix.lower() in {".svg", ".css"})
+    for source in pages + assets:
+        try:
+            text = source.read_text(encoding="utf-8")
+            parser = AssetReferenceParser()
+            parser.feed(text)
+            parser.close()
+        except (OSError, UnicodeError, ValueError) as exc:
+            failures.append(f"{relative(source, root)}: cannot inspect external assets: {exc}")
+            continue
+        failures.extend(
+            f"{relative(source, root)}: external HTTP(S) asset: {url}"
+            for url in parser.external + CSS_EXTERNAL.findall(text)
+        )
+    return len(pages) + len(assets), failures
 
 
 def check_r41_checksums(root: Path) -> tuple[int, list[str]]:

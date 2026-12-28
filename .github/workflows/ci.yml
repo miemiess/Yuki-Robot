@@ -32,7 +32,7 @@ jobs:
       - name: Smoke test planner algorithms
         run: |
           set -eu
-          for algorithm in astar dijkstra dstar_lite corridor_alt; do
+          for algorithm in astar dijkstra dstar_lite corridor_alt auto; do
             python -m planner.cli --robot class_b --start S1 --goal G4 --algo "$algorithm" --json > /dev/null
           done
       - name: Run benchmarks

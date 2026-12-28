@@ -49,11 +49,11 @@ python -m planner.cli --robot class_b --start S1 --goal G4 --algo astar --json
 ```
 
 The CI workflow also checks the CLI help, exercises `astar`, `dijkstra`,
-`dstar_lite`, and `corridor_alt`, and runs the benchmark smoke test.
+`dstar_lite`, `corridor_alt`, and `auto`, and runs the benchmark smoke test.
 
 ## Offline assets and open-source compliance
 
-Keep `simulation/index.html` and its runtime assets self-contained. Do not load
+Keep `simulation/*.html` and their runtime assets self-contained. Do not load
 scripts, stylesheets, fonts, or other runtime resources from HTTP(S) CDNs; vendor
 and review any required asset locally. Markdown documentation may link to external
 references, but relative links must resolve inside this repository.
