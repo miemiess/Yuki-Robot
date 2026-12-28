@@ -565,7 +565,7 @@
         <div>
           <h1 class="brand-title">
             <span data-zh="YUKI · 雪境项目进展看板" data-en="YUKI · Snow-White Progress Board">YUKI · 雪境项目进展看板</span>
-            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="阶段 1.5 已合入 main" data-en="Stage 1.5 merged into main">阶段 1.5 已合入 main</span></span>
+            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="阶段 2 桥接已整合" data-en="Stage 2 Bridge Integrated">阶段 2 桥接已整合</span></span>
           </h1>
           <div class="brand-sub" data-zh="NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略" data-en="NAISC 2027 Micron Track 03 · Team Progress Board · 70/20/10 Strategy">
             NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略
@@ -581,9 +581,9 @@
 
     <section class="telemetry-strip reveal" style="--d:70ms" aria-label="核心进度指标 / Key metrics">
       <div class="metric-cell">
-        <div class="metric-k" data-zh="自动化单测（含可选 MuJoCo）" data-en="Unit Tests (incl. optional MuJoCo)">自动化单测（含可选 MuJoCo）</div>
-        <div class="metric-v pine"><span class="ticker" data-target="310">310</span> / 310</div>
-        <div class="metric-sub" data-zh="含 MuJoCo 环境全过；离线必过 297 项（无 MuJoCo 时另 13 项跳过）" data-en="All pass with MuJoCo; 297 pass offline without it (13 skipped)">含 MuJoCo 环境全过；离线必过 297 项（无 MuJoCo 时另 13 项跳过）</div>
+        <div class="metric-k" data-zh="自动化单测（离线必过 / 全量）" data-en="Unit Tests (Offline Required / Full)">自动化单测（离线必过 / 全量）</div>
+        <div class="metric-v pine"><span class="ticker" data-target="304">304</span> / 318</div>
+        <div class="metric-sub" data-zh="离线必过 304 项（14 跳过）；含 MuJoCo 317/318，WSL2 Jazzy 305/318，五组 0 失败" data-en="304 pass offline (14 skipped); 317/318 with MuJoCo, 305/318 with WSL2 Jazzy, 0 failures across 5 envs">离线必过 304 项（14 跳过）；含 MuJoCo 317/318，WSL2 Jazzy 305/318，五组 0 失败</div>
       </div>
       <div class="metric-cell">
         <div class="metric-k" data-zh="auto 大图热查询（对 A*）" data-en="auto on Large Map, Warm (vs A*)">auto 大图热查询（对 A*）</div>
@@ -596,9 +596,9 @@
         <div class="metric-sub" data-zh="力矩总变差比 SMC 少 56.3%，仍高于 PID" data-en="Torque variation 56.3% below SMC, still above PID">力矩总变差比 SMC 少 56.3%，仍高于 PID</div>
       </div>
       <div class="metric-cell">
-        <div class="metric-k" data-zh="Sprint 5 与阶段 1.5 工作线" data-en="Sprint 5 &amp; Stage 1.5 Tracks">Sprint 5 与阶段 1.5 工作线</div>
-        <div class="metric-v ice"><span class="ticker" data-target="4">4</span> / 4</div>
-        <div class="metric-sub" data-zh="含阶段 1.5 闭环与 Blender 3D 实证，零冲突整合" data-en="Incl. Stage 1.5 closed-loop &amp; Blender 3D showcase, zero-conflict">含阶段 1.5 闭环与 Blender 3D 实证，零冲突整合</div>
+        <div class="metric-k" data-zh="Sprint 5 与阶段 1.5–2 工作线" data-en="Sprint 5 &amp; Stage 1.5–2 Tracks">Sprint 5 与阶段 1.5–2 工作线</div>
+        <div class="metric-v ice"><span class="ticker" data-target="5">5</span> / 5</div>
+        <div class="metric-sub" data-zh="含阶段 1.5 闭环、3D 实证与阶段 2 ROS 2 桥接，零冲突整合" data-en="Incl. Stage 1.5 closed-loop, 3D showcase &amp; Stage 2 ROS 2 bridge, zero-conflict">含阶段 1.5 闭环、3D 实证与阶段 2 ROS 2 桥接，零冲突整合</div>
       </div>
     </section>
 
@@ -609,8 +609,8 @@
         <button class="tab-btn" data-tab="roadmap" type="button" data-zh="赛程与展示节点" data-en="Milestones">赛程与展示节点</button>
       </div>
       <div class="filter-pills" id="trackFilters">
-        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (13)" data-en="All (13)">全部 (13)</button>
-        <button class="f-pill" data-filter="s5" type="button" data-zh="Sprint 5 / 阶段 1.5 (4)" data-en="Sprint 5 / Stage 1.5 (4)">Sprint 5 / 阶段 1.5 (4)</button>
+        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (14)" data-en="All (14)">全部 (14)</button>
+        <button class="f-pill" data-filter="s5" type="button" data-zh="Sprint 5 / 阶段 1.5–2 (5)" data-en="Sprint 5 / Stage 1.5–2 (5)">Sprint 5 / 阶段 1.5–2 (5)</button>
         <button class="f-pill" data-filter="s4" type="button" data-zh="Sprint 4 (6)" data-en="Sprint 4 (6)">Sprint 4 (6)</button>
         <button class="f-pill" data-filter="base" type="button" data-zh="既有基线 (3)" data-en="Baseline (3)">既有基线 (3)</button>
       </div>
@@ -703,10 +703,15 @@
             <div class="mile-title" data-zh="MuJoCo 阶段 1 与协作规范" data-en="MuJoCo Stage 1 and Team Guides">MuJoCo 阶段 1 与协作规范</div>
             <div class="mile-desc" data-zh="可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。" data-en="Optional MuJoCo rigid-body prototype, AGENTS.md guide, development log and three-stage simulation roadmap (301 tests, 7 of which need MuJoCo).">可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。</div>
           </div>
-          <div class="mile current">
+          <div class="mile">
             <div class="mile-date">2026-12-28 · STAGE 1.5</div>
             <div class="mile-title" data-zh="规划闭环与 Blender 3D 实证" data-en="Planner Closed-Loop &amp; Blender 3D Showcase">规划闭环与 Blender 3D 实证</div>
             <div class="mile-desc" data-zh="sample_fab 南侧巷道接入 auto 规划、共面湿滑区双轮实测、长封路绕行/短封路等待、PID/HOSMC/PPO 三种子对照及仓库外 Blender 5.3.1 OptiX 雪白洁净室 3D 实证（310 项单测，297 离线必过 / 310 含 MuJoCo 全过）。" data-en="sample_fab south aisle connects the auto planner, coplanar wet-patch two-wheel tests, detour/wait regressions, 3-seed PID/HOSMC/PPO comparison, and off-repo Blender 5.3.1 OptiX snow-white cleanroom 3D showcase (310 tests: 297 offline / 310 with MuJoCo).">sample_fab 南侧巷道接入 auto 规划、共面湿滑区双轮实测、长封路绕行/短封路等待、PID/HOSMC/PPO 三种子对照及仓库外 Blender 5.3.1 OptiX 雪白洁净室 3D 实证（310 项单测，297 离线必过 / 310 含 MuJoCo 全过）。</div>
+          </div>
+          <div class="mile current">
+            <div class="mile-date">2026-12-28 · STAGE 2</div>
+            <div class="mile-title" data-zh="ROS 2 Jazzy 拓扑规划桥接" data-en="ROS 2 Jazzy Topology Planning Bridge">ROS 2 Jazzy 拓扑规划桥接</div>
+            <div class="mile-desc" data-zh="新增 simulation/ros2_bridge/ 复用 auto 与等待/绕行决策（标准库适配层可脱离 ROS）；WSL2 Ubuntu 24.04.5 实测 Jazzy rclpy 7.1.13 + Fast DDS 2.14.7 本机回环通过短封等待/长封绕行/解除恢复/预览超时零速（304 离线必过 / 318 全量，五组 0 失败）；当前固定拓扑起点与本机回环，Nav2 行为树与实车联调待完成。" data-en="Adds simulation/ros2_bridge/ reusing auto and Wait-vs-Detour (stdlib adapter runs without ROS); WSL2 Ubuntu 24.04.5 Jazzy rclpy 7.1.13 + Fast DDS 2.14.7 local loopback verified wait, detour, recovery and preview-timeout zero speed (304 offline / 318 full, 0 failures across 5 envs); fixed start node and loopback only, Nav2 behavior tree and real robot integration pending.">新增 simulation/ros2_bridge/ 复用 auto 与等待/绕行决策（标准库适配层可脱离 ROS）；WSL2 Ubuntu 24.04.5 实测 Jazzy rclpy 7.1.13 + Fast DDS 2.14.7 本机回环通过短封等待/长封绕行/解除恢复/预览超时零速（304 离线必过 / 318 全量，五组 0 失败）；当前固定拓扑起点与本机回环，Nav2 行为树与实车联调待完成。</div>
           </div>
           <div class="mile">
             <div class="mile-date">2027-02-07 &amp; 02-18</div>
@@ -733,6 +738,15 @@
 (function () {
   // Status as measured on 2026-12-28
   const tracks = [
+    {
+      group: "s2", zhOwner: "ROS 2 桥接", enOwner: "ROS 2 Bridge",
+      zhTitle: "阶段 2：可选 ROS 2 Jazzy 拓扑规划桥接（WSL2 本机回环实测）",
+      enTitle: "Stage 2: Optional ROS 2 Jazzy Topology Planning Bridge (WSL2 Loopback Verified)",
+      zhDesc: "复用 auto 与等待/绕行决策，标准库适配层可脱离 ROS；WSL2 Jazzy + Fast DDS 回环通过状态转换与零速超时",
+      enDesc: "Reuses auto and Wait-vs-Detour with a stdlib adapter usable without ROS; WSL2 Jazzy + Fast DDS loopback verified transitions and zero-speed timeout",
+      zhDetail: "simulation/ros2_bridge/（bridge_core.py、yuki_planner_node.py、loopback.xml、ament_python 包配置）与 tests/test_ros2_bridge_optional.py（8 项单测）。纯标准库适配层可脱离 ROS 离线运行，ROS 2 导入延迟至节点启动。WSL2 Ubuntu 24.04.5 实测 ROS 2 Jazzy rclpy 7.1.13 + Fast DDS 2.14.7 本机 127.0.0.1 回环通过目标规划、8 s 短封等待、45 s 长封绕行、空快照解除恢复、3 s 预览超时零速与非法 JSON 拦截；五组环境 318 项回归零失败（离线必过 304 项、含 MuJoCo 317 项、WSL2 Jazzy 305 项）。边界：采用合成地图、占位车型、固定拓扑起点与本机回环；/yuki/cmd_vel 仅为限时开环仿真预览且禁止重映射、严禁接入实车；Nav2 行为树插件、动态 TF 定位与实车联调均待完成。",
+      enDetail: "simulation/ros2_bridge/ (bridge_core.py, yuki_planner_node.py, loopback.xml, ament_python package files) and tests/test_ros2_bridge_optional.py (8 tests). The pure standard-library adapter runs offline without ROS, and ROS 2 imports are deferred until node launch. Verified on WSL2 Ubuntu 24.04.5 with ROS 2 Jazzy rclpy 7.1.13 + Fast DDS 2.14.7 over 127.0.0.1 loopback across goal planning, 8 s short-blockage wait, 45 s long-blockage detour, empty-snapshot recovery, 3 s preview-timeout zero speed, and invalid JSON rejection; zero failures across 5 test environments (318 total: 304 offline required, 317 with MuJoCo, 305 with WSL2 Jazzy). Limits: synthetic map, placeholder robots, fixed topological start node, and local loopback only; /yuki/cmd_vel is a time-bounded open-loop simulation preview with remapping disabled and must never connect to real hardware; Nav2 behavior tree plugin, dynamic TF localisation, and physical robot integration remain pending."
+    },
     {
       group: "s15", zhOwner: "物理仿真 / 3D", enOwner: "Physics / 3D",
       zhTitle: "MuJoCo 阶段 1.5：auto 规划双轮闭环 + Blender 5.3.1 3D 实证",
@@ -766,8 +780,8 @@
       enTitle: "docs/DEVLOG.md Development Log and Three-Stage Simulation Roadmap",
       zhDesc: "倒序记录每次迭代；总企划与任务清单写入 MuJoCo、Nav2、3D 渲染三阶段",
       enDesc: "Newest-first log of every iteration; the master plan and task list now cover the MuJoCo, Nav2 and 3D rendering stages",
-      zhDetail: "阶段 1 / 1.5 的 MuJoCo 闭环与 Blender 3D 实证原型（F1 / F4 雏形）已完成；完整 HOSMC 与强化学习对照（F2）、ROS 2 Nav2 桥接（F3）与完整阶段 3 包装仍在规划中，均不阻塞参赛软件。",
-      enDetail: "The stage 1 / 1.5 MuJoCo closed-loop and Blender 3D showcase prototypes (F1 / F4 preview) are done. The full HOSMC vs RL comparison (F2), the ROS 2 Nav2 bridge (F3) and full stage 3 packaging remain planned, and none of them blocks the competition software."
+      zhDetail: "阶段 1 / 1.5 的 MuJoCo 闭环与 Blender 3D 实证原型（F1 / F4 雏形）及阶段 2 的 ROS 2 Jazzy 话题桥接原型（F3 本机回环部分）已完成；完整 HOSMC 与强化学习对照（F2）、Nav2 行为树与实车联调（F3 后续）及完整阶段 3 包装（F4）仍在规划中，均不阻塞参赛软件。",
+      enDetail: "The stage 1 / 1.5 MuJoCo closed-loop and Blender 3D showcase prototypes (F1 / F4 preview) and the stage 2 ROS 2 Jazzy topic bridge prototype (F3 local loopback) are done. The full HOSMC vs RL comparison (F2), Nav2 behavior tree and real robot integration (F3 remaining), and full stage 3 packaging (F4) remain planned, and none of them blocks the competition software."
     },
     {
       group: "base", zhOwner: "主线基线", enOwner: "Baseline",
@@ -926,9 +940,10 @@
 
   function renderTracks() {
     const host = document.getElementById('trackList');
-    const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter || (currentFilter === 's5' && t.group === 's15'));
+    const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter || (currentFilter === 's5' && (t.group === 's15' || t.group === 's2')));
     host.innerHTML = items.map(t => {
       const sprint = {
+        s2: lang === 'zh' ? '阶段 2' : 'Stage 2',
         s15: lang === 'zh' ? '阶段 1.5' : 'Stage 1.5',
         s5: 'Sprint 5',
         s4: 'Sprint 4'

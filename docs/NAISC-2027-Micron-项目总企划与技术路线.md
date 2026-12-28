@@ -4,8 +4,8 @@
 > **文档定位**：面向马总、核心队友与后续接手成员的权威顶层指南（赛道定位、精力铁律、核心算法与物理闭环技术路线、三阶段分层物理仿真与具身扩展路线、合规边界与协作总纲）<br>
 > **历史基线演进**：`main @ 9bef141`（Phase 1 v0.1 + v0.2，113 项单测、前后端 735/735 一致）→ Sprint 3（`A8` Corridor-ALT 与 `A9` 三大特色及 Phase 2 仿真，195 项单测）<br>
 > **当前达成基线（`origin/main @ a145556` · Sprint 4）**：**288 项自动化单测全绿**；`Corridor-ALT` / `auto` 在合成大图上达 **`0.20 ms` 级实时表现**（[`speed_ace.md`](../benchmarks/results/speed_ace.md)：`fab_3600` 首次 P50 `0.1729 ms` / 重规划 P50 `0.0924 ms`，`auto` 热查询首次 P50 `0.1485 ms`，默认算法仍为 A\* 待 `A7` 定型）；零 CDN 雪白主题进展看板 [`simulation/dashboard.html`](../simulation/dashboard.html) 与 C3 官方队标 [`yuki-logo.svg`](../simulation/assets/yuki-logo.svg) 已上线；Phase 2 硬件感知闭环模块与旗舰白皮书 [`reports/hardware-aware-closed-loop.md`](reports/hardware-aware-closed-loop.md) 已整合；[`scripts/repo_guard.py`](../scripts/repo_guard.py) 自动化零死链零泄漏守卫已接入 CI（详实边界见第 3.5 节）<br>
-> **顶层扩展拍板（阶段 1 `F1` 原型已完成，其余 `[规划中]`）**：正式纳入马总拍板的**「单一物理真值源」三阶段分层物理仿真与具身扩展路线**（见第四章，零侵入必跑核心；`F1` 实测见 [`simulation/mujoco/README.md`](../simulation/mujoco/README.md)），并新设**「仿真十全（物理仿真与强化学习）」**统筹角色<br>
-> **配套导航**：[`README.md`](../README.md) · [`README.en.md`](../README.en.md) · [`NAISC-2027-Micron-任务拆解与分工清单.md`](NAISC-2027-Micron-任务拆解与分工清单.md) · [`architecture-and-dataflow.md`](architecture-and-dataflow.md) · [`simulation/dashboard.html`](../simulation/dashboard.html)
+> **顶层扩展拍板（`F1` 阶段 1/1.5 与 `F3` 阶段 2 话题桥接原型已完成，其余 `[规划中]`）**：正式纳入马总拍板的**「单一物理真值源」三阶段分层物理仿真与具身扩展路线**（见第四章，零侵入必跑核心；`F1` 实测见 [`simulation/mujoco/README.md`](../simulation/mujoco/README.md)，`F3` 阶段 2 ROS 2 Jazzy 本机回环桥接实测见 [`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md)，Nav2 行为树与实车联调待完成；全套单测 **318 项**：离线必过 **304 项** / 含 MuJoCo 317 项 / WSL2 Jazzy 305 项，五组零失败），并新设**「仿真十全（物理仿真与强化学习）」**统筹角色<br>
+> **配套导航**：[`README.md`](../README.md) · [`README.en.md`](../README.en.md) · [`NAISC-2027-Micron-任务拆解与分工清单.md`](NAISC-2027-Micron-任务拆解与分工清单.md) · [`DEVLOG.md`](DEVLOG.md) · [`architecture-and-dataflow.md`](architecture-and-dataflow.md) · [`simulation/dashboard.html`](../simulation/dashboard.html) · [`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md)
 
 ---
 
@@ -50,7 +50,7 @@
 - **10% 临门一脚（Visualisation & English Pitch）**：
   - 打磨评委 10 秒看懂的零依赖交互可视化，配合指标零打架的双语文档与紧凑有力的英文现场答辩及 Q&A 演练。
 
-> **资源与依赖隔离红线**：马总拍板的**「单一物理真值源」三阶段分层物理仿真与具身扩展路线**（WBS F 类 `F1`–`F4`，`F1` 原型已完成、`F2`–`F4` 为 `[规划中]`，详见第四章）严格定位为**可选高阶物理验证与工业展示外延**——严禁污染必跑核心（纯 Python `0.20 ms` 级核心 + 零 CDN 雪白 Web 看板）、严禁进入必跑依赖树、严禁增加现场测速负担，更**绝对不允许挤占 70 / 20 / 10 主线硬交付精力**（包括 `E2`/`E3`、2/18 官方题包适配与 **2027-03-28 主线软件 v1.0 冻结**），并在 **2027-05-09** 执行一票否决式 Go/No-Go 门控。
+> **资源与依赖隔离红线**：马总拍板的**「单一物理真值源」三阶段分层物理仿真与具身扩展路线**（WBS F 类 `F1`–`F4`，`F1` 阶段 1/1.5 与 `F3` 阶段 2 ROS 2 话题桥接原型已完成，`F2`、`F3`(Nav2 行为树与实车联调)、`F4` 为 `[规划中]`，详见第四章）严格定位为**可选高阶物理验证与工业展示外延**——严禁污染必跑核心（纯 Python `0.20 ms` 级核心 + 零 CDN 雪白 Web 看板）、严禁进入必跑依赖树、严禁增加现场测速负担，更**绝对不允许挤占 70 / 20 / 10 主线硬交付精力**（包括 `E2`/`E3`、2/18 官方题包适配与 **2027-03-28 主线软件 v1.0 冻结**），并在 **2027-05-09** 执行一票否决式 Go/No-Go 门控。
 
 ---
 
@@ -238,9 +238,9 @@ flowchart TB
 
 ---
 
-## 四、「单一物理真值源」三阶段分层物理仿真与具身扩展路线（`F1` 原型已完成，`F2`–`F4` `[规划中]`）
+## 四、「单一物理真值源」三阶段分层物理仿真与具身扩展路线（`F1` 阶段 1/1.5 与 `F3` 话题桥接原型已完成，其余 `[规划中]`）
 
-> **状态声明**：本章记录马总正式拍板的高阶物理验证与具身展示扩展顶层路线。除“必跑核心”已于 `origin/main @ a145556` 达成并验证外，**阶段 1 的 `F1` 原型已随 Sprint 5 合入 `main`，`F2`（阶段 1 完整对照）、阶段 2 与阶段 3 仍处于 `[规划中]` 状态**；所有尚未在目标物理引擎中实测的数据均严格标注 **`[TBD / 实测后回填]`**，严禁预先编造指标或将规划描述为已完成。
+> **状态声明**：本章记录马总正式拍板的高阶物理验证与具身展示扩展顶层路线。除“必跑核心”已于 `origin/main @ a145556` 达成并验证外，**阶段 1 / 1.5 的 `F1` 原型已合入 `main`（[`simulation/mujoco/README.md`](../simulation/mujoco/README.md)），阶段 2 的 `F3` 可选 ROS 2 Jazzy 话题桥接原型已于本地分支 `miemiess/yuki-stage2-ros2-integration` 零冲突快进合入 `3ec2be4` 并完成 WSL2 本机回环实测（[`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md)）；`F2`（阶段 1 完整对照）、`F3` 的 Nav2 行为树插件与实车联调，以及完整阶段 3（`F4`）仍处于 `[规划中]` 状态**；所有尚未实测的数据均严格标注 **`[TBD / 实测后回填]`**，严禁预先编造指标或将规划描述为已完成。
 
 ### 4.1 核心设计哲学：70 / 20 / 10 铁律不动摇 +「单一物理真值源」
 
@@ -273,9 +273,9 @@ flowchart TB
         M1 <-->|"同一物理步进与传感器观测"| M2
     end
 
-    subgraph S2["阶段 2 · 工业衔接可选 [规划中] (WBS F3 · 仿真十全牵头)"]
-        R1["ROS 2 / Nav2 工业桥接节点与规划插件 (ros2_bridge/)<br/>直接封装纯 Python 0.20 ms 规划核心 (绝不取代主核)"]
-        R2["标准工业接口输出<br/>map->odom->base_link / nav_msgs/Path / WAIT-DETOUR 状态"]
+    subgraph S2["阶段 2 · 工业衔接可选 [话题桥接已实测 / Nav2 与实车待完成] (WBS F3 · 仿真十全牵头)"]
+        R1["ROS 2 Jazzy 拓扑规划桥接 (simulation/ros2_bridge/)<br/>复用 auto 与等待/绕行 (标准库适配层可脱离 ROS · 绝不取代主核)"]
+        R2["话题回环已实测 (/yuki/plan / /yuki/decision_status / /yuki/cmd_vel)<br/>Nav2 行为树插件 + 动态 TF + 实车联调 [待完成]"]
         R1 --> R2
     end
 
@@ -296,7 +296,7 @@ flowchart TB
 |---|---|---|---|---|---|
 | **必跑核心**<br>（不可动摇主线） | **已达成**<br>（`a145556`） | 纯 Python `0.20 ms` 级核心（`fab_3600` 下 Corridor-ALT 首次 P50 `0.1729 ms` / 重规划 `0.0924 ms`，`auto` 热查询 `0.1485 ms`；默认仍为 A\* 待 `A7` 定型）+ 零 CDN 雪白 Web 看板与 2D 交互页 + C3 官方队标 + 288 项单测 | 核心算法 / 数据 QA / 前端可视化 / 文档合规四轨共建 | 100% Python 标准库 + 零外链静态 HTML；100% OSI 合规；零硬件、零 ROS 2、零第三方必跑依赖 | 任何后续扩展模块均**绝不进入必跑核心依赖树**、**绝不增加现场测速负担**、**绝不削弱 70/20/10 主线交付** |
 | **阶段 1**<br>（最高优先级可选） | **`F1` 原型已完成**<br>**`F2` `[规划中]`** | **MuJoCo（Apache-2.0）真实刚体物理验证层** + **`HOSMC` vs `RL（PPO / SAC）` 托盘防倾与打滑恢复对照实验**；确立全项目**唯一刚体物理真值源** | 牵头：**仿真十全**<br>配合：核心算法 + 文档答辩 | 纯 Apache-2.0 / OSI 独立可选虚拟环境与 [`simulation/mujoco/`](../simulation/mujoco/README.md)；零修改 `planner/` 核心 | 同一物理参数、摩擦突变曲线与固定随机种子公平对照；未实测指标一律标 **`[TBD / 实测后回填]`**，严禁编造数字 |
-| **阶段 2**<br>（工业衔接可选） | **`[规划中]`**<br>（WBS `F3`） | **ROS 2 Nav2 工业桥接节点 / 插件封装**：将同一个 `0.20 ms` 纯 Python 规划核心封装为 Nav2 标准规划插件与话题桥接 | 牵头：**仿真十全**<br>配合：核心算法 | 独立目录 `ros2_bridge/` `[规划中]`；Apache-2.0 生态；绝不向 `planner/` 反向引入 ROS 2 依赖 | **绝不取代 `0.20 ms` 主核心**；同场景桥接输出与独立 CLI / Web 100% 一致；仅作工业产线衔接实证 |
+| **阶段 2**<br>（工业衔接可选） | **话题桥接已实测；Nav2/实车 `[规划中]`**<br>（WBS `F3`） | **ROS 2 Jazzy 拓扑规划桥接**（已实测本机回环，复用 `auto` 与等待/绕行，标准库适配层可脱离 ROS）+ **Nav2 行为树与实车联调**（待完成） | 牵头：**仿真十全**<br>配合：核心算法 | 位于既有 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md)（零新增顶层目录）；ROS 2 延迟加载且装于仓库外，绝不污染 `planner/` | **绝不取代 `0.20 ms` 主核心**；五组环境 318 项回归零失败（304 离线必过）；严禁 `/yuki/cmd_vel` 预览接入实车；Nav2 与实车联调待完成 |
 | **阶段 3**<br>（按需扩展可选） | **`[规划中]`**<br>（WBS `F4`） | **纯视觉 3D 渲染壳**（二选一或组合）：① 独立 UE5 客户端**彻底关闭自身物理引擎**接收 MuJoCo 60 fps 位姿流实时渲染；② 本机 Blender 光追离线将 MuJoCo 物理轨迹渲染为雪白洁净室 3D 实证大片 | 牵头：**仿真十全**<br>配合：前端可视化 + 文档答辩 | **UE5 / Blender 工程与大体积资产绝不进入仓库必跑依赖**；仅按需保留轻量化离线视频/关键帧素材 | **严格维持单一物理真值源（禁止启用第二套物理引擎）**；脱离 3D 渲染壳主线仍 100% 独立完备，受 5/09 Go/No-Go 门控 |
 
 ### 4.4 各阶段技术要点与指标状态
@@ -304,8 +304,9 @@ flowchart TB
 1. **阶段 1 · MuJoCo 单一物理真值源 + HOSMC vs RL（PPO / SAC）公平对照（`F1` 原型已完成，`F2` `[规划中]`）**：
    - **刚体建模（WBS `F1`）**：原型位于 [`simulation/mujoco/`](../simulation/mujoco/README.md)，使用固定 S 形参考轨迹与按时间切换的湿滑。完整目标是在 MuJoCo（Apache-2.0）中搭建含洁净室窄巷、90° 拐角、局部低摩擦斑块与承载托盘的刚体多体场景，以统一接口读入 `planner/` 输出的参考轨迹，并实时记录车身位姿、轮速、陀螺仪角速度、托盘倾角与接触力作为唯一物理真值；
    - **公平对照实验（WBS `F2`）**：在同一物理场景、同一摩擦突变剖面、同一载荷扰动及固定随机种子集合下，横向比较 **Super-Twisting HOSMC** 与 **强化学习策略（PPO / SAC）**，客观评估两者在托盘防倾、打滑恢复、泛化稳定性与推理延迟上的真实权衡，彻底杜绝纸面臆测。
-2. **阶段 2 · ROS 2 Nav2 工业桥接封装（`[规划中]`）**：
-   - **轻量薄封装（WBS `F3`）**：在独立 `ros2_bridge/` `[规划中]` 中直接调用 `planner/` 既有纯 Python 求解接口，封装为 Nav2 全局规划插件与状态桥接节点；核心价值在于向评委证明“今天 0.20 ms 的轻量纯 Python 内核，明天即可零重写接入半导体产线标准 ROS 2 / Nav2 AMR 集群”，**绝不让 ROS 2 成为现场测速的运行前提**。
+2. **阶段 2 · ROS 2 Jazzy 拓扑规划桥接与 Nav2 工业适配（话题桥接已实测；Nav2 行为树与实车联调 `[规划中]`）**：
+   - **已落地话题桥接原型（WBS `F3`）**：在既有 `simulation/` 下落地 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md)，提供可脱离 ROS 离线运行的纯标准库适配层（`bridge_core.py`）与延迟加载的 ROS 2 Jazzy 节点（`yuki_planner_node.py`），直接复用 `make_planner("auto", ...)` 与 Wait-vs-Detour 决策；WSL2 Ubuntu 24.04.5（ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7，`127.0.0.1` UDP 隔离回环）实测通过短封等待、长封绕行、解除恢复、预览超时零速与非法输入拦截，五组环境 318 项单测零失败（离线必过 304 项）；
+   - **边界与待完成项**：当前采用合成地图、占位车型、固定拓扑起点（`start_node` 与可选 `arrived_from` 运行期间固定）与本机回环；`/yuki/cmd_vel` 仅为限时开环仿真预览且禁止重映射、严禁接入实体底盘；**Nav2 行为树节点 / 全局规划插件、动态 TF 定位匹配与实车联调均仍待完成**，绝不让 ROS 2 成为现场测速前提。
 3. **阶段 3 · 纯视觉 3D 渲染壳（`[规划中]`）**：
    - **严格去物理化渲染（WBS `F4`）**：无论是 UE5 实时端通过轻量通信消费 MuJoCo 60 fps 位姿流（彻底关闭 UE5 Chaos 等内置物理），还是本机 Blender 光追离线渲染 MuJoCo 导出的精确轨迹帧，3D 端都只扮演“高颜值摄影机与雪白洁净室材质壳”角色，物理规律 100% 源自阶段 1 的 MuJoCo 真值源；所有大体积 UE5 / Blender 工程文件在本地独立管理，严禁提交进比赛主仓库必跑依赖。
 
@@ -315,7 +316,7 @@ flowchart TB
 |---|---|---|---|
 | 阶段 1 · `F1` MuJoCo 真值源 | 单步物理仿真耗时、60 fps 实时率、位姿流输出抖动与复现确定性误差 | 同 MJCF 场景 + 固定种子（[`simulation/mujoco/`](../simulation/mujoco/README.md)） | 已导出精确 60 fps 轨迹 4332 帧；单步耗时与实时率 `[TBD / 实测后回填]` |
 | 阶段 1 · `F2` HOSMC vs PPO / SAC | 托盘峰值倾角 (°)、打滑恢复时间 (s)、横向跟踪误差 (m)、策略单步推理耗时 (ms)、跨摩擦系数泛化成功率 (%) | 共享同一 MuJoCo 场景、摩擦突变与固定种子集合 | `F1` 原型首轮峰值滚转（三种子均值）：HOSMC `0.2856°`、轻量 PPO `0.7100°`；SAC、推理耗时与泛化成功率 `[TBD / 实测后回填]` |
-| 阶段 2 · `F3` ROS 2 Nav2 桥接 | 桥接端到端额外开销 (ms)、与独立 CLI / Web 路径 ETA 一致性误差 (s)、`WAIT/DETOUR/SAFE_HOLD` 状态同步率 | 同地图与同起终点集（`ros2_bridge/` `[规划中]`） | `[TBD / 实测后回填]` |
+| 阶段 2 · `F3` ROS 2 桥接与 Nav2 适配 | 话题状态机回环正确性、五组单测回归；桥接端到端额外开销 (ms) 与 Nav2 行为树联调 | WSL2 Ubuntu 24.04.5 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7 回环（[`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md)） | 话题回环实测通过等待/绕行/恢复/超时零速，五组 318 项单测零失败（304 离线必过 / 317 MuJoCo / 305 Jazzy）；桥接额外耗时、Nav2 行为树与实车联调 `[TBD / 实测后回填]` |
 | 阶段 3 · `F4` 纯视觉 3D 渲染壳 | UE5 关物理 60 fps 位姿流帧率稳定性 / Blender 光追雪白洁净室离线成片时长与清晰度 | 100% 消费 MuJoCo 导出轨迹（零第二物理引擎） | `[TBD / 实测后回填]` |
 
 ### 4.5 新设岗位「仿真十全（物理仿真与强化学习）」职责与跨角色接口约定
@@ -327,7 +328,7 @@ flowchart TB
 | **核心算法（Algorithm）** | **单向消费接口**：仿真十全仅读取 `planner/` 导出的路径/速度剖面/约束定义及 `A9` HOSMC 基线接口，**严禁未经评审修改必跑核心或向 `planner/` 注入第三方依赖**；双方联合确认公平对照实验的物理参数与评判口径。 |
 | **前端可视化（Visualisation）** | **主屏独立解耦**：零 CDN 雪白主题 Web 看板与 2D 交互主屏始终保持 100% 独立完备；阶段 3 产出的离线 3D 实证大片或关键帧按需提供给前端/PPT 嵌入，绝不使 Web 端依赖外部 3D 服务。 |
 | **文档答辩（Docs & Ops）** | **实测溯源交付**：仅向文档与决赛 Pitch Deck 交付附带复现命令、随机种子与测试环境的实测结果，未落地前一律保留 `[规划中]` 与 `[TBD / 实测后回填]`；联合准备“解析控制 vs 强化学习”“工业 Nav2 衔接”等高阶 Q&A。 |
-| **数据 QA 与仓库治理（Data & QA）** | **门禁零破坏**：任何新增可选目录（如 `ros2_bridge/`）合入前须先经 `scripts/repo_guard.py` 规则与顶层目录白名单审定；大体积 UE5 / Blender 工程与模型权重严禁入库；持续保证 288+ 主线单测与 CI 零依赖绿灯。 |
+| **数据 QA 与仓库治理（Data & QA）** | **门禁零破坏**：阶段 1/1.5（`simulation/mujoco/`）与阶段 2（`simulation/ros2_bridge/`）均落在既有 11 个顶层目录内，零新增顶层目录；任何新目录合入前须经 `scripts/repo_guard.py` 审定；大体积 UE5 / Blender 工程与模型权重严禁入库；持续保证 304 离线必过 / 318 全量单测与 CI 零依赖绿灯。 |
 
 ---
 
@@ -364,7 +365,7 @@ flowchart TB
 | 阶段 | 时间窗口 | 核心目标与官方节点 | 阶段硬门控（Exit Gate） |
 |---|---|---|---|
 | **已达成基线（Sprint 4 @ `a145556`）** | 已合入 `origin/main` | **Phase 1 v0.1/v0.2 → Sprint 3 → Sprint 4 全量整合**：纯 Python 核心规划器（Dijkstra / A\* / D\* Lite / Heading-Aware A\* / Corridor-ALT / 自适应 `auto`，`fab_3600` 达 `0.1729 ms` / `0.1485 ms` 级）与轻量桥接、`A9` 三大特色与 Phase 2 纯软件闭环模块及旗舰白皮书、零 CDN 雪白主题看板（`dashboard.html`）+ C3 官方队标、**288 项自动化单测全绿**、CI/Pages 双绿与 `repo_guard.py` 自动化守卫 | 已达成，作为当前权威软件基线；默认算法仍为 A\*，最终选型待 2/18 官方地图实测（`A7`） |
-| **并行攻坚冲刺** | **Now – 2027-02-17**<br>（含 **2027-02-07 12:00 SGT 官方报名硬截止**，最迟 **2/10** 录取通知） | 1. 最高优先闭环 `E3` 官方报名与 `E2` 根 `LICENSE`（待马总拍板 `MIT` / `Apache-2.0`）；<br>2. 全队在 2/15 前审阅定稿 [`briefing-questions-2027-02-18.md`](briefing-questions-2027-02-18.md)；<br>3. 不阻塞主线前提下，由「仿真十全」完成阶段 1 `F1`（MuJoCo 单一物理真值源）原型（已随 Sprint 5 合入 `main`） | 完成报名与根许可；保持 288+ 单测与 `repo_guard.py` 全绿；带齐 2/18 提问清单参会 |
+| **并行攻坚冲刺** | **Now – 2027-02-17**<br>（含 **2027-02-07 12:00 SGT 官方报名硬截止**，最迟 **2/10** 录取通知） | 1. 最高优先闭环 `E3` 官方报名与 `E2` 根 `LICENSE`（待马总拍板 `MIT` / `Apache-2.0`）；<br>2. 全队在 2/15 前审阅定稿 [`briefing-questions-2027-02-18.md`](briefing-questions-2027-02-18.md)；<br>3. 不阻塞主线前提下，由「仿真十全」推进阶段 1/1.5 `F1`（已合入 `main`）与阶段 2 `F3` ROS 2 话题桥接原型（本机回环已实测，Nav2 行为树与实车联调待完成） | 完成报名与根许可；保持 304 离线必过 / 318 全量单测与 `repo_guard.py` 全绿；带齐 2/18 提问清单参会 |
 | **官方说明会解构** | **2027-02-18** | **Micron Challenge Briefing**：获取官方地图格式、3 类正式机器人规格、附加约束与评测口径，48 小时内重排节点（`E5`） | 产出说明会纪要，启动非侵入式官方适配器 `B4` |
 | **官方规格冻结** | **2027-02-19 – 2027-03-28** | 官方地图与 3 类正式车型全量适配（`B4`、`A6`、`C4`），跑通官方基准（`B5`），完成首版终稿报告（`D5`）与首轮干净环境盲测（`B6`）；「仿真十全」可独立并行预研阶段 1 `F2` `[规划中]`（绝不干扰主线） | **2027-03-28 冻结可提交软件 v1.0**（官方 3 类车型与任意起终点 100% 跑通） |
 | **压测定型与 F 组扩展门控** | **2027-03-29 – 2027-05-09** | 决赛主求解器最终调优定型（`A7`）、终版耗时冻结（`B5`）、离线单机包（`C5`）；主线稳固后由「仿真十全」按优先级推进阶段 1 `F2`（HOSMC vs RL 完整公平对照）、阶段 2 `F3`（ROS 2 Nav2 桥接）及阶段 3 `F4`（纯视觉 3D 渲染壳）`[规划中]` | **2027-05-09 完成主线性能定型与 F 组扩展最终 Go/No-Go 决策**（仅将可复现实测数据与稳定离线素材纳入展示，绝不拖累主线） |
@@ -406,7 +407,7 @@ flowchart TB
 | 15 | 实测基准 | [`benchmarks/results/latest.md`](../benchmarks/results/latest.md) · [`speed_ace.md`](../benchmarks/results/speed_ace.md) | 已合入 `main` | 三算法 P50/P100 基线与 Corridor-ALT 大图测速对比（交付物 `#3`, `#5`） |
 | 16 | 零 CDN 可视化 | [`simulation/index.html`](../simulation/index.html) · [`simulation/dashboard.html`](../simulation/dashboard.html) · [`yuki-logo.svg`](../simulation/assets/yuki-logo.svg) | Sprint 4 已合入 | 离线 2D 交互演示页、雪白主题团队进展看板与 C3 官方队标（交付物 `#4`） |
 | 17 | 开源合规 | [`license-and-compliance-audit.md`](license-and-compliance-audit.md) | 已合入 `main` | 零依赖验证、隐私边界扫描与 OSI 许可合规审计（根 `LICENSE` `[待马总拍板后落盘]`） |
-| 18 | 阶段 1–3 物理仿真扩展 | [`simulation/mujoco/README.md`](../simulation/mujoco/README.md) · `docs/reports/mujoco-hosmc-vs-rl.md` · `ros2_bridge/` | `F1` 原型已完成，其余 `[规划中]` | 马总拍板的单一物理真值源三阶段分层扩展（MuJoCo / HOSMC vs RL 对照 / ROS 2 Nav2 桥接，WBS `F1`–`F3`） |
+| 18 | 阶段 1–3 物理仿真扩展 | [`simulation/mujoco/README.md`](../simulation/mujoco/README.md) · [`simulation/ros2_bridge/README.md`](../simulation/ros2_bridge/README.md) · `docs/reports/mujoco-hosmc-vs-rl.md` | `F1` 阶段 1/1.5 与 `F3` 话题桥接原型已完成；Nav2/实车及 `F2`/`F4` `[规划中]` | 马总拍板的单一物理真值源三阶段分层扩展（MuJoCo / HOSMC vs RL 对照 / ROS 2 桥接与 Nav2 适配，WBS `F1`–`F3`） |
 | 19 | 终版交付报告 | `docs/reports/NAISC-2027-Micron-Final-Report.md` | `[规划中]` | 2/18 官方题包接入并冻结实测数据后的正式交付总报告（WBS `D5`） |
 | 20 | 官方条款追踪 | `docs/micron-requirements-traceability.md` | `[规划中]` | 2/18 Briefing 后“官方条款 → 测试用例”追踪矩阵（WBS `B4`） |
 | 21 | 历史底盘参考 | [`方案企划.md`](方案企划.md) · [`V2.1改板建议.md`](V2.1改板建议.md) · [`protocol/README.md`](protocol/README.md) | 历史参考留档 | 早期底盘历史企划、板卡评审与通信草案（不参与竞赛软件主线依赖） |

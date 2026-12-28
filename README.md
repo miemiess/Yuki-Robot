@@ -12,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)；阶段 1.5 已合入 `main`，接通 `sample_fab` 南侧巷道 `auto` 规划双轮闭环、共面空间湿滑区实测与 Blender 5.3.1 OptiX 纯视觉 3D 回放脚本（大体积渲染成片与关键帧存于仓库外）。全套单测共 310 项：未安装 MuJoCo 时 297 项通过、13 项跳过，安装后 310 项全部通过。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)；阶段 1.5 已合入 `main`，接通 `sample_fab` 南侧巷道 `auto` 规划双轮闭环、共面空间湿滑区实测与 Blender 5.3.1 OptiX 纯视觉 3D 回放脚本（大体积渲染成片与关键帧存于仓库外）。阶段 2（本地分支 `miemiess/yuki-stage2-ros2-integration`，快进合入 `3ec2be4`）新增[可选 ROS 2 Jazzy 拓扑规划桥接](simulation/ros2_bridge/README.md)，复用 `auto` 与等待/绕行决策且标准库适配层可脱离 ROS 运行，WSL2 Ubuntu 24.04.5 实测 ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7 本机回环通过（当前采用固定拓扑起点与本机回环，Nav2 行为树及实车联调待完成）。全套单测共 318 项：无可选依赖时离线必过 304 项、14 项跳过；含 MuJoCo 时 317 项通过、1 项跳过；WSL2 加载 ROS 2 Jazzy 时 305 项通过、13 项跳过（五组环境均 0 失败）。
 
 ---
 
@@ -87,6 +87,7 @@ Yuki/
 │   ├── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
 │   ├── dashboard.html                # [现有] 中英双语团队进展看板
 │   ├── mujoco/                       # [现有] 可选 MuJoCo 阶段 1 / 1.5 刚体对照、规划闭环与 Blender 回放脚本（依赖与成片在仓库外）
+│   ├── ros2_bridge/                  # [现有] 可选阶段 2 ROS 2 Jazzy 拓扑规划桥接与本机回环配置（ROS 2 依赖在仓库外，Nav2 与实车联调待完成）
 │   └── assets/                       # [现有] 队标 SVG（亮色、暗色、图标）
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
@@ -329,6 +330,10 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - 配套脚本 [`render_blender_cleanroom.py`](simulation/mujoco/render_blender_cleanroom.py) 直接消费 60 Hz 物理位姿流（渲染端零二次物理求解），已在仓库外使用 Blender 5.3.1 OptiX 渲染 13 s 雪白洁净室 3D 实证片与 3 张 1080p 关键帧。
 - 边界：仅覆盖合成地图南侧摘录、单一闭塞与两种清障时长；载荷固定于单滚转轴托盘，物理参数待实车标定，5 Hz 位姿修正与清障估计基于仿真状态及已知几何；Blender 场景外观与叠字为展示几何，大体积视频与 PNG 帧存于仓库外。
 
+**阶段 2 增补：可选 ROS 2 Jazzy 拓扑规划桥接**（[说明与复现](simulation/ros2_bridge/README.md)）。在 [`simulation/ros2_bridge/`](simulation/ros2_bridge/README.md) 新增纯标准库适配层（[`bridge_core.py`](simulation/ros2_bridge/bridge_core.py)）与延迟加载的 ROS 2 Jazzy 节点（[`yuki_planner_node.py`](simulation/ros2_bridge/yuki_planner_node.py)），直接复用仓库 `auto` 规划器与 Wait-vs-Detour 决策；必跑软件与纯标准库测试不依赖 ROS 2。在 WSL2 Ubuntu 24.04.5（ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7，`127.0.0.1` 隔离 UDP 回环）上，针对 `sample_fab.json` 合成地图与占位车型实测 `/yuki/goal_pose`、`/yuki/blocked_edges`、`/yuki/plan`、`/yuki/decision_status` 与 `/yuki/cmd_vel`：通过目标规划（`CONTINUE`）、8 s 短封等待（`WAIT`，空路径与零速）、45 s 长封绕行（`DETOUR`，`A2 → P1 → P2 → A3 → A4 → G1`）、空快照解除恢复（`CONTINUE`）、3 s 预览超时回零与非法 JSON 拦截（`INVALID_INPUT`）。全套 318 项单测在五组环境下均 0 失败（无可选依赖离线必过 304 项 / 14 跳过；含 MuJoCo 317 项过 / 1 跳过；WSL2 Jazzy 305 项过 / 13 跳过）。
+
+- 边界：当前采用固定拓扑起点（`start_node` 与可选 `arrived_from` 运行期间固定）与本机回环，未接入动态定位或轨迹跟踪；`/yuki/cmd_vel` 仅作限时开环仿真预览且禁止重映射，严禁接入实体底盘；**Nav2 行为树插件对接与实车联调仍待完成**，测试未测量控制精度、规划性能或生产安全指标。
+
 ---
 
 ## 4. 原创增量、底座复用边界与许可说明
@@ -353,7 +358,7 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 ## 5. 系统能力、工具栈、数据来源与已知局限
 
 - **当前能力**：带 CLI 的 Python 规划器，支持任意起终点查询、三种算法、带拒绝原因的巷道宽度 / 禁行区 / 转角扫掠检查、等待/绕行决策与 P50/P100 基准测试；供网页调用的本地 JSON 接口；航向 A\* 与风险加权决策原型；可选的 Corridor-ALT A\* 与自适应 `auto`；编队、托盘平衡、走廊护栏、托盘控制与检滑融合的纯软件仿真及其耦合流程；软件协议层与几何包络模块；中英双语离线/在线 2D 演示，支持实时起终点、障碍注入、算法对比与 `1×1 / 1×2 / 2×2` 回放。
-- **核心技术栈**：Python 3.11+（规划器、基准与测试仅使用标准库；在 CPython 3.14 上开发与测试）、HTML5 Canvas / 原生 JS（零依赖离线可视化）、可选 ROS 2 Jazzy（后期实机演示扩展）。
+- **核心技术栈**：Python 3.11+（规划器、基准与测试仅使用标准库；在 CPython 3.14 上开发与测试）、HTML5 Canvas / 原生 JS（零依赖离线可视化）、可选 ROS 2 Jazzy 拓扑规划桥接（本机回环已实测，Nav2 行为树与实车联调待完成）。
 - **数据来源**：
   - 规划器、基准测试与网页演示使用**合成的晶圆厂巷道与示例机器人尺寸**，均明确标注为占位数据。
   - 官方晶圆厂布局、3 类机器人车型与评测案例将在 **2027-02-18 Micron 赛题说明会**发布后接入。
@@ -450,3 +455,4 @@ python scripts/repo_guard.py
 - [Yuki 开发日志](docs/DEVLOG.md)
 - [仓库协作指引 AGENTS.md](AGENTS.md)
 - [可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)
+- [可选 ROS 2 Jazzy 阶段 2 拓扑规划桥接](simulation/ros2_bridge/README.md)

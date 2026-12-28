@@ -30,6 +30,37 @@
 
 ---
 
+## [2026-12-28] 阶段 2：可选 ROS 2 Jazzy 拓扑规划桥接层与 WSL2 本机回环实测（分支 `miemiess/yuki-stage2-ros2-integration`，基于 `origin/main` `20c4521` 快进合入 `3ec2be4`）
+
+- **状态**：待合入 `main`（本地分支 `miemiess/yuki-stage2-ros2-integration` 零冲突快进合入 `3ec2be4`）
+- **对应 WBS**：`F3`（阶段 2 可选 ROS 2 话题桥接原型；Nav2 行为树与实车联调仍待完成）、`E4`
+- **核心交付**：
+  - **可选 ROS 2 桥接层与纯标准库适配**（`3ec2be4`）：在既有 `simulation/` 目录下新增 [`simulation/ros2_bridge/`](../simulation/ros2_bridge/README.md)（含 [`bridge_core.py`](../simulation/ros2_bridge/bridge_core.py)、[`yuki_planner_node.py`](../simulation/ros2_bridge/yuki_planner_node.py)、[`loopback.xml`](../simulation/ros2_bridge/loopback.xml) 及 `ament_python` 包配置 [`package.xml`](../simulation/ros2_bridge/package.xml)、[`setup.py`](../simulation/ros2_bridge/setup.py)、[`setup.cfg`](../simulation/ros2_bridge/setup.cfg)），直接复用仓库 `make_planner("auto", ...)` 与 Wait-vs-Detour 决策；ROS 2 导入延迟至节点启动，纯标准库适配层可完全脱离 ROS 离线运行，零新增顶层目录、零侵入必跑核心依赖；
+  - **话题接口与仿真安全护栏**：订阅 `/yuki/goal_pose`（`PoseStamped`）与 `/yuki/blocked_edges`（`String` 全量权威快照），发布 `/yuki/plan`（`nav_msgs/Path`，`Transient Local`）、`/yuki/decision_status`（`String` JSON，`Transient Local`）与 `/yuki/cmd_vel`（`Twist`，含 10 Hz 心跳）；默认全零速，显式开启 `simulation_preview` 时仅在 `CONTINUE` / `DETOUR` 授权最多 3 s 首段 `linear.x` 预览（上限 `0.20 m/s`），非法输入或授权到期立即归零，拒绝 `/yuki/cmd_vel` 重映射，严禁接入实体底盘；
+  - **自动化测试与全口径同步**：新增 [`test_ros2_bridge_optional.py`](../tests/test_ros2_bridge_optional.py)（8 项：7 项离线标准库测试 + 1 项 `rclpy` 活体回环测试，全套单测 310 → 318 项），同步更新 [`simulation/dashboard.html`](../simulation/dashboard.html)、[`README.md`](../README.md)、[`README.en.md`](../README.en.md)、[`NAISC-2027-Micron-任务拆解与分工清单.md`](NAISC-2027-Micron-任务拆解与分工清单.md) 与 [`NAISC-2027-Micron-项目总企划与技术路线.md`](NAISC-2027-Micron-项目总企划与技术路线.md)。
+- **阶段 2 实测**（WSL2 Ubuntu 24.04.5 LTS，内核 6.18.58.1，系统 CPython 3.12.3，ROS 2 Jazzy `rclpy` 7.1.13 + Fast DDS 2.14.7，独立 ROS 域 + `127.0.0.1` UDP 回环白名单；使用 `sample_fab.json` 合成地图与 `micron_placeholder.json` 占位车型；节点退出码 `0`，源码启动、临时安装可执行入口及 `ros2 run` 均实跑验证）：
+
+  | 输入或事件 | 决策状态 | `/yuki/plan` 路径点 | `linear.x`（开启预览） |
+  |---|---|---|---:|
+  | 目标 `G1` | `CONTINUE` | `A2 → A3 → A4 → G1` | `0.20 m/s` |
+  | 封 `A2–A3`，预计 8 s | `WAIT` | 空 | `0.00 m/s` |
+  | 同一边改为 45 s | `DETOUR` | `A2 → P1 → P2 → A3 → A4 → G1` | `0.20 m/s` |
+  | 空快照解除封边 | `CONTINUE` | `A2 → A3 → A4 → G1` | `0.20 m/s` |
+  | 3 s 预览授权到期 | `CONTINUE` | `A2 → A3 → A4 → G1` | `0.00 m/s` |
+  | 非法 JSON 输入 | `INVALID_INPUT` | 空 | `0.00 m/s` |
+
+  - **五组环境 318 项回归零失败**：Windows 默认 CPython 3.14.7（`304 过 / 14 跳过`）、Windows 干净 CPython 3.12.16（`304 过 / 14 跳过`）、WSL2 未加载 Jazzy（`304 过 / 14 跳过`）、Windows MuJoCo CPython 3.12.16（`317 过 / 1 跳过`）、WSL2 加载 Jazzy（`305 过 / 13 跳过`）。
+- **验证**：
+  - 全套自动化单测由 310 项增至 **318 项**：无依赖系统 Python 单进程离线必过 **304 项**（14 项跳过：MuJoCo 13 项 + `rclpy` 1 项，0 失败）；含 MuJoCo 可选环境 **317 项通过、1 项跳过（缺 `rclpy`）、0 失败**；WSL2 ROS 2 Jazzy 环境 **305 项通过、13 项跳过（缺 MuJoCo）、0 失败**；五组环境 318 项回归零失败；
+  - [`scripts/repo_guard.py`](../scripts/repo_guard.py) 退出码 `0`：11 个顶层目录、相对链接零死链、零隐私与本机路径泄漏、`simulation/` 零外链资源、R4.1 校验 25/25；`git diff --check` 干净。
+- **边界与待办**：
+  - 当前采用固定拓扑起点（`start_node` 与可选入向 `arrived_from` 在节点运行期间固定）与本机回环（`127.0.0.1`），地图与车型均为合成/占位数据；
+  - `/yuki/cmd_vel` 仅为有限时长的开环仿真预览速度，不含定位反馈、轨迹跟踪、局部避障或硬件安全停机联锁，严禁接入实体底盘；
+  - **Nav2 行为树插件 / 任务适配器对接、动态 TF 定位匹配、产线调度对接与实车联调均未安装或未验证，仍待后续完成**；测试未测量控制精度、规划性能或生产安全指标；
+  - 主线最高优先待办不变：`E3`（2027-02-07 12:00 SGT 官方报名硬截止）与 `E2`（根目录正式 `LICENSE` 待马总拍板）。
+
+---
+
 ## [2026-12-28] 阶段 1.5：规划器接通 MuJoCo 双轮闭环、空间湿滑区实测与 Blender 5.3.1 3D 实证（分支 `miemiess/yuki-stage15-integration`，基于 `origin/main` `2c85bca` 快进合入 `804775b`）
 
 - **状态**：已合入 `main`（零冲突快进合入 `804775b`，同步记录 `9c597f2`）
