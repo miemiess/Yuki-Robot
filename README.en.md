@@ -12,7 +12,7 @@
 > **NAISC 2027 · Local Track 03 (Micron Technology)**
 
 **Team**: `LUCA` · `ZOEY` · `YUCHEN` · `AIKO` (3–5 members; role split near the end of this document)<br>
-**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`. The six Sprint 4 tracks (adaptive `auto`, coupled software pipeline, software protocol layer, geometry envelope, repository guard, and the whitepaper with the demo upgrade) are integrated, and all 288 unit tests pass.
+**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`. The six Sprint 4 tracks (adaptive `auto`, coupled software pipeline, software protocol layer, geometry envelope, repository guard, and the whitepaper with the demo upgrade) are merged into `main`. Sprint 5 is complete on its integration branch and adds the collaboration guide [`AGENTS.md`](AGENTS.md), the [development log (Chinese)](docs/DEVLOG.md) and an [optional MuJoCo stage 1 rigid-body comparison (Chinese)](simulation/mujoco/README.md). The full suite has 301 unit tests: without MuJoCo 294 pass and 7 are skipped; with it installed all 301 pass.
 
 ---
 
@@ -80,16 +80,19 @@ Yuki/
 ├── README.en.md                      # Project entry (English)
 ├── LICENSE                           # [TODO] Root OSI license (MIT or Apache-2.0)
 ├── CONTRIBUTING.md                   # [Existing] Contributing guide: directory boundaries, self-checks, offline & license rules
+├── AGENTS.md                         # [Existing] Repository-wide working rules for coding tools & teammates
 ├── .github/workflows/ci.yml          # [Existing] CI: repository guard, tests, CLI and benchmark smoke runs, offline asset check
 ├── scripts/repo_guard.py             # [Existing] Repository guard: directories, links, privacy, external assets & R4.1 checksums
 ├── simulation/
 │   ├── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.2, can use the local Python core
 │   ├── dashboard.html                # [Existing] Bilingual team progress board
+│   ├── mujoco/                       # [Existing] Optional MuJoCo stage 1 rigid-body comparison (dependency installed outside the repo)
 │   └── assets/                       # [Existing] Team logo SVGs (light, dark, icon)
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [Existing] Task breakdown (WBS) & role claim sheet
 │   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [Existing] Master plan & technical roadmap
+│   ├── DEVLOG.md                     # [Existing] Development log (newest entry first)
 │   ├── 方案企划.md                    # [Existing] Original modular chassis proposal
 │   ├── protocol/README.md            # [Existing] Draft communication interface
 │   ├── architecture-and-dataflow.md  # [Existing] Architecture & dataflow (Deliverable #1)
@@ -303,6 +306,18 @@ These modules are software simulations. They are **not connected to the CLI, the
 | Software protocol layer [`hil_protocol.py`](planner/hil_protocol.py) | CRC-16 binary frames for motion commands and chassis telemetry, a stream decoder and a watchdog; a timeout, emergency stop or sensor limit enters `SAFE_HOLD`, which needs an explicit reset | Software protocol layer with fault-injection tests, [49 in total](tests/test_hil_protocol.py). Uses synthetic bytes only: no real chassis was connected, and it is not hardware-in-the-loop validation, a safety certification or a hard real-time guarantee |
 | Geometry envelope [`geometry_envelope.py`](planner/geometry_envelope.py) | Aisle width for 90° corners and tip-over speed limits. At the best turning radius, Class A / B / C need 1.055 / 1.389 / 2.110 m; the existing circumscribed-circle model gives 1.421 / 1.844 / 2.843 m | [31 tests](tests/test_geometry_envelope.py). Robot sizes, masses and centres of mass are placeholders; a wide radius needs more room, so this does not justify relaxing the existing check; grip is not checked, so always take the lower of this limit and the slip limit from `corner_limits` |
 
+**New in Sprint 5: optional MuJoCo stage 1 rigid-body comparison** ([details and reproduction, Chinese](simulation/mujoco/README.md)). The core software does not depend on MuJoCo. The table shows means over three evaluation seeds with MuJoCo 4.2.0, a 2 ms step and 100 Hz control:
+
+| Controller | Peak roll (°) | Tail mean error (°) | Tray torque total variation (N·m) |
+|---|---:|---:|---:|
+| PID | 0.4606 | 0.0395 | 13.350 |
+| First-order SMC | 0.2969 | 0.0765 | 412.472 |
+| HOSMC | 0.2856 | 0.0468 | 148.698 |
+| Lightweight PPO | 0.7100 | 0.0281 | 3.598 |
+
+- HOSMC has the lowest peak roll, and its torque total variation is 63.9% below first-order SMC. Lightweight PPO has the lowest tail error and the smoothest torque, but the highest peak roll.
+- Limits: a single 6 s synthetic scenario; the wet phase is switched by time, the load is fixed on a tray that can only roll, collisions serve only as a disturbance, and the physical parameters still need calibration on a real robot. The scenario differs from the pure-Python simulation above, so do not mix the numbers.
+
 ---
 
 ## 4. Original Competition Work vs. Reused Base & Licensing
@@ -421,3 +436,6 @@ python scripts/repo_guard.py
 - [NAISC 2027 Official Timeline](https://naisc.aisingapore.org/#timeline)
 - [Yuki Detailed Development Plan (Chinese)](docs/NAISC-2027-Micron-开发计划.md)
 - [Yuki Micron Track Task Breakdown & Role Sheet (Chinese)](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
+- [Yuki Development Log (Chinese)](docs/DEVLOG.md)
+- [Repository collaboration guide AGENTS.md (Chinese)](AGENTS.md)
+- [Optional MuJoCo stage 1 rigid-body comparison (Chinese)](simulation/mujoco/README.md)

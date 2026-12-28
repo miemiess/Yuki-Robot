@@ -53,7 +53,7 @@
 
 从最新 `origin/main` 开始，在任务专属分支和独立工作区工作；不得改动其他工作区或超出任务许可的文件。协作前确认文件所有权，避免并行编辑同一文件。提交前检查暂存区，按文件清单逐项暂存；不得使用会夹带无关文件的全量暂存。
 
-当前主线尚无 `docs/DEVLOG.md`：提及该路径时只用行内代码，不创建指向它的相对 Markdown 链接，也不要仅为占位而创建文件。若该文件已进入主线且任务要求更新，则按时间倒序维护，最新条目置顶，保留既有记录。
+开发日志为 [docs/DEVLOG.md](docs/DEVLOG.md)。每次迭代交付都要按时间倒序追加记录，最新条目置顶，保留既有记录，只写实际发生并核实过的内容。
 
 每次向 `main` 推送前，都要同步团队进展看板 `simulation/dashboard.html`：核对阶段、完成项、版本标识和限制说明与代码及文档一致；不能把未经验证的工作标为完成。未获明确授权，不推送、不创建 Pull Request。
 
@@ -79,5 +79,7 @@ git status --short
 - [NAISC 2027 项目企划与技术路线](docs/NAISC-2027-Micron-项目总企划与技术路线.md)
 - [开发计划](docs/NAISC-2027-Micron-开发计划.md)
 - [任务拆解与分工清单](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
+- [开发日志（倒序）](docs/DEVLOG.md)
+- [可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)
 - [系统架构与数据流](docs/architecture-and-dataflow.md)
 - [许可证与合规审计](docs/license-and-compliance-audit.md)

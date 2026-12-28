@@ -565,7 +565,7 @@
         <div>
           <h1 class="brand-title">
             <span data-zh="YUKI · 雪境项目进展看板" data-en="YUKI · Snow-White Progress Board">YUKI · 雪境项目进展看板</span>
-            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="Sprint 4 已整合 · 基线 c7d4537" data-en="Sprint 4 integrated · base c7d4537">Sprint 4 已整合 · 基线 c7d4537</span></span>
+            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="Sprint 5 已整合，待评审 · 基线 a145556" data-en="Sprint 5 integrated, pending review · base a145556">Sprint 5 已整合，待评审 · 基线 a145556</span></span>
           </h1>
           <div class="brand-sub" data-zh="NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略" data-en="NAISC 2027 Micron Track 03 · Team Progress Board · 70/20/10 Strategy">
             NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略
@@ -582,8 +582,8 @@
     <section class="telemetry-strip reveal" style="--d:70ms" aria-label="核心进度指标 / Key metrics">
       <div class="metric-cell">
         <div class="metric-k" data-zh="整合分支自动化单测" data-en="Unit Tests, Integration Branch">整合分支自动化单测</div>
-        <div class="metric-v pine"><span class="ticker" data-target="288">288</span> / 288</div>
-        <div class="metric-sub" data-zh="Python 3.11 / 3.12 / 3.14 本机实跑；基线 195 项，新增 93 项" data-en="Run locally on Python 3.11 / 3.12 / 3.14; 195 baseline + 93 new">Python 3.11 / 3.12 / 3.14 本机实跑；基线 195 项，新增 93 项</div>
+        <div class="metric-v pine"><span class="ticker" data-target="301">301</span> / 301</div>
+        <div class="metric-sub" data-zh="含 MuJoCo 环境全过；离线必过 294 项（无 MuJoCo 时另 7 项跳过）" data-en="All pass with MuJoCo; 294 pass offline without it (7 skipped)">含 MuJoCo 环境全过；离线必过 294 项（无 MuJoCo 时另 7 项跳过）</div>
       </div>
       <div class="metric-cell">
         <div class="metric-k" data-zh="auto 大图热查询（对 A*）" data-en="auto on Large Map, Warm (vs A*)">auto 大图热查询（对 A*）</div>
@@ -591,13 +591,13 @@
         <div class="metric-sub" data-zh="首次 P50 0.149 ms；整合后复测 9.26×" data-en="Initial P50 0.149 ms; 9.26× on re-run">首次 P50 0.149 ms；整合后复测 9.26×</div>
       </div>
       <div class="metric-cell">
-        <div class="metric-k" data-zh="HOSMC 峰值倾角（对 PID，仿真）" data-en="HOSMC Peak Tilt (vs PID, simulated)">HOSMC 峰值倾角（对 PID，仿真）</div>
+        <div class="metric-k" data-zh="HOSMC 峰值倾角（对 PID，纯 Python 仿真）" data-en="HOSMC Peak Tilt (vs PID, pure-Python sim)">HOSMC 峰值倾角（对 PID，纯 Python 仿真）</div>
         <div class="metric-v">−<span class="ticker" data-target="82.1" data-dec="1">82.1</span>%</div>
         <div class="metric-sub" data-zh="力矩总变差比 SMC 少 56.3%，仍高于 PID" data-en="Torque variation 56.3% below SMC, still above PID">力矩总变差比 SMC 少 56.3%，仍高于 PID</div>
       </div>
       <div class="metric-cell">
-        <div class="metric-k" data-zh="Sprint 4 工作线" data-en="Sprint 4 Tracks">Sprint 4 工作线</div>
-        <div class="metric-v ice"><span class="ticker" data-target="6">6</span> / 6</div>
+        <div class="metric-k" data-zh="Sprint 5 工作线" data-en="Sprint 5 Tracks">Sprint 5 工作线</div>
+        <div class="metric-v ice"><span class="ticker" data-target="3">3</span> / 3</div>
         <div class="metric-sub" data-zh="全部完成，合并零冲突" data-en="All complete, merged without conflicts">全部完成，合并零冲突</div>
       </div>
     </section>
@@ -609,7 +609,8 @@
         <button class="tab-btn" data-tab="roadmap" type="button" data-zh="赛程与展示节点" data-en="Milestones">赛程与展示节点</button>
       </div>
       <div class="filter-pills" id="trackFilters">
-        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (9)" data-en="All (9)">全部 (9)</button>
+        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (12)" data-en="All (12)">全部 (12)</button>
+        <button class="f-pill" data-filter="s5" type="button" data-zh="Sprint 5 (3)" data-en="Sprint 5 (3)">Sprint 5 (3)</button>
         <button class="f-pill" data-filter="s4" type="button" data-zh="Sprint 4 (6)" data-en="Sprint 4 (6)">Sprint 4 (6)</button>
         <button class="f-pill" data-filter="base" type="button" data-zh="既有基线 (3)" data-en="Baseline (3)">既有基线 (3)</button>
       </div>
@@ -692,10 +693,15 @@
             <div class="mile-title" data-zh="Sprint 1–3 上线 main" data-en="Sprints 1–3 Live on Main">Sprint 1–3 上线 main</div>
             <div class="mile-desc" data-zh="Corridor-ALT、三大特色、Phase 2 HOSMC/检滑仿真、双语 README 与 Pages 上线（195 项单测）。" data-en="Corridor-ALT, 3 signature features, HOSMC and slip simulation, bilingual README and Pages live (195 tests).">Corridor-ALT、三大特色、Phase 2 HOSMC/检滑仿真、双语 README 与 Pages 上线（195 项单测）。</div>
           </div>
-          <div class="mile current">
+          <div class="mile">
             <div class="mile-date">2026-12-28 · SPRINT 4</div>
             <div class="mile-title" data-zh="六路整合完成" data-en="Six Tracks Integrated">六路整合完成</div>
             <div class="mile-desc" data-zh="auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。" data-en="Adaptive auto router, software coupling of planning and guard with E2E tests, repo_guard CI, HIL-style software protocol, swept geometry, fault-injection demo and whitepaper (288 tests).">auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。</div>
+          </div>
+          <div class="mile current">
+            <div class="mile-date">2026-12-28 · SPRINT 5</div>
+            <div class="mile-title" data-zh="MuJoCo 阶段 1 与协作规范" data-en="MuJoCo Stage 1 and Team Guides">MuJoCo 阶段 1 与协作规范</div>
+            <div class="mile-desc" data-zh="可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。后续阶段仍在规划中。" data-en="Optional MuJoCo rigid-body prototype, AGENTS.md guide, development log and three-stage simulation roadmap (301 tests, 7 of which need MuJoCo). Later stages are still planned.">可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。后续阶段仍在规划中。</div>
           </div>
           <div class="mile">
             <div class="mile-date">2027-02-07 &amp; 02-18</div>
@@ -722,6 +728,33 @@
 (function () {
   // Status as measured on 2026-12-28
   const tracks = [
+    {
+      group: "s5", zhOwner: "物理仿真", enOwner: "Physics Sim",
+      zhTitle: "MuJoCo 阶段 1：可选刚体物理对照原型",
+      enTitle: "MuJoCo Stage 1: Optional Rigid-Body Comparison Prototype",
+      zhDesc: "HOSMC 峰值滚转最低（0.2856°）；轻量 PPO 力矩最平稳，但峰值最高（0.7100°）",
+      enDesc: "HOSMC has the lowest peak roll (0.2856°); lightweight PPO has the smoothest torque but the highest peak (0.7100°)",
+      zhDetail: "simulation/mujoco/。MuJoCo 4.2.0，2 ms 步长，100 Hz 控制，三个种子均值；双轮接触摩擦 0.65 → 0.25 → 0.65。HOSMC 力矩总变差比 SMC 低 63.9%；PPO 尾段误差 0.0281°、力矩总变差 3.598 N·m，均为最低。导出精确 60 fps 轨迹 4332 帧。边界：单一 6 s 合成场景，湿滑按时间切换，载荷固定且托盘只有滚转自由度，碰撞仅作扰动验证，参数待实车标定。场景与纯 Python 仿真不同，数字不可混用。",
+      enDetail: "simulation/mujoco/. MuJoCo 4.2.0, 2 ms step, 100 Hz control, means over three seeds; contact friction at both wheels goes 0.65 → 0.25 → 0.65. HOSMC torque variation is 63.9% below SMC; PPO has the lowest tail error (0.0281°) and torque variation (3.598 N·m). Exports 4332 trajectory frames at exactly 60 fps. Limits: one 6 s synthetic scenario, wet phase switched by time, fixed load on a tray that can only roll, collisions used only as a disturbance, parameters not yet calibrated on a real robot. The scenario differs from the pure-Python simulation, so do not mix the numbers."
+    },
+    {
+      group: "s5", zhOwner: "仓库治理", enOwner: "Governance",
+      zhTitle: "AGENTS.md：仓库级协作指引",
+      enTitle: "AGENTS.md: Repository-Wide Collaboration Guide",
+      zhDesc: "目录职责、70/20/10 优先级、诚实报告边界与提交前自检",
+      enDesc: "Directory roles, 70/20/10 priorities, honest-reporting rules and pre-commit checks",
+      zhDetail: "根目录 AGENTS.md，适用于队友与各类编程助手；详细贡献流程仍见 CONTRIBUTING.md。",
+      enDetail: "AGENTS.md in the repository root, for teammates and coding assistants alike; the full contribution process stays in CONTRIBUTING.md."
+    },
+    {
+      group: "s5", zhOwner: "文档", enOwner: "Docs",
+      zhTitle: "docs/DEVLOG.md 开发日志与三阶段仿真路线",
+      enTitle: "docs/DEVLOG.md Development Log and Three-Stage Simulation Roadmap",
+      zhDesc: "倒序记录每次迭代；总企划与任务清单写入 MuJoCo、Nav2、3D 渲染三阶段",
+      enDesc: "Newest-first log of every iteration; the master plan and task list now cover the MuJoCo, Nav2 and 3D rendering stages",
+      zhDetail: "阶段 1 的 MuJoCo 原型（F1）已完成；完整 HOSMC 与强化学习对照（F2）、ROS 2 Nav2 桥接（F3）与 3D 渲染（F4）仍在规划中，均不阻塞参赛软件。",
+      enDetail: "The stage 1 MuJoCo prototype (F1) is done. The full HOSMC vs RL comparison (F2), the ROS 2 Nav2 bridge (F3) and 3D rendering (F4) are still planned, and none of them blocks the competition software."
+    },
     {
       group: "base", zhOwner: "主线基线", enOwner: "Baseline",
       zhTitle: "Sprint 3 六路整合（c7d4537）",
@@ -881,9 +914,9 @@
     const host = document.getElementById('trackList');
     const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter);
     host.innerHTML = items.map(t => {
-      const s4 = t.group === 's4';
-      const status = s4
-        ? (lang === 'zh' ? 'Sprint 4 已完成' : 'Sprint 4 done')
+      const sprint = { s4: 'Sprint 4', s5: 'Sprint 5' }[t.group];
+      const status = sprint
+        ? sprint + (lang === 'zh' ? ' 已完成' : ' done')
         : (lang === 'zh' ? '既有基线' : 'Baseline');
       return `<div class="track-row" role="button" tabindex="0" aria-expanded="false">
         <span class="owner-tag"><span class="avatar-dot av-done"></span>${t[lang + 'Owner']}</span>
@@ -891,7 +924,7 @@
           <div class="t-title">${t[lang + 'Title']}</div>
           <div class="t-desc">${t[lang + 'Desc']}</div>
         </div>
-        <span class="status-chip ${s4 ? 'st-done' : 'st-run'}">${status}</span>
+        <span class="status-chip ${sprint ? 'st-done' : 'st-run'}">${status}</span>
         <div class="track-detail">${t[lang + 'Detail']}</div>
       </div>`;
     }).join('');

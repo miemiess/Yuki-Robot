@@ -12,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已完成整合，288 项单测全部通过。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已在整合分支完成，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)。全套单测共 301 项：未安装 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
 
 ---
 
@@ -80,16 +80,19 @@ Yuki/
 ├── README.en.md                      # 项目主文档（全英文版）
 ├── LICENSE                           # [待办] 根目录 OSI 许可证（MIT 或 Apache-2.0）
 ├── CONTRIBUTING.md                   # [现有] 贡献指南：目录边界、自检命令、离线与许可要求
+├── AGENTS.md                         # [现有] 协作工具与队友的仓库级工作约定
 ├── .github/workflows/ci.yml          # [现有] 持续集成：仓库门禁、测试、命令行与基准冒烟、离线资源检查
 ├── scripts/repo_guard.py             # [现有] 仓库门禁：目录、链接、隐私、外链资源与 R4.1 校验和
 ├── simulation/
 │   ├── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
 │   ├── dashboard.html                # [现有] 中英双语团队进展看板
+│   ├── mujoco/                       # [现有] 可选 MuJoCo 阶段 1 刚体对照（依赖装在仓库外）
 │   └── assets/                       # [现有] 队标 SVG（亮色、暗色、图标）
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
 │   ├── NAISC-2027-Micron-任务拆解与分工清单.md  # [现有] 任务拆解（WBS）与角色认领表
 │   ├── NAISC-2027-Micron-项目总企划与技术路线.md  # [现有] 总企划与技术路线
+│   ├── DEVLOG.md                     # [现有] 开发日志（倒序，最新在最上方）
 │   ├── 方案企划.md                    # [现有] 原始模块化底盘企划
 │   ├── protocol/README.md            # [现有] 通信接口草案
 │   ├── architecture-and-dataflow.md  # [现有] 架构与数据流说明（交付物 #1）
@@ -303,6 +306,18 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 | 软件协议层 [`hil_protocol.py`](planner/hil_protocol.py) | 运动指令与底盘遥测的 CRC-16 二进制帧、流式解码与看门狗；超时、急停或传感器超限进入 `SAFE_HOLD`，须显式复位 | 软件协议层与故障注入测试，[49 项](tests/test_hil_protocol.py)。只使用合成字节，未连接真实底盘，不代表硬件在环验证或安全认证，也不保证硬实时 |
 | 几何包络 [`geometry_envelope.py`](planner/geometry_envelope.py) | 直角弯所需净宽与抗倾覆限速。A / B / C 类按最优转弯半径需 1.055 / 1.389 / 2.110 m，现有外接圆模型为 1.421 / 1.844 / 2.843 m | [31 项测试](tests/test_geometry_envelope.py)。车型尺寸、质量与重心均为占位参数；半径偏大时所需净宽反而更大，不能据此放宽现有判定；模块不检查摩擦，限速必须与 `corner_limits` 的打滑限速取较小值 |
 
+**Sprint 5 新增：可选 MuJoCo 阶段 1 刚体对照**（[说明与复现](simulation/mujoco/README.md)）。必跑软件不依赖 MuJoCo。下表为 MuJoCo 4.2.0、2 ms 步长、100 Hz 控制下三个评测种子的均值：
+
+| 控制器 | 峰值滚转 (°) | 尾段平均误差 (°) | 托盘力矩总变差 (N·m) |
+|---|---:|---:|---:|
+| PID | 0.4606 | 0.0395 | 13.350 |
+| 一阶 SMC | 0.2969 | 0.0765 | 412.472 |
+| HOSMC | 0.2856 | 0.0468 | 148.698 |
+| 轻量 PPO | 0.7100 | 0.0281 | 3.598 |
+
+- HOSMC 峰值滚转最低，力矩总变差比一阶 SMC 低 63.9%。轻量 PPO 尾段误差最低、力矩最平稳，但峰值滚转最高。
+- 边界：单一 6 s 合成场景；湿滑按时间切换，载荷固定且托盘只有滚转自由度，碰撞仅作扰动，物理参数待实车标定。这些数字与上文纯 Python 仿真的场景不同，不可混用。
+
 ---
 
 ## 4. 原创增量、底座复用边界与许可说明
@@ -421,3 +436,6 @@ python scripts/repo_guard.py
 - [NAISC 2027 官方时间表](https://naisc.aisingapore.org/#timeline)
 - [Yuki 详细开发计划](docs/NAISC-2027-Micron-开发计划.md)
 - [Yuki Micron 赛道任务拆解与分工清单](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
+- [Yuki 开发日志](docs/DEVLOG.md)
+- [仓库协作指引 AGENTS.md](AGENTS.md)
+- [可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)
