@@ -362,23 +362,23 @@
     gap: 8px;
   }
 
-  /* Vehicle Profile Selector (5 Classes) */
+  /* Vehicle Profile Selector (6 Classes: 3 Micron + 3 Yuki Modular) */
   .vehicle-bar {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 10px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 9px;
   }
   .vehicle-btn {
     position: relative;
     background: var(--bg-elev);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    padding: 10px 12px;
+    padding: 9px 11px;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3.5px;
     min-width: 0;
     box-shadow: var(--shadow-sm);
     transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
@@ -398,25 +398,39 @@
     border-color: var(--cyan);
     box-shadow: 0 0 0 1.5px var(--cyan), 0 10px 24px -8px rgba(2, 132, 199, 0.22);
   }
+  .vehicle-btn[data-vehicle="yuki_quad"] {
+    background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 100%);
+    border-color: rgba(109, 40, 217, 0.18);
+  }
+  .vehicle-btn[data-vehicle="yuki_quad"][aria-pressed="true"] {
+    background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 65%, #f5f3ff 100%);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-active);
+  }
   .vehicle-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px;
   }
   .vehicle-btn strong {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     color: var(--ink);
     line-height: 1.25;
   }
   .vehicle-tag {
-    font: 750 10px var(--mono);
-    padding: 2px 6px;
+    font: 750 9.5px var(--mono);
+    padding: 2px 5.5px;
     border-radius: 5px;
     background: var(--bg-muted);
     color: var(--ink-soft);
     white-space: nowrap;
+  }
+  .vehicle-tag.showcase {
+    background: var(--violet-soft);
+    color: var(--violet);
+    border: 1px solid var(--violet-line);
   }
   .vehicle-btn[data-group="micron"] .vehicle-tag {
     background: var(--cyan-soft);
@@ -431,14 +445,75 @@
     color: #0369a1;
   }
   .vehicle-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
     line-height: 1.3;
   }
   .vehicle-mini {
-    font: 650 11px var(--mono);
+    font: 650 10.5px var(--mono);
     color: var(--ink-soft);
-    margin-top: 2px;
+    margin-top: 1px;
+  }
+
+  /* Yuki Modular Multi-Scenario Recommendation Strip */
+  .scenario-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 13px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 60%, #f5f3ff 100%);
+    border: 1px solid var(--accent-line);
+    box-shadow: var(--shadow-sm);
+  }
+  .scenario-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .scenario-label {
+    font: 800 11px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-dark);
+    white-space: nowrap;
+  }
+  .scenario-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .scenario-chip {
+    border: 1px solid rgba(5, 150, 105, 0.25);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-weight: 750;
+    white-space: nowrap;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+  }
+  .scenario-chip:hover {
+    background: #ffffff;
+    border-color: var(--accent);
+    color: var(--accent-dark);
+    transform: translateY(-1px);
+  }
+  .scenario-chip[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+    border-color: var(--accent-dark);
+    box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.35);
+  }
+  .scenario-note {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
   }
 
   /* Selected Vehicle Spec Strip */
@@ -625,6 +700,8 @@
   .legend .rejected { background: repeating-linear-gradient(90deg, #f43f5e 0 4px, transparent 4px 7px); }
   .legend .blocked { background: #f59e0b; }
   .legend .keepout { height: 8px; width: 12px; border-radius: 2px; background: repeating-linear-gradient(45deg, rgba(244,63,94,0.85) 0 3px, rgba(15,23,42,0.5) 3px 6px); }
+  .legend .corridor-env { height: 9px; width: 14px; border-radius: 2px; background: rgba(16, 185, 129, 0.22); border: 1px dashed #34d399; }
+  .legend .scan-cone { height: 9px; width: 12px; border-radius: 2px 9px 9px 2px; background: linear-gradient(90deg, rgba(16,185,129,0.78), rgba(52,211,153,0.18)); }
 
   /* Query Controls Toolbar */
   .query-bar {
@@ -715,13 +792,106 @@
     background: var(--map);
     padding: 6px;
   }
-  canvas {
+  canvas#map {
     width: 100%;
     aspect-ratio: 1000 / 560;
     display: block;
     border-radius: 11px;
     cursor: crosshair;
   }
+  /* Feature 3: Expected-Route Corridor Lock Status Bar */
+  .lock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 14px;
+    background: linear-gradient(90deg, #07131c 0%, #0d1d29 65%, #0a1822 100%);
+    border-top: 1px solid rgba(52, 211, 153, 0.24);
+    color: #e2e8f0;
+  }
+  .lock-bar[data-status="alert-wait"] {
+    background: linear-gradient(90deg, #1d1407 0%, #241908 65%, #161412 100%);
+    border-top-color: rgba(251, 191, 36, 0.45);
+  }
+  .lock-bar[data-status="alert-detour"],
+  .lock-bar[data-status="hold"] {
+    background: linear-gradient(90deg, #210a12 0%, #290d16 65%, #190d14 100%);
+    border-top-color: rgba(244, 63, 94, 0.5);
+  }
+  .lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3.5px 10px;
+    border-radius: 999px;
+    font: 800 11px/1.2 var(--mono);
+    letter-spacing: 0.02em;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    color: #6ee7b7;
+    white-space: nowrap;
+  }
+  .lock-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+  }
+  .lock-bar[data-status="detour"] .lock-badge {
+    background: rgba(14, 165, 233, 0.18);
+    border-color: rgba(56, 189, 248, 0.48);
+    color: #7dd3fc;
+  }
+  .lock-bar[data-status="detour"] .lock-badge::before {
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+  }
+  .lock-bar[data-status="alert-wait"] .lock-badge {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.58);
+    color: #fde68a;
+  }
+  .lock-bar[data-status="alert-wait"] .lock-badge::before {
+    background: #fbbf24;
+    box-shadow: 0 0 9px rgba(251, 191, 36, 0.9);
+  }
+  .lock-bar[data-status="alert-detour"] .lock-badge,
+  .lock-bar[data-status="hold"] .lock-badge {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: rgba(251, 113, 133, 0.6);
+    color: #fecdd3;
+  }
+  .lock-bar[data-status="alert-detour"] .lock-badge::before,
+  .lock-bar[data-status="hold"] .lock-badge::before {
+    background: #fb7185;
+    box-shadow: 0 0 9px rgba(244, 63, 94, 0.95);
+  }
+  .lock-metrics {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 11px;
+  }
+  .lock-metric {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+  .lock-metric b {
+    font: 750 11.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: #f8fafc;
+  }
+  .lock-metric.ok b { color: #6ee7b7; }
+  .lock-metric.warn b { color: #fde68a; }
+  .lock-metric.bad b { color: #fda4af; }
   .map-hint-bar {
     display: flex;
     align-items: center;
@@ -1175,6 +1345,198 @@
     font-weight: 700;
   }
 
+  /* Feature 2: Absolute Tray Balance Monitor & Live 2D Bubble Level */
+  .balance-card {
+    padding: 13px 15px;
+    background: linear-gradient(160deg, #ffffff 0%, #f5fdf9 100%);
+    border-color: rgba(5, 150, 105, 0.22);
+  }
+  .balance-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .balance-head h2 { font-size: 14.5px; font-weight: 850; color: var(--ink); }
+  .balance-mode-pill {
+    font: 750 10.5px var(--mono);
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid var(--accent-line);
+    white-space: nowrap;
+  }
+  .balance-mode-pill[data-level="speed"] {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: var(--amber-line);
+  }
+  .balance-mode-pill[data-level="mid"] {
+    background: var(--cyan-soft);
+    color: var(--cyan);
+    border-color: var(--cyan-line);
+  }
+  .balance-slider-box {
+    padding: 8px 10px 7px;
+    border-radius: 11px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    margin-bottom: 10px;
+  }
+  .balance-slider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 2px;
+  }
+  .balance-slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .balance-range { width: 100%; display: block; }
+  .balance-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .balance-presets button {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 750;
+    color: var(--ink-soft);
+  }
+  .balance-presets button:hover,
+  .balance-presets button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .balance-presets button.demo-btn {
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+    color: var(--cyan);
+  }
+  .balance-presets button.demo-btn:hover {
+    background: #e0f2fe;
+    border-color: var(--cyan);
+  }
+  .balance-body {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 11px;
+    align-items: center;
+  }
+  .bubble-shell {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    padding: 4px;
+    background: radial-gradient(circle at 35% 28%, #1e293b 0%, #09121c 100%);
+    border: 1.5px solid rgba(52, 211, 153, 0.34);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65), 0 4px 14px -4px rgba(15, 23, 42, 0.32);
+    display: grid;
+    place-items: center;
+  }
+  canvas#bubble-level {
+    width: 110px;
+    height: 110px;
+    display: block;
+    border-radius: 50%;
+    cursor: default;
+  }
+  .balance-kpis {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .bal-metric {
+    padding: 5.5px 9px;
+    border-radius: 9px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .bal-metric small {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .bal-metric strong {
+    font: 800 11.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .bal-metric strong span { font-weight: 600; font-size: 10px; color: var(--muted); }
+  .bal-score-box {
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+  }
+  .bal-score-box[data-grade="mid"] {
+    background: var(--amber-soft);
+    border-color: var(--amber-line);
+  }
+  .bal-score-box[data-grade="low"] {
+    background: var(--rose-soft);
+    border-color: var(--rose-line);
+  }
+  .bal-score-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .bal-score-top small { font-size: 10.5px; font-weight: 750; color: var(--ink-soft); }
+  .bal-score-top strong { font: 850 14px var(--mono); color: var(--accent-dark); font-variant-numeric: tabular-nums; }
+  .bal-score-box[data-grade="mid"] .bal-score-top strong { color: var(--amber); }
+  .bal-score-box[data-grade="low"] .bal-score-top strong { color: var(--rose); }
+  .bal-score-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.10);
+    overflow: hidden;
+  }
+  .bal-score-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+    transition: width .22s ease, background .22s ease;
+  }
+  .bal-score-box[data-grade="mid"] .bal-score-fill { background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%); }
+  .bal-score-box[data-grade="low"] .bal-score-fill { background: linear-gradient(90deg, #be123c 0%, #fb7185 100%); }
+  .balance-strategy {
+    margin-top: 8px;
+    padding: 6.5px 9px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.035);
+    border: 1px dashed var(--line-strong);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
   /* C2: Wait vs. Detour ETA Visual Bar Chart & Critical Ruler */
   .eta-viz {
     margin: 10px 0 6px;
@@ -1608,6 +1970,46 @@
     font-size: 11.5px;
     font-weight: 700;
     text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .rig-pair {
+    grid-area: 1 / 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .rig-pair-b {
+    grid-row: 3;
+  }
+  .rig-pair .rig-module {
+    grid-area: auto;
+    min-width: 68px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+  .rig[data-formation="quad"] {
+    padding: 11px 10px;
+    border-color: rgba(52, 211, 153, 0.34);
+  }
+  .rig[data-formation="quad"] .rig-load {
+    min-width: 148px;
+    padding: 6px 12px;
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 0 14px rgba(245, 158, 11, 0.16);
+  }
+  .rig-frame-bar {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    top: 22%;
+    bottom: 22%;
+    border: 1.5px dashed rgba(52, 211, 153, 0.42);
+    border-radius: 9px;
+    pointer-events: none;
+    z-index: 1;
   }
   .metrics {
     display: grid;
@@ -1747,7 +2149,7 @@
   @media (max-width: 1260px) {
     .top-link { display: none; }
   }
-  @media (max-width: 1180px) {
+  @media (max-width: 1220px) {
     .wrap { width: calc(100% - 28px); }
     .vehicle-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .workbench { grid-template-columns: 1fr; }
@@ -1827,15 +2229,33 @@
       <span class="vehicle-mini">W_min 2.25m · D_turn 3.44m</span>
     </button>
     <button class="vehicle-btn" type="button" data-vehicle="yuki_solo" data-group="yuki" aria-pressed="false">
-      <span class="vehicle-top"><strong data-i="vehYukiSolo">Yuki 1×1 单车</strong><span class="vehicle-tag">1×1</span></span>
-      <span class="vehicle-sub" data-i="vehYukiSoloSub">双轮足单车 · 可穿窄捷径</span>
+      <span class="vehicle-top"><strong data-i="vehYukiSolo">Yuki 1×1</strong><span class="vehicle-tag">1×1</span></span>
+      <span class="vehicle-sub" data-i="vehYukiSoloSub">窄道敏捷单车 · 可穿窄捷径</span>
       <span class="vehicle-mini">W_min 1.10m · D_turn 1.52m</span>
     </button>
     <button class="vehicle-btn" type="button" data-vehicle="yuki_duo" data-group="yuki" aria-pressed="false">
-      <span class="vehicle-top"><strong data-i="vehYukiDuo">Yuki 1×2 编队</strong><span class="vehicle-tag">1×2</span></span>
-      <span class="vehicle-sub" data-i="vehYukiDuoSub">双车协同大件 · 沿宽通道搬运</span>
+      <span class="vehicle-top"><strong data-i="vehYukiDuo">Yuki 1×2</strong><span class="vehicle-tag">1×2</span></span>
+      <span class="vehicle-sub" data-i="vehYukiDuoSub">双车联体托盘 · 长条中载</span>
       <span class="vehicle-mini">W_min 2.30m · D_turn 3.08m</span>
     </button>
+    <button class="vehicle-btn" type="button" data-vehicle="yuki_quad" data-group="yuki" aria-pressed="false">
+      <span class="vehicle-top"><strong data-i="vehYukiQuad">Yuki 2×2</strong><span class="vehicle-tag showcase" data-i="tagShowcase">扩展展示</span></span>
+      <span class="vehicle-sub" data-i="vehYukiQuadSub">四车重载矩阵 · 共享大晶圆盘</span>
+      <span class="vehicle-mini">W_min 2.54m · D_turn 3.59m</span>
+    </button>
+  </div>
+
+  <!-- Feature 1: Yuki Multi-Scenario One-Click Recommendation Strip -->
+  <div class="scenario-strip" id="scenario-strip" aria-live="polite">
+    <div class="scenario-left">
+      <span class="scenario-label" data-i="scenarioTitle">Yuki 多车联动场景推荐</span>
+      <div class="scenario-chips" role="group" data-aria="scenarioTitle">
+        <button type="button" class="scenario-chip" data-scenario="yuki_solo" aria-pressed="false" data-i="scenLight">轻载窄道 → 1×1</button>
+        <button type="button" class="scenario-chip" data-scenario="yuki_duo" aria-pressed="false" data-i="scenMid">长条中载 → 1×2</button>
+        <button type="button" class="scenario-chip" data-scenario="yuki_quad" aria-pressed="false" data-i="scenHeavy">重载大盘 → 2×2</button>
+      </div>
+    </div>
+    <span class="scenario-note" id="scenario-note"></span>
   </div>
 
   <!-- Selected Vehicle Quantitative Envelope Strip -->
@@ -1890,8 +2310,10 @@
           </div>
           <div class="legend">
             <span><i></i><span data-i="legSelected">规划/新路线</span></span>
-            <span><i class="pre-replan"></i><span data-i="legPreReplan">原最优路径(重规划前)</span></span>
-            <span><i class="rejected"></i><span data-i="legRejected">被拒最短路(空间约束)</span></span>
+            <span><i class="corridor-env"></i><span data-i="legCorridor">安全走廊包络</span></span>
+            <span><i class="scan-cone"></i><span data-i="legScanCone">前方扫描扇区</span></span>
+            <span><i class="pre-replan"></i><span data-i="legPreReplan">原最优路径</span></span>
+            <span><i class="rejected"></i><span data-i="legRejected">被拒最短路</span></span>
             <span><i class="blocked"></i><span data-i="legObstacle">动态障碍</span></span>
             <span><i class="keepout"></i><span data-i="legKeepOut">禁行区</span></span>
           </div>
@@ -1923,6 +2345,15 @@
 
         <div class="map-frame">
           <canvas id="map" width="1000" height="560" role="img" data-aria="mapDescription"></canvas>
+        </div>
+        <!-- Feature 3: Expected-Route Corridor Lock Status Bar -->
+        <div class="lock-bar" id="lock-bar" data-status="locked" aria-live="polite">
+          <span class="lock-badge" id="lock-badge">ON EXPECTED ROUTE · 100% 锁轨</span>
+          <div class="lock-metrics">
+            <span class="lock-metric" id="lock-scan-wrap"><span data-i="lockScanLabel">扫描视距</span><b id="lock-scan-range">8.0 m</b></span>
+            <span class="lock-metric ok" id="lock-dev-wrap"><span data-i="lockDevLabel">横向偏差</span><b id="lock-lat-dev">0.00 m</b></span>
+            <span class="lock-metric ok" id="lock-env-wrap"><span data-i="lockEnvLabel">走廊包络校验</span><b id="lock-env-check">通过 / PASS</b></span>
+          </div>
         </div>
         <div class="map-hint-bar">
           <span data-i="mapClickHint">交互提示：<strong>点击任意节点</strong>切换起点/终点并自动重规划播放；<strong>点击任意巷道</strong>即时投放/移除动态障碍物。</span>
@@ -2011,6 +2442,56 @@
           <span class="solver-iso-tag" data-i="solverIsoNote">● 纯求解耗时 · 已与 DOM/Canvas 动画渲染完全隔离</span>
           <span id="dash-precision-note">Pure Solver Time, Render-Isolated</span>
         </div>
+      </section>
+
+      <!-- Feature 2: Absolute Tray Balance Monitor & Live 2D Bubble Level -->
+      <section class="card balance-card" id="balance-card" aria-labelledby="balance-heading">
+        <div class="balance-head">
+          <h2 id="balance-heading" data-i="balanceTitle">托盘绝对平衡监测</h2>
+          <span class="balance-mode-pill" id="balance-mode-pill" data-level="speed">0% 极速优先</span>
+        </div>
+        <div class="balance-slider-box">
+          <div class="balance-slider-top">
+            <label for="balance-weight" data-i="balanceWeightLabel">算法平衡权重（转角平滑 + 窄道抑制）</label>
+            <output id="balance-weight-out" for="balance-weight">0%</output>
+          </div>
+          <input class="balance-range" id="balance-weight" type="range" min="0" max="100" step="5" value="0">
+          <div class="balance-slider-ends">
+            <span data-i="balanceMin">0% 极速优先</span>
+            <span data-i="balanceMax">100% 托盘绝对平衡</span>
+          </div>
+          <div class="balance-presets">
+            <button type="button" data-balance="0" class="active" data-i="balBtn0">0% 极速</button>
+            <button type="button" data-balance="50" data-i="balBtn50">50% 均衡</button>
+            <button type="button" data-balance="100" data-i="balBtn100">100% 绝对平衡</button>
+            <button type="button" id="balance-demo-btn" class="demo-btn" data-i="balDemoBtn">平衡换路演示 (S1→G2)</button>
+          </div>
+        </div>
+        <div class="balance-body">
+          <div class="bubble-shell">
+            <canvas id="bubble-level" width="220" height="220" role="img" data-aria="bubbleAria"></canvas>
+          </div>
+          <div class="balance-kpis">
+            <div class="bal-metric">
+              <small data-i="balAlatLabel">横向加速度 a_lat</small>
+              <strong id="bal-alat">0.00 / 1.38 <span>m/s²</span></strong>
+            </div>
+            <div class="bal-metric">
+              <small data-i="balTiltLabel">等效倾角 φ_tilt</small>
+              <strong id="bal-tilt">0.00 / 8.0°</strong>
+            </div>
+            <div class="bal-score-box" id="bal-score-box" data-grade="high">
+              <div class="bal-score-top">
+                <small data-i="balScoreLabel">平衡稳定评分</small>
+                <strong id="bal-score">98 / 100</strong>
+              </div>
+              <div class="bal-score-track">
+                <div class="bal-score-fill" id="bal-score-fill" style="width:98%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="balance-strategy" id="balance-strategy"></div>
       </section>
 
       <!-- Wait vs. Detour Decision Card -->
@@ -2153,12 +2634,19 @@
       <span class="formation" id="coord-formation"></span>
     </div>
     <div class="coord-grid">
-      <div class="rig" id="rig" aria-hidden="true">
-        <span class="rig-module" id="rig-a-label">MICRON-B</span>
+      <div class="rig" id="rig" data-formation="single" aria-hidden="true">
+        <span class="rig-frame-bar" id="rig-frame-bar" hidden></span>
+        <div class="rig-pair" id="rig-pair-a">
+          <span class="rig-module" id="rig-a-label">MICRON-B</span>
+          <span class="rig-module" id="rig-a2" hidden>YUKI-FR</span>
+        </div>
         <span class="rig-arrow" id="arrow-a" data-dir="stop">·</span>
         <span class="rig-load" id="rig-load"></span>
-        <span class="rig-module rig-module-b" id="rig-b">YUKI-B</span>
-        <span class="rig-arrow rig-arrow-b" id="arrow-b" data-dir="stop">·</span>
+        <div class="rig-pair rig-pair-b" id="rig-pair-b" hidden>
+          <span class="rig-module rig-module-b" id="rig-b">YUKI-B</span>
+          <span class="rig-module rig-module-b" id="rig-b2" hidden>YUKI-RR</span>
+        </div>
+        <span class="rig-arrow rig-arrow-b" id="arrow-b" data-dir="stop" hidden>·</span>
       </div>
       <div class="metrics" id="metrics" data-mode="single">
         <div class="metric"><small id="label-speed-a" data-i="robotA">车体纵向速度</small><strong><b id="speed-a">0.00</b> <span>m/s</span></strong><em id="motion-a"></em></div>
@@ -2249,13 +2737,24 @@ const copy = {
     vehClassBSub: "占位参数 · 标准型，窄道与紧转角受限",
     vehClassC: "Micron Class C",
     vehClassCSub: "占位参数 · 重载宽体型，仅主干道/旁路通行",
-    vehYukiSolo: "Yuki 1×1 单车",
-    vehYukiSoloSub: "双轮足单车 · 灵活通过窄捷径",
-    vehYukiDuo: "Yuki 1×2 编队",
-    vehYukiDuoSub: "双车协同共载大件 · 沿宽通道搬运",
+    vehYukiSolo: "Yuki 1×1",
+    vehYukiSoloSub: "窄道敏捷单车 · 可穿窄捷径",
+    vehYukiDuo: "Yuki 1×2",
+    vehYukiDuoSub: "双车联体托盘 · 长条中载",
+    vehYukiQuad: "Yuki 2×2",
+    vehYukiQuadSub: "四车重载矩阵 · 共享大晶圆盘",
     tagCompact: "Compact",
     tagStandard: "Standard",
     tagHeavy: "Heavy/Wide",
+    tagShowcase: "扩展展示",
+    scenarioTitle: "Yuki 多车联动场景推荐",
+    scenLight: "轻载窄道 → 1×1",
+    scenMid: "长条中载 → 1×2",
+    scenHeavy: "重载大盘 → 2×2",
+    scenNoteSolo: "推荐 1×1：单台双轮足敏捷穿梭 1.35 m 窄捷径，适合轻载单盒 FOUP 快速配送。",
+    scenNoteDuo: "推荐 1×2：两台联体共享长条托盘（W_min 2.30 m），适合中载长件与多盒晶圆搬运。",
+    scenNoteQuad: "推荐 2×2（扩展展示）：四车矩阵承托中央重型晶圆盘（W_min 2.54 m / D_turn 3.59 m），稳行 3.60 m 主干道。",
+    scenNoteMicron: "点击上方场景标签可一键切换 Yuki 1×1 / 1×2 / 2×2 协同编队，体验多车联动搬运。",
     specFootprint: "外廓 W×L",
     specClearance: "双侧净距 c_safe",
     specWmin: "最小巷道宽 W_min",
@@ -2264,6 +2763,7 @@ const copy = {
     perSide: "m/侧",
     placeholderBadge: "2027-02-18 Briefing 前占位参数",
     yukiBadge: "Yuki 实体底盘演示参数",
+    yukiQuadBadge: "扩展展示 · Yuki 2×2 四车矩阵",
     presetSection: "评委一键演示预设",
     preset1: "1. 窄巷道拒收案例",
     preset1Sub: "Class B · 标出被拒几何最短路虚线与净宽对比",
@@ -2273,11 +2773,51 @@ const copy = {
     preset3Sub: "封堵北主干道 T_clear = 45 s > T_clear* · D* Lite 实时绕行",
     mapTitle: "类晶圆厂多巷道交互地图",
     legSelected: "规划/新路线",
-    legPreReplan: "原最优路径(重规划前)",
-    legRejected: "被拒最短路(空间约束)",
+    legCorridor: "安全走廊包络",
+    legScanCone: "前方扫描扇区",
+    legPreReplan: "原最优路径",
+    legRejected: "被拒最短路",
     legAlt: "备选路线",
     legObstacle: "动态障碍",
     legKeepOut: "禁行区",
+    lockScanLabel: "扫描视距",
+    lockDevLabel: "横向偏差",
+    lockEnvLabel: "走廊包络校验",
+    lockOnRoute: "ON EXPECTED ROUTE · 100% 锁轨",
+    lockDetourRoute: "ON EXPECTED ROUTE · 100% 安全切轨",
+    lockAlertWait: d => `SCANNER ALERT · 安全停等中 (${d} m)`,
+    lockAlertDetour: d => `SCANNER ALERT · 障碍拦截切轨 (${d} m)`,
+    lockSafeHold: "SAFE HOLD · 锁轨安全停驻",
+    lockEnvPass: w => `通过 / PASS (W_min ${w}m)`,
+    lockEnvHold: "停驻 / HOLD",
+    lockScanHit: d => `8.0 m (拦截 ${d} m)`,
+    scanCalloutWait: d => `⚠ ${d}m · 安全停等`,
+    scanCalloutDetour: d => `⚠ ${d}m · 障碍切轨`,
+    balanceTitle: "托盘绝对平衡监测",
+    balanceWeightLabel: "算法平衡权重（转角平滑 + 窄道抑制）",
+    balanceMin: "0% 极速优先",
+    balanceMax: "100% 托盘绝对平衡",
+    balBtn0: "0% 极速",
+    balBtn50: "50% 均衡",
+    balBtn100: "100% 绝对平衡",
+    balDemoBtn: "平衡换路演示 (S1→G2)",
+    bubbleAria: "实时 2D 托盘气泡水平仪",
+    balAlatLabel: "横向加速度 a_lat",
+    balTiltLabel: "等效倾角 φ_tilt",
+    balScoreLabel: "平衡稳定评分",
+    balModeSpeed: p => `${p}% 极速优先`,
+    balModeMid: p => `${p}% 均衡平滑`,
+    balModeMax: p => `${p}% 托盘绝对平衡`,
+    balStratSpeed: (yawPct, turns) => `当前偏重最短耗时：允许全速过弯（角速度 ${yawPct}%），路线含 ${turns} 次转向，过弯侧向惯性较大。`,
+    balStratMid: (yawPct, turns) => `均衡加权：温和惩罚急弯与窄道晃动（角速度 ${yawPct}%），路线含 ${turns} 次转向，平衡与效率兼顾。`,
+    balStratMax: (yawPct, turns) => `托盘绝对平衡：重权规避窄捷径与连续急弯，过弯角速度柔顺降至 ${yawPct}%，双轮足主动调平将倾角锁死在 < 0.6°（${turns} 次平滑转向）。`,
+    engineJsLocalPill: "Built-in JS (本地扩展)",
+    coordQuad: "Yuki 2×2 四车矩阵协同承托 · 模拟运动状态",
+    quadLoad: "中央重型晶圆托盘 (FOUP)",
+    robotAQuad: "左列 FL/RL 纵向速度",
+    robotBQuad: "右列 FR/RR 纵向速度",
+    coordMoveQuad: "四台 Yuki 2×2 矩阵同向同速同步推进，稳托中央大型晶圆托盘沿主干道走廊匀速行驶。",
+    coordTurnQuad: "2×2 左右双列差速反向驱动完成中心枢轴转向，地图青色虚线圆实时校验 D_turn = 3.59 m 扫掠包络。",
     startLabel: "起点",
     goalLabel: "终点",
     swapEndpoints: "互换起终点",
@@ -2468,13 +3008,24 @@ const copy = {
     vehClassBSub: "Placeholder · Standard, narrow & tight corner restricted",
     vehClassC: "Micron Class C",
     vehClassCSub: "Placeholder · Heavy/Wide, main & bypass aisles only",
-    vehYukiSolo: "Yuki 1×1 Solo",
-    vehYukiSoloSub: "Wheel-legged solo · fits narrow shortcut",
-    vehYukiDuo: "Yuki 1×2 Duo",
-    vehYukiDuoSub: "Dual shared-load formation · wide corridors",
+    vehYukiSolo: "Yuki 1×1",
+    vehYukiSoloSub: "Agile solo · fits narrow shortcut",
+    vehYukiDuo: "Yuki 1×2",
+    vehYukiDuoSub: "Dual linked tray · long medium load",
+    vehYukiQuad: "Yuki 2×2",
+    vehYukiQuadSub: "4-bot heavy matrix · shared wafer tray",
     tagCompact: "Compact",
     tagStandard: "Standard",
     tagHeavy: "Heavy/Wide",
+    tagShowcase: "Modular Showcase",
+    scenarioTitle: "Yuki Modular Scenario Presets",
+    scenLight: "Light Narrow → 1×1",
+    scenMid: "Long Medium → 1×2",
+    scenHeavy: "Heavy Wafer Tray → 2×2",
+    scenNoteSolo: "1×1 Recommended: agile solo wheel-legged bot clears 1.35 m narrow shortcuts for fast light FOUP delivery.",
+    scenNoteDuo: "1×2 Recommended: twin linked chassis carry long medium trays (W_min 2.30 m) across wide corridors.",
+    scenNoteQuad: "2×2 Modular Showcase: 4-unit matrix locks a heavy shared wafer tray (W_min 2.54 m / D_turn 3.59 m) on 3.60 m mains.",
+    scenNoteMicron: "Click any scenario chip to switch between Yuki 1×1, 1×2, and 2×2 coordinated formations.",
     specFootprint: "Footprint W×L",
     specClearance: "Bilateral c_safe",
     specWmin: "Min Aisle W_min",
@@ -2483,6 +3034,7 @@ const copy = {
     perSide: "m/side",
     placeholderBadge: "Placeholder until 2027-02-18 Briefing",
     yukiBadge: "Yuki Chassis Demo Specs",
+    yukiQuadBadge: "Modular Showcase · Yuki 2×2 Matrix",
     presetSection: "One-Click Judge Demo Presets",
     preset1: "1. Narrow Aisle Rejection",
     preset1Sub: "Class B · Shows rejected geometric shortest path & width check",
@@ -2492,11 +3044,51 @@ const copy = {
     preset3Sub: "North Main blocked, T_clear = 45 s > T_clear* · D* Lite replan",
     mapTitle: "Interactive Fab-Like Multi-Aisle Map",
     legSelected: "Planned / Replanned",
+    legCorridor: "Corridor Envelope",
+    legScanCone: "Scan Cone",
     legPreReplan: "Original (Pre-Replan)",
-    legRejected: "Rejected Shortest (Spatial)",
+    legRejected: "Rejected Shortest",
     legAlt: "Alternate",
     legObstacle: "Dynamic Obstacle",
     legKeepOut: "Keep-Out Zone",
+    lockScanLabel: "Scan Range",
+    lockDevLabel: "Lateral Dev",
+    lockEnvLabel: "Corridor Check",
+    lockOnRoute: "ON EXPECTED ROUTE · 100% LOCKED",
+    lockDetourRoute: "ON EXPECTED ROUTE · 100% REROUTED",
+    lockAlertWait: d => `SCANNER ALERT · SAFE HOLD (${d} m)`,
+    lockAlertDetour: d => `SCANNER ALERT · REROUTING (${d} m)`,
+    lockSafeHold: "SAFE HOLD · CORRIDOR LOCKED",
+    lockEnvPass: w => `PASS (W_min ${w}m)`,
+    lockEnvHold: "HOLD",
+    lockScanHit: d => `8.0 m (Hit ${d} m)`,
+    scanCalloutWait: d => `⚠ ${d}m · HOLD`,
+    scanCalloutDetour: d => `⚠ ${d}m · DETOUR`,
+    balanceTitle: "Absolute Tray Balance Monitor",
+    balanceWeightLabel: "Balance Weight (Smooth Turns + Wide Aisles)",
+    balanceMin: "0% Max Speed",
+    balanceMax: "100% Absolute Balance",
+    balBtn0: "0% Speed",
+    balBtn50: "50% Balanced",
+    balBtn100: "100% Level",
+    balDemoBtn: "Route Shift Demo (S1→G2)",
+    bubbleAria: "Real-time 2D tray bubble level indicator",
+    balAlatLabel: "Lateral Accel a_lat",
+    balTiltLabel: "Equiv. Tilt φ_tilt",
+    balScoreLabel: "Stability Score",
+    balModeSpeed: p => `${p}% Speed Priority`,
+    balModeMid: p => `${p}% Balanced`,
+    balModeMax: p => `${p}% Absolute Balance`,
+    balStratSpeed: (yawPct, turns) => `Speed-first routing: full cornering yaw (${yawPct}%), ${turns} turn(s) with higher lateral inertia.`,
+    balStratMid: (yawPct, turns) => `Balanced weighting: moderates tight-aisle sway & turns (${yawPct}% yaw cap, ${turns} turn(s)).`,
+    balStratMax: (yawPct, turns) => `Absolute tray level: heavily penalizes narrow shortcuts & sharp corners (${yawPct}% yaw cap); active leveling holds tilt < 0.6° across ${turns} smooth turn(s).`,
+    engineJsLocalPill: "Built-in JS (Extension)",
+    coordQuad: "Yuki 2×2 four-unit matrix shared tray · simulated telemetry",
+    quadLoad: "Heavy Shared Wafer Tray (FOUP)",
+    robotAQuad: "Left Pair (FL/RL) Speed",
+    robotBQuad: "Right Pair (FR/RR) Speed",
+    coordMoveQuad: "All 4 Yuki units advance in synchronized 2×2 matrix formation, stabilizing the central heavy wafer tray.",
+    coordTurnQuad: "Left and right pairs counter-drive to pivot around deck center; cyan dashed circle verifies D_turn = 3.59 m.",
     startLabel: "Start",
     goalLabel: "Goal",
     swapEndpoints: "Swap Start & Goal",
@@ -2645,13 +3237,15 @@ const copy = {
 };
 
 /* ============================================================================
- * 1. VEHICLE PROFILES (3 Micron Placeholders + 2 Yuki Formation Modes)
+ * 1. VEHICLE PROFILES (3 Micron Placeholders + 3 Yuki Modular Formation Modes)
  * ============================================================================ */
 const vehicles = {
   class_a: {
     id: "class_a",
     group: "micron",
     placeholder: true,
+    pythonSupported: true,
+    formation: "single",
     shortTag: "Class A",
     rigLabel: "MICRON-A",
     name: { zh: "Micron Class A (Compact)", en: "Micron Class A (Compact)" },
@@ -2661,6 +3255,7 @@ const vehicles = {
     speed: 1.40,
     yawRate: 75 * Math.PI / 180,
     duo: false,
+    quad: false,
     offset: 0,
     color: "#38bdf8"
   },
@@ -2668,6 +3263,8 @@ const vehicles = {
     id: "class_b",
     group: "micron",
     placeholder: true,
+    pythonSupported: true,
+    formation: "single",
     shortTag: "Class B",
     rigLabel: "MICRON-B",
     name: { zh: "Micron Class B (Standard)", en: "Micron Class B (Standard)" },
@@ -2677,6 +3274,7 @@ const vehicles = {
     speed: 1.15,
     yawRate: 60 * Math.PI / 180,
     duo: false,
+    quad: false,
     offset: 0,
     color: "#6ee7b7"
   },
@@ -2684,6 +3282,8 @@ const vehicles = {
     id: "class_c",
     group: "micron",
     placeholder: true,
+    pythonSupported: true,
+    formation: "single",
     shortTag: "Class C",
     rigLabel: "MICRON-C",
     name: { zh: "Micron Class C (Heavy/Wide)", en: "Micron Class C (Heavy/Wide)" },
@@ -2693,6 +3293,7 @@ const vehicles = {
     speed: 0.85,
     yawRate: 45 * Math.PI / 180,
     duo: false,
+    quad: false,
     offset: 0,
     color: "#c084fc"
   },
@@ -2700,15 +3301,18 @@ const vehicles = {
     id: "yuki_solo",
     group: "yuki",
     placeholder: false,
+    pythonSupported: true,
+    formation: "solo",
     shortTag: "Yuki 1×1",
-    rigLabel: "YUKI-A",
-    name: { zh: "Yuki 1×1 单车", en: "Yuki 1×1 Solo" },
+    rigLabel: "YUKI-1",
+    name: { zh: "Yuki 1×1 窄道敏捷单车", en: "Yuki 1×1 Agile Solo" },
     width: 0.70,
     length: 0.65,
     clearance: 0.20,
     speed: 1.20,
     yawRate: Math.PI / 3,
     duo: false,
+    quad: false,
     offset: 0,
     color: "#34d399"
   },
@@ -2716,16 +3320,39 @@ const vehicles = {
     id: "yuki_duo",
     group: "yuki",
     placeholder: false,
+    pythonSupported: true,
+    formation: "duo",
     shortTag: "Yuki 1×2",
     rigLabel: "YUKI-A",
-    name: { zh: "Yuki 1×2 编队", en: "Yuki 1×2 Duo" },
+    name: { zh: "Yuki 1×2 双车联体托盘", en: "Yuki 1×2 Linked Duo" },
     width: 1.90,
     length: 1.65,
     clearance: 0.20,
     speed: 1.05,
     yawRate: Math.PI / 3,
     duo: true,
+    quad: false,
     offset: 0.55,
+    color: "#34d399"
+  },
+  yuki_quad: {
+    id: "yuki_quad",
+    group: "yuki",
+    placeholder: false,
+    pythonSupported: false,
+    showcase: true,
+    formation: "quad",
+    shortTag: "Yuki 2×2",
+    rigLabel: "YUKI-FL",
+    name: { zh: "Yuki 2×2 四车重载矩阵", en: "Yuki 2×2 Heavy Matrix" },
+    width: 2.10,
+    length: 2.10,
+    clearance: 0.22,
+    speed: 0.80,
+    yawRate: 40 * Math.PI / 180,
+    duo: true,
+    quad: true,
+    offset: 0.62,
     color: "#34d399"
   }
 };
@@ -2813,16 +3440,52 @@ for (const e of directedEdges) outEdges.get(e.from).push(e);
 
 const distNodesM = (a, b) => Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y) * mapScale;
 const turnAngle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-const edgeTravelS = (edge, v) => edge.distM / Math.min(v.speed, edge.limit);
+const edgeNarrowRisk = (edge, v) => {
+  const margin = Math.max(0, edge.width - requiredWidth(v));
+  return margin >= 1.1 ? 0 : (1 - margin / 1.1);
+};
+const effectiveYawRate = (v, balW = 0) => v.yawRate * (1 - 0.52 * balW);
+const effectiveEdgeSpeed = (edge, v, balW = 0) => {
+  const base = Math.min(v.speed, edge.limit);
+  if (balW <= 1e-6) return base;
+  const risk = edgeNarrowRisk(edge, v);
+  return base * (1 - 0.14 * balW - 0.24 * balW * risk);
+};
+const edgeTravelS = (edge, v, balW = 0) => edge.distM / effectiveEdgeSpeed(edge, v, balW);
+const edgeBalancePenalty = (edge, v, balW = 0) => {
+  if (balW <= 1e-6) return 0;
+  return balW * edge.distM * 0.44 * edgeNarrowRisk(edge, v);
+};
+const turnBalancePenalty = (rot, prevEdge, nextEdge, v, balW = 0) => {
+  if (balW <= 1e-6 || rot <= 1e-6) return 0;
+  const sharpPenalty = balW * (rot / (Math.PI / 2)) * 4.2;
+  const tightTurnBonus = Math.min(prevEdge.width, nextEdge.width) < 2.6 ? balW * 2.6 : 0;
+  const consecutivePenalty = prevEdge.distM < 8.5 ? balW * 2.2 : 0;
+  return sharpPenalty + tightTurnBonus + consecutivePenalty;
+};
+const computeRoutePhysicalTime = (edges, v, balW = 0) => {
+  if (!edges || edges.length === 0) return 0;
+  const yawEff = effectiveYawRate(v, balW);
+  let total = 0;
+  for (let i = 0; i < edges.length; i++) {
+    total += edgeTravelS(edges[i], v, balW);
+    if (i > 0) {
+      const rot = Math.abs(turnAngle(edges[i - 1].angle, edges[i].angle));
+      if (rot > 1e-6) total += rot / yawEff;
+    }
+  }
+  return total;
+};
 const maxMapLimit = Math.max(...corridors.map(c => c.limit));
 
 /* ============================================================================
  * 3. UNIFIED STATE GRAPH & 3 ALGORITHMS (Dijkstra, Time-Weighted A*, D* Lite)
  * ============================================================================ */
-function buildStateGraph(vehicle, startId, goalId) {
+function buildStateGraph(vehicle, startId, goalId, balW = 0) {
   const reqW = requiredWidth(vehicle);
   const dTurn = turnDiameter(vehicle);
   const vMaxEff = Math.min(vehicle.speed, maxMapLimit);
+  const yawEff = effectiveYawRate(vehicle, balW);
 
   // Vertices: "START", "GOAL", and every statically passable directed edge dirId
   const stateIds = ["START", "GOAL"];
@@ -2851,7 +3514,8 @@ function buildStateGraph(vehicle, startId, goalId) {
   } else {
     for (const e of outEdges.get(startId)) {
       if (!passableEdge(e)) continue;
-      addArc("START", e.dirId, edgeTravelS(e, vehicle), e.baseId, e);
+      const startCost = edgeTravelS(e, vehicle, balW) + edgeBalancePenalty(e, vehicle, balW);
+      addArc("START", e.dirId, startCost, e.baseId, e);
     }
     for (const e1 of directedEdges) {
       if (!passableEdge(e1)) continue;
@@ -2860,22 +3524,24 @@ function buildStateGraph(vehicle, startId, goalId) {
       }
       for (const e2 of outEdges.get(e1.to)) {
         if (!passableEdge(e2)) continue;
-        // Disallow immediate 180-degree reversal on the same corridor unless no other option?
-        // Actually check swept-turn on any nonzero turn angle:
         const rot = Math.abs(turnAngle(e1.angle, e2.angle));
         if (rot > 1e-6 && dTurn > Math.min(e1.width, e2.width) + 1e-9) continue;
         // Prevent trivial ping-pong U-turn when starting straight
         if (e2.to === e1.from) continue;
-        const cost = edgeTravelS(e2, vehicle) + rot / vehicle.yawRate;
+        const cost = edgeTravelS(e2, vehicle, balW)
+          + (rot > 1e-6 ? rot / yawEff : 0)
+          + edgeBalancePenalty(e2, vehicle, balW)
+          + turnBalancePenalty(rot, e1, e2, vehicle, balW);
         addArc(e1.dirId, e2.dirId, cost, e2.baseId, e2);
       }
     }
   }
 
+  // Admissible lower-bound heuristic (always <= balance-weighted arc cost)
   const hToGoal = sid => distNodesM(nodeOf.get(sid), goalId) / vMaxEff;
   const hFromStart = sid => distNodesM(startId, nodeOf.get(sid)) / vMaxEff;
 
-  return { stateIds, nodeOf, succ, pred, hToGoal, hFromStart, startId, goalId, vehicleId: vehicle.id };
+  return { stateIds, nodeOf, succ, pred, hToGoal, hFromStart, startId, goalId, vehicleId: vehicle.id, vehicle, balW };
 }
 
 function reconstructEdgesFromStates(pathStates) {
@@ -2932,7 +3598,8 @@ function runDijkstraCore(graph, blockedSet) {
   }
   seq.reverse();
   const { edges, distanceM } = reconstructEdgesFromStates(seq);
-  return { feasible: true, edges, distanceM, timeS: totalTime, expanded };
+  const timeS = graph.vehicle ? computeRoutePhysicalTime(edges, graph.vehicle, graph.balW || 0) : totalTime;
+  return { feasible: true, edges, distanceM, timeS, expanded };
 }
 
 function runAStarCore(graph, blockedSet) {
@@ -2979,7 +3646,8 @@ function runAStarCore(graph, blockedSet) {
   }
   seq.reverse();
   const { edges, distanceM } = reconstructEdgesFromStates(seq);
-  return { feasible: true, edges, distanceM, timeS: totalTime, expanded };
+  const timeS = graph.vehicle ? computeRoutePhysicalTime(edges, graph.vehicle, graph.balW || 0) : totalTime;
+  return { feasible: true, edges, distanceM, timeS, expanded };
 }
 
 /* Genuine Koenig & Likhachev D* Lite (Incremental Replanning Engine) */
@@ -3138,7 +3806,8 @@ class DStarLiteSolver {
       return { feasible: false, edges: [], distanceM: Infinity, timeS: Infinity, expanded };
     }
     const { edges, distanceM } = reconstructEdgesFromStates(seq);
-    return { feasible: true, edges, distanceM, timeS: totalTime, expanded };
+    const timeS = this.graph.vehicle ? computeRoutePhysicalTime(edges, this.graph.vehicle, this.graph.balW || 0) : totalTime;
+    return { feasible: true, edges, distanceM, timeS, expanded };
   }
 }
 
@@ -3309,6 +3978,7 @@ const state = {
   blocked: new Set(),
   clearSeconds: 8,
   persistent: false,
+  balanceWeight: 0, // 0 (speed priority) .. 100 (absolute tray balance)
   activePreset: "narrow-reject",
   elapsed: 0,
   playing: false,
@@ -3368,7 +4038,7 @@ function primeInitialBaseline(graph, cacheKey) {
 }
 
 function solveAllAlgorithms(graph, blockedSet) {
-  const cacheKey = `${graph.vehicleId}|${graph.startId}|${graph.goalId}`;
+  const cacheKey = `${graph.vehicleId}|${graph.startId}|${graph.goalId}|bw=${Math.round((graph.balW || 0) * 100)}`;
   const sig = getBlockedSig(blockedSet);
 
   // Unblocked query: measure fresh Initial Plan (ms) baseline & prime D* Lite tree
@@ -3468,38 +4138,50 @@ function findDecisionHoldNode(directEdges, detourEdges, blockedSet) {
   return directEdges[firstBlockedIdx].from;
 }
 
-function buildStages(route, holdSeconds, holdNodeId, vehicle) {
+function buildStages(route, holdSeconds, holdNodeId, vehicle, balW = 0) {
   const result = [];
   if (!route || !route.feasible || route.edges.length === 0) return result;
   let end = 0;
   let angle = route.edges[0].angle;
   let heldAlready = false;
+  const yawEff = Number.isFinite(vehicle.yawRate) ? effectiveYawRate(vehicle, balW) : Infinity;
 
-  const append = (action, key, duration, fromPt, toPt, curAngle, rotation, speed) => {
-    result.push({ action, key, duration, start: end, fromPt, toPt, angle: curAngle, rotation, speed });
+  const append = (action, key, duration, fromPt, toPt, curAngle, rotation, speed, edgeRef = null) => {
+    result.push({ action, key, duration, start: end, fromPt, toPt, angle: curAngle, rotation, speed, edge: edgeRef });
     end += duration;
   };
 
   for (const e of route.edges) {
     const fromPt = [nodes[e.from].x, nodes[e.from].y];
     const toPt = [nodes[e.to].x, nodes[e.to].y];
-    if (holdSeconds > 0 && !heldAlready && e.from === holdNodeId) {
-      append("wait", "stageWait", holdSeconds, fromPt, fromPt, angle, 0, 0);
+    const isBlockedHere = holdSeconds > 0 && !heldAlready && e.from === holdNodeId && state.blocked.has(e.baseId);
+    if (holdSeconds > 0 && !heldAlready && e.from === holdNodeId && !isBlockedHere) {
+      append("wait", "stageWait", holdSeconds, fromPt, fromPt, angle, 0, 0, e);
       heldAlready = true;
     }
     const rot = turnAngle(angle, e.angle);
     if (Math.abs(rot) > 1e-6) {
-      append("turn", rot < 0 ? "stageTurnL" : "stageTurnR", Math.abs(rot) / vehicle.yawRate, fromPt, fromPt, angle, rot, 0);
+      const turnDur = Number.isFinite(yawEff) ? Math.abs(rot) / yawEff : 0;
+      if (turnDur > 1e-9) {
+        append("turn", rot < 0 ? "stageTurnL" : "stageTurnR", turnDur, fromPt, fromPt, angle, rot, 0, e);
+      }
       angle = e.angle;
     }
-    append("move", "stageMove", edgeTravelS(e, vehicle), fromPt, toPt, angle, 0, Math.min(vehicle.speed, e.limit));
+    if (isBlockedHere) {
+      // Face the blocked corridor directly before holding so forward lidar scan cone locks onto the obstacle
+      append("wait", "stageWait", holdSeconds, fromPt, fromPt, angle, 0, 0, e);
+      heldAlready = true;
+    }
+    const spd = effectiveEdgeSpeed(e, vehicle, balW);
+    append("move", "stageMove", e.distM / spd, fromPt, toPt, angle, 0, spd, e);
   }
   return result;
 }
 
 function computePlan() {
   const vehicle = vehicles[state.vehicleId];
-  const graph = buildStateGraph(vehicle, state.start, state.goal);
+  const balW = state.balanceWeight / 100;
+  const graph = buildStateGraph(vehicle, state.start, state.goal, balW);
   const emptySet = new Set();
 
   // 1. Static unblocked optimal route (baseline before dynamic obstacles)
@@ -3642,7 +4324,7 @@ function pythonConfigMatches(cfg) {
       return e && near(e.length_m, distNodesM(c.a, c.b)) && near(e.aisle_width_m, c.width)
         && near(e.speed_limit_mps, c.limit) && e.keep_out === Boolean(c.keepOut) && e.status === "open";
     })
-    && Object.values(vehicles).every(v => {
+    && Object.values(vehicles).filter(v => v.pythonSupported).every(v => {
       const r = pyRobots.get(mapRobotForPython(v.id));
       return r && near(r.width_m, v.width) && near(r.length_m, v.length) && near(r.clearance_m, v.clearance)
         && near(r.max_speed_mps, v.speed) && near(r.swept_diameter_m, turnDiameter(v));
@@ -3748,6 +4430,9 @@ async function probePythonCore() {
 
 async function queryPythonBackend(seq, localPlan, autoPlay) {
   if (state.engineMode !== "python" || state.engineStatus !== "live") return;
+  // Local-only showcase extensions (Yuki 2x2 or balance-weighted routing) run cleanly in built-in JS
+  // without breaking the Python Core API contract or disconnecting the live bridge.
+  if (!vehicles[state.vehicleId].pythonSupported || state.balanceWeight > 0) return;
   const payload = {
     robot: mapRobotForPython(state.vehicleId),
     start: state.start,
@@ -3779,7 +4464,7 @@ async function queryPythonBackend(seq, localPlan, autoPlay) {
 
   plan = mergePythonResponse(localPlan, planRes.data, cmpRes.data);
   // Turns take no time in the Python ETA, so the playback must not add any either.
-  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, { ...plan.vehicle, yawRate: Infinity });
+  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, { ...plan.vehicle, yawRate: Infinity }, 0);
   renderAll();
   if (autoPlay && !state.playing && plan.chosenRoute.feasible && plan.chosenRoute.timeS > 0.01) {
     state.playing = true;
@@ -3795,7 +4480,7 @@ function recalculate(autoPlay = false, debouncePython = false) {
   cancelAnimationFrame(frame);
   const localPlan = computePlan();
   plan = localPlan;
-  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, plan.vehicle);
+  stages = buildStages(plan.chosenRoute, plan.holdSeconds, plan.holdNodeId, plan.vehicle, state.balanceWeight / 100);
   renderAll();
   if (autoPlay && plan.chosenRoute.feasible && plan.chosenRoute.timeS > 0.01) {
     state.playing = true;
@@ -3827,15 +4512,16 @@ function motionAt(time) {
   const startNode = nodes[state.start];
   const goalNode = nodes[state.goal];
   if (!plan || !plan.chosenRoute.feasible) {
-    return { action: "hold", index: -1, x: startNode.x, y: startNode.y, angle: 0, speed: 0, rotation: 0, remaining: 0 };
+    const firstAng = plan && plan.directBase && plan.directBase.edges.length > 0 ? plan.directBase.edges[0].angle : 0;
+    return { action: "hold", index: -1, x: startNode.x, y: startNode.y, angle: firstAng, speed: 0, rotation: 0, remaining: 0, ratio: 0, duration: 0, edge: null };
   }
   if (stages.length === 0) {
-    return { action: "finished", index: -1, x: goalNode.x, y: goalNode.y, angle: 0, speed: 0, rotation: 0, remaining: 0 };
+    return { action: "finished", index: -1, x: goalNode.x, y: goalNode.y, angle: 0, speed: 0, rotation: 0, remaining: 0, ratio: 1, duration: 0, edge: null };
   }
   const total = plan.chosenRoute.timeS;
   if (time >= total - 1e-9) {
     const last = stages[stages.length - 1];
-    return { action: "finished", index: -1, x: last.toPt[0], y: last.toPt[1], angle: last.angle + last.rotation, speed: 0, rotation: 0, remaining: 0 };
+    return { action: "finished", index: -1, x: last.toPt[0], y: last.toPt[1], angle: last.angle + last.rotation, speed: 0, rotation: 0, remaining: 0, ratio: 1, duration: last.duration, edge: last.edge };
   }
   const idx = stages.findIndex(s => time < s.start + s.duration);
   const st = idx >= 0 ? stages[idx] : stages[stages.length - 1];
@@ -3849,8 +4535,359 @@ function motionAt(time) {
     angle: st.angle + st.rotation * ratio,
     speed: st.speed,
     rotation: st.duration > 0 ? st.rotation / st.duration : 0,
-    remaining: Math.max(0, st.duration - passed)
+    remaining: Math.max(0, st.duration - passed),
+    ratio,
+    duration: st.duration,
+    edge: st.edge || null
   };
+}
+
+/* ============================================================================
+ * 6B. FEATURE 2 & 3 TELEMETRY: TRAY BALANCE PHYSICS + FORWARD SCANNER LOCK
+ * ============================================================================ */
+const SCAN_RANGE_M = 8.0;
+const SCAN_HALF_FOV = 34 * Math.PI / 180;
+const bubbleCanvas = id("bubble-level");
+const bctx = bubbleCanvas ? bubbleCanvas.getContext("2d") : null;
+
+function computeRouteBalanceSummary(route, vehicle, balW) {
+  const yawEff = effectiveYawRate(vehicle, balW);
+  const yawPct = Math.round((1 - 0.52 * balW) * 100);
+  if (!route || !route.feasible || !route.edges || route.edges.length === 0) {
+    return { turnCount: 0, peakAlat: 0, peakTiltDeg: 0, score: 100, yawPct, minMargin: 0 };
+  }
+  let turnCount = 0;
+  let maxRisk = 0;
+  let minMargin = Infinity;
+  let maxSpd = 0;
+  for (let i = 0; i < route.edges.length; i++) {
+    const e = route.edges[i];
+    const m = Math.max(0, e.width - requiredWidth(vehicle));
+    if (m < minMargin) minMargin = m;
+    const risk = edgeNarrowRisk(e, vehicle);
+    if (risk > maxRisk) maxRisk = risk;
+    const spd = effectiveEdgeSpeed(e, vehicle, balW);
+    if (spd > maxSpd) maxSpd = spd;
+    if (i > 0) {
+      const rot = Math.abs(turnAngle(route.edges[i - 1].angle, e.angle));
+      if (rot > 1e-6) turnCount++;
+    }
+  }
+  // Effective lateral acceleration during turns (centrifugal + angular jerk) + narrow-aisle micro-sway
+  // Active wheel-legged self-leveling suppresses effective residual tray tilt strongly as balW -> 1.
+  const turnAlatRaw = turnCount > 0 ? maxSpd * yawEff * (0.98 - 0.62 * balW) + 0.14 * (1 - balW) : 0;
+  const cruiseSwayAlat = (0.18 + 0.42 * maxRisk) * (1 - 0.82 * balW) + 0.04;
+  const peakAlat = Math.max(turnAlatRaw, cruiseSwayAlat);
+  const activeLevelDamping = 1 - 0.72 * balW; // Yuki wheel-legged active chassis leveling
+  const peakTiltDeg = Math.atan((peakAlat * activeLevelDamping) / 9.81) * (180 / Math.PI) * 1.15;
+  const scoreRaw = 100 - peakTiltDeg * 4.6 - turnCount * (1 - balW) * 2.4 - maxRisk * (1 - balW) * 10;
+  const score = Math.max(38, Math.min(99, Math.round(scoreRaw)));
+  return {
+    turnCount,
+    peakAlat,
+    peakTiltDeg,
+    score,
+    yawPct,
+    minMargin: Number.isFinite(minMargin) ? minMargin : 0
+  };
+}
+
+function computeLiveBalanceTelemetry(motion) {
+  const v = plan.vehicle;
+  const balW = state.balanceWeight / 100;
+  const summary = computeRouteBalanceSummary(plan.chosenRoute, v, balW);
+  const ready = state.elapsed === 0 && motion.action !== "hold" && motion.action !== "turn";
+  const activeLevelDamping = 1 - 0.72 * balW;
+  let aLat = 0;
+  let aLon = 0;
+
+  if (!ready && plan.chosenRoute.feasible) {
+    if (motion.action === "turn") {
+      // Smooth bell-shaped lateral + yaw-jerk profile through the 90° pivot
+      const env = Math.sin(Math.PI * motion.ratio);
+      const dir = Math.sign(motion.rotation) || 1;
+      aLat = dir * summary.peakAlat * (0.28 + 0.72 * env);
+      aLon = Math.cos(Math.PI * motion.ratio) * summary.peakAlat * 0.22;
+    } else if (motion.action === "move") {
+      const risk = motion.edge ? edgeNarrowRisk(motion.edge, v) : 0;
+      const swayAmp = (0.12 + 0.34 * risk) * (1 - 0.82 * balW) + 0.025;
+      aLat = Math.sin(state.elapsed * 3.1) * swayAmp;
+      // Smooth launch/braking longitudinal inertia at the ends of each straight leg
+      if (motion.ratio < 0.14) {
+        aLon = Math.sin((motion.ratio / 0.14) * Math.PI) * (0.55 - 0.42 * balW);
+      } else if (motion.ratio > 0.86) {
+        aLon = -Math.sin(((motion.ratio - 0.86) / 0.14) * Math.PI) * (0.55 - 0.42 * balW);
+      } else {
+        aLon = Math.cos(state.elapsed * 2.2) * swayAmp * 0.35;
+      }
+    }
+  }
+
+  const effAlat = Math.abs(aLat);
+  const effTotal = Math.hypot(aLat, aLon);
+  const tiltDeg = Math.atan((effTotal * activeLevelDamping) / 9.81) * (180 / Math.PI) * 1.15;
+  // Normalize bubble deflection into [-0.88, 0.88] where 7.5° reaches outer ring
+  const maxRingDeg = 7.5;
+  const bx = Math.max(-0.88, Math.min(0.88, ((aLat * activeLevelDamping / 9.81) * (180 / Math.PI) * 1.15) / maxRingDeg));
+  const by = Math.max(-0.88, Math.min(0.88, ((-aLon * activeLevelDamping / 9.81) * (180 / Math.PI) * 1.15) / maxRingDeg));
+  const peakRadiusNorm = Math.max(0.06, Math.min(0.90, summary.peakTiltDeg / maxRingDeg));
+
+  return {
+    ...summary,
+    aLat: effAlat,
+    aLon,
+    tiltDeg,
+    bx,
+    by,
+    peakRadiusNorm,
+    balW,
+    isMoving: !ready && (motion.action === "move" || motion.action === "turn")
+  };
+}
+
+function drawBubbleLevel(bal) {
+  if (!bctx || !bubbleCanvas) return;
+  const w = bubbleCanvas.width;
+  const h = bubbleCanvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const R = w * 0.45;
+  bctx.clearRect(0, 0, w, h);
+
+  // Precision dark glass instrument face
+  const grad = bctx.createRadialGradient(cx - 12, cy - 14, 6, cx, cy, R);
+  grad.addColorStop(0, "#10282e");
+  grad.addColorStop(0.65, "#0a1a22");
+  grad.addColorStop(1, "#060e15");
+  bctx.beginPath();
+  bctx.arc(cx, cy, R, 0, Math.PI * 2);
+  bctx.fillStyle = grad;
+  bctx.fill();
+
+  // Concentric target rings (0.5°, 2.0°, 5.0° reference)
+  const rings = [
+    { frac: 0.24, col: "rgba(52, 211, 153, 0.55)", dash: [] },
+    { frac: 0.54, col: "rgba(56, 189, 248, 0.34)", dash: [4, 4] },
+    { frac: 0.84, col: "rgba(251, 191, 36, 0.30)", dash: [3, 4] }
+  ];
+  for (const r of rings) {
+    bctx.beginPath();
+    bctx.arc(cx, cy, R * r.frac, 0, Math.PI * 2);
+    bctx.strokeStyle = r.col;
+    bctx.lineWidth = 1.6;
+    bctx.setLineDash(r.dash);
+    bctx.stroke();
+  }
+  bctx.setLineDash([]);
+
+  // Predicted peak cornering envelope ring (updates live as slider moves even at t=0)
+  const peakColor = bal.peakTiltDeg <= 1.2 ? "rgba(52, 211, 153, 0.72)"
+    : bal.peakTiltDeg <= 3.8 ? "rgba(251, 191, 36, 0.72)"
+    : "rgba(251, 113, 133, 0.76)";
+  bctx.beginPath();
+  bctx.arc(cx, cy, R * bal.peakRadiusNorm, 0, Math.PI * 2);
+  bctx.strokeStyle = peakColor;
+  bctx.lineWidth = 2.2;
+  bctx.setLineDash([5, 4]);
+  bctx.stroke();
+  bctx.setLineDash([]);
+
+  // Precision crosshairs
+  bctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+  bctx.lineWidth = 1.2;
+  bctx.beginPath();
+  bctx.moveTo(cx - R * 0.9, cy);
+  bctx.lineTo(cx + R * 0.9, cy);
+  bctx.moveTo(cx, cy - R * 0.9);
+  bctx.lineTo(cx, cy + R * 0.9);
+  bctx.stroke();
+
+  // Outer bezel ticks
+  bctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+  bctx.lineWidth = 1.5;
+  for (let a = 0; a < 12; a++) {
+    const ang = (a / 12) * Math.PI * 2;
+    const inner = a % 3 === 0 ? R * 0.86 : R * 0.92;
+    bctx.beginPath();
+    bctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+    bctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+    bctx.stroke();
+  }
+
+  // Luminous specular glass bubble
+  const bxPx = cx + bal.bx * R * 0.84;
+  const byPx = cy + bal.by * R * 0.84;
+  const bRad = 18;
+  const activeTilt = bal.isMoving ? bal.tiltDeg : bal.peakTiltDeg;
+  const bubbleHue = activeTilt <= 1.2
+    ? ["#a7f3d0", "#34d399", "#059669"]
+    : activeTilt <= 3.8
+      ? ["#fef08a", "#fbbf24", "#d97706"]
+      : ["#fecdd3", "#fb7185", "#be123c"];
+
+  // Outer glow
+  const glow = bctx.createRadialGradient(bxPx, byPx, 4, bxPx, byPx, bRad * 1.65);
+  glow.addColorStop(0, bubbleHue[1] + "66");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  bctx.beginPath();
+  bctx.arc(bxPx, byPx, bRad * 1.65, 0, Math.PI * 2);
+  bctx.fillStyle = glow;
+  bctx.fill();
+
+  // Bubble sphere
+  const bGrad = bctx.createRadialGradient(bxPx - 6, byPx - 6, 2, bxPx, byPx, bRad);
+  bGrad.addColorStop(0, "#ffffff");
+  bGrad.addColorStop(0.28, bubbleHue[0]);
+  bGrad.addColorStop(0.75, bubbleHue[1]);
+  bGrad.addColorStop(1, bubbleHue[2]);
+  bctx.beginPath();
+  bctx.arc(bxPx, byPx, bRad, 0, Math.PI * 2);
+  bctx.fillStyle = bGrad;
+  bctx.fill();
+  bctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+  bctx.lineWidth = 1.6;
+  bctx.stroke();
+
+  // Specular highlight crescent
+  bctx.beginPath();
+  bctx.ellipse(bxPx - 5.5, byPx - 6, 5.5, 3, -0.5, 0, Math.PI * 2);
+  bctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+  bctx.fill();
+
+  // Inner bullseye crosshair dot
+  bctx.beginPath();
+  bctx.arc(cx, cy, 3, 0, Math.PI * 2);
+  bctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+  bctx.fill();
+}
+
+function renderBalanceCard(motion) {
+  if (!plan) return;
+  const bal = computeLiveBalanceTelemetry(motion);
+  const wPct = state.balanceWeight;
+
+  const slider = id("balance-weight");
+  slider.value = wPct;
+  slider.style.setProperty("--pct", `${wPct}%`);
+  id("balance-weight-out").textContent = `${wPct}%`;
+
+  const modePill = id("balance-mode-pill");
+  if (wPct < 30) {
+    modePill.dataset.level = "speed";
+    modePill.textContent = t("balModeSpeed")(wPct);
+  } else if (wPct < 75) {
+    modePill.dataset.level = "mid";
+    modePill.textContent = t("balModeMid")(wPct);
+  } else {
+    modePill.dataset.level = "max";
+    modePill.textContent = t("balModeMax")(wPct);
+  }
+
+  document.querySelectorAll("[data-balance]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.balance) === wPct);
+  });
+
+  id("bal-alat").innerHTML = `${bal.aLat.toFixed(2)} / ${bal.peakAlat.toFixed(2)} <span>m/s²</span>`;
+  id("bal-tilt").textContent = `${bal.tiltDeg.toFixed(1)}° / ${bal.peakTiltDeg.toFixed(1)}°`;
+  id("bal-score").textContent = `${bal.score} / 100`;
+  id("bal-score-fill").style.width = `${bal.score}%`;
+  const scoreBox = id("bal-score-box");
+  scoreBox.dataset.grade = bal.score >= 88 ? "high" : bal.score >= 70 ? "mid" : "low";
+
+  id("balance-strategy").textContent = wPct < 30
+    ? t("balStratSpeed")(bal.yawPct, bal.turnCount)
+    : wPct < 75
+      ? t("balStratMid")(bal.yawPct, bal.turnCount)
+      : t("balStratMax")(bal.yawPct, bal.turnCount);
+
+  drawBubbleLevel(bal);
+}
+
+function computeScanTelemetry(motion) {
+  const clearTimeReached = plan.decisionKind === "wait" && state.elapsed >= holdFinishTime() - 1e-6;
+  let closestHit = null;
+
+  if (!clearTimeReached && state.blocked.size > 0) {
+    for (const cid of state.blocked) {
+      const c = corridorMap.get(cid);
+      if (!c) continue;
+      const p1 = nodes[c.a], p2 = nodes[c.b];
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const distPx = Math.hypot(mx - motion.x, my - motion.y);
+      const distM = Math.max(0.2, distPx * mapScale - 0.35);
+      const bearing = Math.atan2(my - motion.y, mx - motion.x);
+      const dAng = Math.abs(turnAngle(motion.angle, bearing));
+      if (distM <= SCAN_RANGE_M + 0.05 && dAng <= SCAN_HALF_FOV) {
+        if (!closestHit || distM < closestHit.distM) {
+          closestHit = { corridorId: cid, mx, my, distM, distPx, bearing };
+        }
+      }
+    }
+  }
+
+  // Compute exact perpendicular lateral deviation from robot center to active expected route
+  let latDevM = 0;
+  if (plan.chosenRoute && plan.chosenRoute.feasible && plan.chosenRoute.edges.length > 0) {
+    let minPx = Infinity;
+    for (const e of plan.chosenRoute.edges) {
+      const p1 = nodes[e.from], p2 = nodes[e.to];
+      const d = distToSegment(motion.x, motion.y, p1.x, p1.y, p2.x, p2.y);
+      if (d < minPx) minPx = d;
+    }
+    latDevM = Number.isFinite(minPx) ? minPx * mapScale : 0;
+    if (latDevM < 0.005) latDevM = 0;
+  }
+
+  let status = "locked";
+  if (!plan.chosenRoute || !plan.chosenRoute.feasible) {
+    status = "hold";
+  } else if (closestHit) {
+    status = plan.decisionKind === "wait" ? "alert-wait" : "alert-detour";
+  } else if (motion.action === "wait") {
+    status = "alert-wait";
+  } else if (plan.decisionKind === "detour") {
+    status = "detour";
+  }
+
+  return {
+    rangeM: SCAN_RANGE_M,
+    hit: closestHit,
+    latDevM,
+    envPass: Boolean(plan.chosenRoute && plan.chosenRoute.feasible),
+    status
+  };
+}
+
+function renderLockBar(motion, scan) {
+  const bar = id("lock-bar");
+  const badge = id("lock-badge");
+  const scanEl = id("lock-scan-range");
+  const scanWrap = id("lock-scan-wrap");
+  const devEl = id("lock-lat-dev");
+  const envEl = id("lock-env-check");
+  const envWrap = id("lock-env-wrap");
+
+  bar.dataset.status = scan.status;
+  if (scan.status === "hold") {
+    badge.textContent = t("lockSafeHold");
+  } else if (scan.status === "alert-wait") {
+    badge.textContent = scan.hit
+      ? t("lockAlertWait")(scan.hit.distM.toFixed(1))
+      : t("lockAlertWait")(plan.holdSeconds.toFixed(0) + "s");
+  } else if (scan.status === "alert-detour") {
+    badge.textContent = t("lockAlertDetour")(scan.hit ? scan.hit.distM.toFixed(1) : "0.0");
+  } else if (scan.status === "detour") {
+    badge.textContent = t("lockDetourRoute");
+  } else {
+    badge.textContent = t("lockOnRoute");
+  }
+
+  scanEl.textContent = scan.hit ? t("lockScanHit")(scan.hit.distM.toFixed(1)) : `${scan.rangeM.toFixed(1)} m`;
+  scanWrap.className = `lock-metric ${scan.hit ? (scan.status === "alert-wait" ? "warn" : "bad") : "ok"}`;
+  devEl.textContent = `${scan.latDevM.toFixed(2)} m`;
+  envEl.textContent = scan.envPass ? t("lockEnvPass")(requiredWidth(plan.vehicle).toFixed(2)) : t("lockEnvHold");
+  envWrap.className = `lock-metric ${scan.envPass ? "ok" : "bad"}`;
 }
 
 function holdFinishTime() {
@@ -3889,14 +4926,21 @@ function populateNodeSelects() {
 function renderVehicleSpecs() {
   const v = vehicles[state.vehicleId];
   document.querySelectorAll("[data-vehicle]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vehicle === state.vehicleId)));
+  document.querySelectorAll("[data-scenario]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scenario === state.vehicleId)));
   id("spec-dims").textContent = `${v.width.toFixed(2)} × ${v.length.toFixed(2)} m`;
   id("spec-csafe").textContent = `${v.clearance.toFixed(2)} ${t("perSide")}`;
   id("spec-wmin").textContent = `${requiredWidth(v).toFixed(2)} m`;
   id("spec-dturn").textContent = `${turnDiameter(v).toFixed(2)} m`;
   id("spec-vmax").textContent = `${v.speed.toFixed(2)} m/s`;
   const badge = id("spec-source-badge");
-  badge.textContent = v.placeholder ? t("placeholderBadge") : t("yukiBadge");
+  badge.textContent = v.placeholder ? t("placeholderBadge") : v.showcase ? t("yukiQuadBadge") : t("yukiBadge");
   badge.classList.toggle("yuki", !v.placeholder);
+
+  const noteKey = state.vehicleId === "yuki_solo" ? "scenNoteSolo"
+    : state.vehicleId === "yuki_duo" ? "scenNoteDuo"
+    : state.vehicleId === "yuki_quad" ? "scenNoteQuad"
+    : "scenNoteMicron";
+  id("scenario-note").textContent = t(noteKey);
 }
 
 function renderPresetsAndQueryBar() {
@@ -3999,10 +5043,11 @@ function renderSolverDashboard() {
   const active = plan.algoResults[state.algo];
   const algoLabel = state.algo === "dijkstra" ? "Dijkstra" : state.algo === "astar" ? "Time-Weighted A*" : "D* Lite";
   const isPy = plan.engine === "python" && state.engineStatus === "live";
+  const isLocalExt = state.engineMode === "python" && state.engineStatus === "live" && !isPy;
 
   id("dash-algo-pill").textContent = algoLabel;
   const engPill = id("dash-engine-pill");
-  engPill.textContent = isPy ? t("enginePyPill") : t("engineJsPill");
+  engPill.textContent = isPy ? t("enginePyPill") : isLocalExt ? t("engineJsLocalPill") : t("engineJsPill");
   engPill.classList.toggle("engine-py", isPy);
 
   id("dash-initial-ms").textContent = Number.isFinite(active.initialMs) ? `${active.initialMs.toFixed(3)} ms` : "—";
@@ -4357,13 +5402,23 @@ function renderConstraintExplainer() {
 
 function renderTimeline() {
   const v = plan.vehicle;
-  const duo = v.duo;
-  id("coord-summary").textContent = t(duo ? "coordDuo" : "coordSolo");
+  const quad = Boolean(v.quad);
+  const duo = Boolean(v.duo);
+  id("coord-summary").textContent = t(quad ? "coordQuad" : duo ? "coordDuo" : "coordSolo");
   id("coord-formation").textContent = v.shortTag;
-  id("rig-a-label").textContent = v.rigLabel;
-  id("rig-load").textContent = t(duo ? "sharedLoad" : "smallLoad");
-  id("label-speed-a").textContent = t(duo ? "robotADuo" : "robotA");
-  for (const name of ["rig-b", "arrow-b", "metric-b"]) id(name).hidden = !duo;
+  id("rig").dataset.formation = quad ? "quad" : duo ? "duo" : "single";
+  id("rig-frame-bar").hidden = !quad;
+  id("rig-a-label").textContent = quad ? "YUKI-FL" : v.rigLabel;
+  id("rig-a2").hidden = !quad;
+  id("rig-b").textContent = quad ? "YUKI-RL" : "YUKI-B";
+  id("rig-b2").hidden = !quad;
+  id("rig-pair-b").hidden = !duo;
+  id("arrow-b").hidden = !duo;
+  id("metric-b").hidden = !duo;
+  id("rig-load").textContent = t(quad ? "quadLoad" : duo ? "sharedLoad" : "smallLoad");
+  id("label-speed-a").textContent = t(quad ? "robotAQuad" : duo ? "robotADuo" : "robotA");
+  const metricBSmall = id("metric-b").querySelector("small");
+  if (metricBSmall) metricBSmall.textContent = t(quad ? "robotBQuad" : "robotB");
   id("metrics").dataset.mode = duo ? "duo" : "single";
 
   stageButtons = stages.map(st => {
@@ -4407,10 +5462,11 @@ function renderCoordination(motion) {
   id("turn-rate").textContent = Math.abs(rot) < 1e-4 ? "0°/s" : t("yaw")(Math.abs(rot * 180 / Math.PI).toFixed(0));
 
   let note;
+  const quad = Boolean(v.quad);
   if (motion.action === "hold") note = t("coordHold");
   else if (ready) note = t("coordReady");
-  else if (motion.action === "move") note = t(duo ? "coordMove" : "coordMoveSingle");
-  else if (motion.action === "turn") note = t(duo ? "coordTurn" : "coordTurnSingle");
+  else if (motion.action === "move") note = t(quad ? "coordMoveQuad" : duo ? "coordMove" : "coordMoveSingle");
+  else if (motion.action === "turn") note = t(quad ? "coordTurnQuad" : duo ? "coordTurn" : "coordTurnSingle");
   else if (motion.action === "wait") note = t("coordWait")(motion.remaining.toFixed(1));
   else note = t("coordDone");
   id("coord-note").textContent = note;
@@ -4456,6 +5512,8 @@ function renderPlayback() {
   id("play-label").textContent = t(state.playing ? "pause" : finished ? "replay" : "play");
   id("rate").textContent = t("playbackRate")(state.rate);
   renderCoordination(motion);
+  renderBalanceCard(motion);
+  renderLockBar(motion, computeScanTelemetry(motion));
 }
 
 function renderAll() {
@@ -4640,6 +5698,128 @@ function drawObstacleOnCorridor(c, isCleared) {
   });
 }
 
+function drawExpectedCorridor(edgesList, vehicle) {
+  if (!edgesList || edgesList.length === 0) return;
+  const envPx = Math.max(16, requiredWidth(vehicle) * roadPxPerM);
+  const half = envPx / 2;
+
+  // Translucent safety corridor band representing W_min
+  drawRoutePath(edgesList, "rgba(16, 185, 129, 0.14)", envPx);
+
+  // Left & right dashed safety guardrail boundaries offset by ±W_min/2
+  ctx.save();
+  ctx.strokeStyle = "rgba(110, 231, 183, 0.62)";
+  ctx.lineWidth = 1.25;
+  ctx.setLineDash([5, 5]);
+  for (const e of edgesList) {
+    const p1 = nodes[e.from], p2 = nodes[e.to];
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    const nx = -Math.sin(ang) * half;
+    const ny = Math.cos(ang) * half;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(p1.x + nx * side, p1.y + ny * side);
+      ctx.lineTo(p2.x + nx * side, p2.y + ny * side);
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawScanCone(motion, scan) {
+  const v = plan.vehicle;
+  const { x, y, angle } = motion;
+  const noseOff = (v.length * roadPxPerM) * 0.42;
+  const ox = x + Math.cos(angle) * noseOff;
+  const oy = y + Math.sin(angle) * noseOff;
+  const maxPx = SCAN_RANGE_M / mapScale;
+  const coneR = scan.hit ? Math.max(36, Math.min(maxPx, scan.hit.distPx - noseOff + 8)) : maxPx;
+  const isWaitAlert = scan.status === "alert-wait";
+  const isCritAlert = scan.status === "alert-detour" || scan.status === "hold";
+  const isAlert = Boolean(scan.hit) || isWaitAlert || isCritAlert;
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.rotate(angle);
+
+  // Translucent radial radar wedge
+  const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, coneR);
+  if (isCritAlert) {
+    grad.addColorStop(0, "rgba(244, 63, 94, 0.42)");
+    grad.addColorStop(0.65, "rgba(245, 158, 11, 0.22)");
+    grad.addColorStop(1, "rgba(244, 63, 94, 0.04)");
+  } else if (isWaitAlert) {
+    grad.addColorStop(0, "rgba(245, 158, 11, 0.40)");
+    grad.addColorStop(0.65, "rgba(251, 191, 36, 0.20)");
+    grad.addColorStop(1, "rgba(245, 158, 11, 0.04)");
+  } else {
+    grad.addColorStop(0, "rgba(16, 185, 129, 0.34)");
+    grad.addColorStop(0.6, "rgba(52, 211, 153, 0.16)");
+    grad.addColorStop(1, "rgba(52, 211, 153, 0.02)");
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, coneR, -SCAN_HALF_FOV, SCAN_HALF_FOV);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Cone outer edges & concentric range arcs
+  const strokeCol = isCritAlert ? "rgba(251, 113, 133, 0.78)"
+    : isWaitAlert ? "rgba(251, 191, 36, 0.78)"
+    : "rgba(52, 211, 153, 0.62)";
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = isAlert ? 1.5 : 1.1;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(-SCAN_HALF_FOV) * coneR, Math.sin(-SCAN_HALF_FOV) * coneR);
+  ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(SCAN_HALF_FOV) * coneR, Math.sin(SCAN_HALF_FOV) * coneR);
+  ctx.stroke();
+
+  for (const frac of [0.38, 0.70, 1.0]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, coneR * frac, -SCAN_HALF_FOV, SCAN_HALF_FOV);
+    ctx.strokeStyle = frac === 1.0 ? strokeCol : (isAlert ? "rgba(253, 224, 71, 0.36)" : "rgba(110, 231, 183, 0.32)");
+    ctx.setLineDash(frac === 1.0 ? [] : [3, 4]);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Subtle animated lidar sweep beam inside cone
+  const sweepAng = Math.sin(state.elapsed * 2.8) * (SCAN_HALF_FOV * 0.72);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(sweepAng) * coneR * 0.96, Math.sin(sweepAng) * coneR * 0.96);
+  ctx.strokeStyle = isAlert ? "rgba(254, 240, 138, 0.68)" : "rgba(167, 243, 208, 0.55)";
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+  ctx.restore();
+
+  // Direct laser sightline + distance callout when an obstacle enters the scan cone
+  if (scan.hit) {
+    drawLine([[ox, oy], [scan.hit.mx, scan.hit.my]], isCritAlert ? "#fb7185" : "#fbbf24", 2.0, [5, 4]);
+    ctx.beginPath();
+    ctx.arc(scan.hit.mx, scan.hit.my, 15, 0, Math.PI * 2);
+    ctx.strokeStyle = isCritAlert ? "rgba(251, 113, 133, 0.9)" : "rgba(251, 191, 36, 0.9)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const midX = (ox + scan.hit.mx) / 2;
+    const midY = (oy + scan.hit.my) / 2 - 18;
+    const tagTxt = isWaitAlert
+      ? t("scanCalloutWait")(scan.hit.distM.toFixed(1))
+      : t("scanCalloutDetour")(scan.hit.distM.toFixed(1));
+    drawPillTag(tagTxt, midX, midY, {
+      bg: isCritAlert ? "rgba(76, 5, 25, 0.96)" : "rgba(69, 26, 3, 0.96)",
+      border: isCritAlert ? "rgba(251, 113, 133, 0.85)" : "rgba(251, 191, 36, 0.85)",
+      color: isCritAlert ? "#fecdd3" : "#fef08a",
+      size: 10
+    });
+  }
+}
+
 function drawVehicle(motion) {
   const v = plan.vehicle;
   const { x, y, angle } = motion;
@@ -4653,25 +5833,61 @@ function drawVehicle(motion) {
   ctx.rotate(angle);
 
   // Safety clearance envelope outline
-  rounded(-lClearPx / 2, -wClearPx / 2, lClearPx, wClearPx, 6, "rgba(56, 189, 248, 0.08)", "rgba(125, 211, 252, 0.45)", 1.1);
+  rounded(-lClearPx / 2, -wClearPx / 2, lClearPx, wClearPx, 6, "rgba(56, 189, 248, 0.08)", "rgba(125, 211, 252, 0.48)", 1.1);
 
-  if (v.duo) {
+  if (v.formation === "quad") {
+    // Yuki 2×2: 4-unit matrix + rigid perimeter linkage frame + central heavy shared FOUP/Wafer Tray
+    rounded(-lPx / 2, -wPx / 2, lPx, wPx, 6, "rgba(16, 185, 129, 0.14)", "rgba(52, 211, 153, 0.85)", 1.5);
+    const xOff = lPx * 0.30;
+    const yOff = wPx * 0.30;
+    // Cross-truss linkage frame connecting all 4 units
+    drawLine([[-xOff, -yOff], [xOff, -yOff], [xOff, yOff], [-xOff, yOff], [-xOff, -yOff]], "rgba(110, 231, 183, 0.65)", 1.5);
+    drawLine([[-xOff, -yOff], [xOff, yOff]], "rgba(110, 231, 183, 0.32)", 1.1);
+    drawLine([[-xOff, yOff], [xOff, -yOff]], "rgba(110, 231, 183, 0.32)", 1.1);
+    // 4 wheel-legged robot units (FL, FR, RL, RR)
+    const bots = [
+      { bx: xOff, by: -yOff, col: "#6ee7b7" },
+      { bx: -xOff, by: -yOff, col: "#6ee7b7" },
+      { bx: xOff, by: yOff, col: "#7dd3fc" },
+      { bx: -xOff, by: yOff, col: "#7dd3fc" }
+    ];
+    for (const b of bots) {
+      rounded(b.bx - 6, b.by - 4.5, 12, 9, 2.8, "#08121a", b.col, 1.3);
+      drawLine([[b.bx + 1.5, b.by - 2], [b.bx + 4.2, b.by], [b.bx + 1.5, b.by + 2]], b.col, 1.2);
+    }
+    // Central heavy shared wafer tray (FOUP)
+    const tw = wPx * 0.50;
+    const tl = lPx * 0.50;
+    rounded(-tl / 2, -tw / 2, tl, tw, 3.5, "#d97706", "#fef08a", 1.3);
+    // Wafer cassette bay lines on tray
+    drawLine([[-tl * 0.25, -tw * 0.3], [-tl * 0.25, tw * 0.3]], "rgba(69, 26, 3, 0.55)", 1.1);
+    drawLine([[0, -tw * 0.3], [0, tw * 0.3]], "rgba(69, 26, 3, 0.55)", 1.1);
+    drawLine([[tl * 0.25, -tw * 0.3], [tl * 0.25, tw * 0.3]], "rgba(69, 26, 3, 0.55)", 1.1);
+  } else if (v.formation === "duo") {
+    // Yuki 1×2: 2 linked wheel-legged bots + spanning shared long tray + cross tie-bars
     rounded(-lPx / 2, -wPx / 2, lPx, wPx, 6, "rgba(52, 211, 153, 0.14)", "rgba(110, 231, 183, 0.85)", 1.4);
     const rowOff = v.offset * roadPxPerM;
+    drawLine([[0, -rowOff], [0, rowOff]], "rgba(110, 231, 183, 0.72)", 2.2);
     for (const [idx, row] of [-rowOff, rowOff].entries()) {
       const col = idx === 0 ? "#6ee7b7" : "#7dd3fc";
       rounded(-10, row - 5.5, 20, 11, 3.5, "#0b151e", col, 1.3);
-      drawLine([[5, row - 2.5], [9, row], [5, row + 2.5]], col, 1.4);
+      drawLine([[4, row - 2.5], [8.5, row], [4, row + 2.5]], col, 1.4);
     }
-    rounded(-lPx * 0.34, -wPx * 0.28, lPx * 0.68, wPx * 0.56, 3.5, "#f59e0b", "#fde68a", 1.1);
+    rounded(-lPx * 0.34, -wPx * 0.32, lPx * 0.68, wPx * 0.64, 3.5, "#f59e0b", "#fde68a", 1.2);
+    drawLine([[-lPx * 0.18, 0], [lPx * 0.18, 0]], "rgba(69, 26, 3, 0.55)", 1.2);
+  } else if (v.formation === "solo") {
+    // Yuki 1×1: agile single wheel-legged pod + light carrier tray
+    rounded(-lPx / 2, -wPx / 2, lPx, wPx, 4, "#0b151e", "#34d399", 1.7);
+    rounded(-lPx * 0.38, -wPx / 2 - 2.4, lPx * 0.65, 3, 1.5, "#6ee7b7");
+    rounded(-lPx * 0.38, wPx / 2 - 0.6, lPx * 0.65, 3, 1.5, "#6ee7b7");
+    rounded(-lPx * 0.28, -wPx * 0.30, lPx * 0.54, wPx * 0.60, 2.2, "#f59e0b", "#fde68a", 1.1);
+    drawLine([[lPx * 0.18, -wPx * 0.24], [lPx * 0.44, 0], [lPx * 0.18, wPx * 0.24]], "#a7f3d0", 1.5);
   } else {
+    // Micron official single-AMR classes
     rounded(-lPx / 2, -wPx / 2, lPx, wPx, 4.5, "#0b151e", v.color, 1.6);
-    // Wheels / tread markers
     rounded(-lPx * 0.35, -wPx / 2 - 2.2, lPx * 0.45, 3, 1.5, v.color);
     rounded(-lPx * 0.35, wPx / 2 - 0.8, lPx * 0.45, 3, 1.5, v.color);
-    // Payload deck
     rounded(-lPx * 0.28, -wPx * 0.30, lPx * 0.52, wPx * 0.60, 2.5, "#f59e0b", "#fde68a", 1);
-    // Forward direction chevron
     drawLine([[lPx * 0.22, -wPx * 0.22], [lPx * 0.44, 0], [lPx * 0.22, wPx * 0.22]], v.color, 1.5);
   }
   ctx.restore();
@@ -4787,8 +6003,9 @@ function draw() {
     label("✕", mx, my + 0.5, { color: "#fff1f2", size: 13, weight: 850, align: "center" });
   }
 
-  // Chosen feasible route (glowing emerald)
+  // Chosen feasible route: Expected-Route Safety Corridor Envelope Band (W_min) + glowing emerald path
   if (plan.chosenRoute && plan.chosenRoute.feasible && plan.chosenRoute.edges.length > 0) {
+    drawExpectedCorridor(plan.chosenRoute.edges, plan.vehicle);
     drawRoutePath(plan.chosenRoute.edges, "rgba(16, 185, 129, 0.22)", 13);
     drawRoutePath(plan.chosenRoute.edges, "#065f46", 7.5);
     drawRoutePath(plan.chosenRoute.edges, "#34d399", 3.5);
@@ -4852,8 +6069,10 @@ function draw() {
     label(nid, n.x, n.y + 0.5, { color: "#f8fafc", size: isStart || isGoal ? 9.5 : 8.5, weight: 800, align: "center", mono: true });
   }
 
-  // Active vehicle + swept turn / wait indicator
+  // Active vehicle + forward lidar scan cone + swept turn / wait indicator
   const motion = motionAt(state.elapsed);
+  const scan = computeScanTelemetry(motion);
+  drawScanCone(motion, scan);
   if (motion.action === "wait") {
     ctx.beginPath();
     ctx.arc(motion.x, motion.y, 30, 0, Math.PI * 2);
@@ -4996,6 +6215,7 @@ canvas.addEventListener("click", evt => {
 function applyPreset(name) {
   state.activePreset = name;
   state.persistent = false;
+  state.balanceWeight = 0;
   if (name === "narrow-reject") {
     state.vehicleId = "class_b";
     state.start = "S1";
@@ -5043,6 +6263,36 @@ document.querySelectorAll("[data-vehicle]").forEach(btn => btn.addEventListener(
   state.activePreset = null;
   recalculate(true);
 }));
+
+document.querySelectorAll("[data-scenario]").forEach(btn => btn.addEventListener("click", () => {
+  state.vehicleId = btn.dataset.scenario;
+  state.activePreset = null;
+  recalculate(true);
+}));
+
+id("balance-weight").addEventListener("input", e => {
+  state.balanceWeight = Number(e.target.value);
+  state.activePreset = null;
+  recalculate(false, true);
+});
+
+document.querySelectorAll("[data-balance]").forEach(btn => btn.addEventListener("click", () => {
+  state.balanceWeight = Number(btn.dataset.balance);
+  state.activePreset = null;
+  recalculate(false);
+}));
+
+id("balance-demo-btn").addEventListener("click", () => {
+  const alreadyDemo = state.vehicleId === "yuki_solo" && state.start === "S1" && state.goal === "G2" && state.blocked.size === 0;
+  state.vehicleId = "yuki_solo";
+  state.start = "S1";
+  state.goal = "G2";
+  state.blocked.clear();
+  state.persistent = false;
+  state.activePreset = null;
+  state.balanceWeight = (alreadyDemo && state.balanceWeight >= 50) ? 0 : 100;
+  recalculate(true);
+});
 
 document.querySelectorAll("[data-preset]").forEach(btn => btn.addEventListener("click", () => {
   applyPreset(btn.dataset.preset);
