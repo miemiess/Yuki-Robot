@@ -12,7 +12,7 @@
 > **NAISC 2027 · 本地赛道 03（Micron Technology）**
 
 **参赛队伍**：`LUCA` · `ZOEY` · `YUCHEN` · `AIKO`（3–5 人，角色分工见文末）<br>
-**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)。全套单测共 301 项：未安装 MuJoCo 时 294 项通过、7 项跳过，安装后 301 项全部通过。
+**当前阶段**：v0.2 就绪——Python 规划核心、本地接口服务、基准测试、中英双语交互演示与交付文档初稿已完成，等待 2027-02-18 Micron 赛题说明会（Challenge Briefing）的官方题包接入。Corridor-ALT 算法与三大特色仿真已完成测试并合入 `main`；Sprint 4 的六条工作线（自适应 `auto`、软件耦合流程、软件协议层、几何包络、仓库门禁、白皮书与演示升级）已合入 `main`。Sprint 5 已合入 `main`，新增协作指引 [`AGENTS.md`](AGENTS.md)、[开发日志](docs/DEVLOG.md)与[可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)；阶段 1.5 现已接通 `sample_fab` 南侧巷道 `auto` 规划双轮闭环、共面空间湿滑区实测与 Blender 5.3.1 OptiX 纯视觉 3D 回放脚本（大体积渲染成片与关键帧存于仓库外）。全套单测共 310 项：未安装 MuJoCo 时 297 项通过、13 项跳过，安装后 310 项全部通过。
 
 ---
 
@@ -86,7 +86,7 @@ Yuki/
 ├── simulation/
 │   ├── index.html                    # [现有] 零依赖中英双语 2D 演示 v0.2，可连接本地 Python 核心
 │   ├── dashboard.html                # [现有] 中英双语团队进展看板
-│   ├── mujoco/                       # [现有] 可选 MuJoCo 阶段 1 刚体对照（依赖装在仓库外）
+│   ├── mujoco/                       # [现有] 可选 MuJoCo 阶段 1 / 1.5 刚体对照、规划闭环与 Blender 回放脚本（依赖与成片在仓库外）
 │   └── assets/                       # [现有] 队标 SVG（亮色、暗色、图标）
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [现有] 参赛路线图与 ROS 2 计划
@@ -318,6 +318,17 @@ $$T_{\text{wait}} = T_{\text{direct\_remaining}} + T_{\text{clear}}, \qquad T_{\
 - HOSMC 峰值滚转最低，力矩总变差比一阶 SMC 低 63.9%。轻量 PPO 尾段误差最低、力矩最平稳，但峰值滚转最高。
 - 边界：单一 6 s 合成场景；湿滑按时间切换，载荷固定且托盘只有滚转自由度，碰撞仅作扰动，物理参数待实车标定。这些数字与上文纯 Python 仿真的场景不同，不可混用。
 
+**阶段 1.5 增补：规划闭环、空间湿滑区与 Blender 5.3.1 OptiX 纯视觉实证**（[说明与复现](simulation/mujoco/README.md)）。在 `sample_fab.json` 南侧摘录（`A1 → A2 → A3 → A4` 与 `A2 → P1 → P2 → A3`）接入仓库 `auto` 规划器与 MuJoCo 4.2.0 双轮闭环，湿滑区改为共面空间地坪块（`μ = 0.65 → 0.25 → 0.65`，含左右轮跨区承载实测），并回归 `45 s` 长封路绕行（`A2 → P1 → P2 → A3 → A4`，46.48 s 抵达）与 `2 s` 短封路等待（停车位移 0.013 m，24.19 s 抵达）；9 次绕行与 1 次等待均抵达且障碍/墙接触计数为 0。下表为长封路绕行三评测种子（41 / 73 / 101）均值：
+
+| 托盘控制器 | 抵达 (s) | 终点误差 (m) | 路径 RMSE (m) | 滚转峰值 (°) | 滚转 MAE (°) | 力矩 TV (N·m) |
+|---|---:|---:|---:|---:|---:|---:|
+| PID | 46.61 | 0.0181 | 0.1343 | 0.2029 | 0.0441 | 91.08 |
+| HOSMC | 46.58 | 0.0169 | 0.1335 | 0.2415 | 0.0483 | 1177.05 |
+| PPO | 46.61 | 0.0186 | 0.1333 | 0.3833 | 0.0427 | 19.12 |
+
+- 配套脚本 [`render_blender_cleanroom.py`](simulation/mujoco/render_blender_cleanroom.py) 直接消费 60 Hz 物理位姿流（渲染端零二次物理求解），已在仓库外使用 Blender 5.3.1 OptiX 渲染 13 s 雪白洁净室 3D 实证片与 3 张 1080p 关键帧。
+- 边界：仅覆盖合成地图南侧摘录、单一闭塞与两种清障时长；载荷固定于单滚转轴托盘，物理参数待实车标定，5 Hz 位姿修正与清障估计基于仿真状态及已知几何；Blender 场景外观与叠字为展示几何，大体积视频与 PNG 帧存于仓库外。
+
 ---
 
 ## 4. 原创增量、底座复用边界与许可说明
@@ -438,4 +449,4 @@ python scripts/repo_guard.py
 - [Yuki Micron 赛道任务拆解与分工清单](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
 - [Yuki 开发日志](docs/DEVLOG.md)
 - [仓库协作指引 AGENTS.md](AGENTS.md)
-- [可选 MuJoCo 阶段 1 刚体对照](simulation/mujoco/README.md)
+- [可选 MuJoCo 阶段 1 / 1.5 刚体对照与规划闭环](simulation/mujoco/README.md)

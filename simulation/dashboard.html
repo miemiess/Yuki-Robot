@@ -565,7 +565,7 @@
         <div>
           <h1 class="brand-title">
             <span data-zh="YUKI · 雪境项目进展看板" data-en="YUKI · Snow-White Progress Board">YUKI · 雪境项目进展看板</span>
-            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="Sprint 5 已合入 main" data-en="Sprint 5 merged into main">Sprint 5 已合入 main</span></span>
+            <span class="pill-live"><span class="pulse-dot"></span><span data-zh="Sprint 5 主线 · 阶段 1.5 已整合" data-en="Sprint 5 on main · Stage 1.5 integrated">Sprint 5 主线 · 阶段 1.5 已整合</span></span>
           </h1>
           <div class="brand-sub" data-zh="NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略" data-en="NAISC 2027 Micron Track 03 · Team Progress Board · 70/20/10 Strategy">
             NAISC 2027 美光赛道（Track 03）· 面向全体队友的研发总览 · 70/20/10 战略
@@ -582,8 +582,8 @@
     <section class="telemetry-strip reveal" style="--d:70ms" aria-label="核心进度指标 / Key metrics">
       <div class="metric-cell">
         <div class="metric-k" data-zh="自动化单测（含可选 MuJoCo）" data-en="Unit Tests (incl. optional MuJoCo)">自动化单测（含可选 MuJoCo）</div>
-        <div class="metric-v pine"><span class="ticker" data-target="301">301</span> / 301</div>
-        <div class="metric-sub" data-zh="含 MuJoCo 环境全过；离线必过 294 项（无 MuJoCo 时另 7 项跳过）" data-en="All pass with MuJoCo; 294 pass offline without it (7 skipped)">含 MuJoCo 环境全过；离线必过 294 项（无 MuJoCo 时另 7 项跳过）</div>
+        <div class="metric-v pine"><span class="ticker" data-target="310">310</span> / 310</div>
+        <div class="metric-sub" data-zh="含 MuJoCo 环境全过；离线必过 297 项（无 MuJoCo 时另 13 项跳过）" data-en="All pass with MuJoCo; 297 pass offline without it (13 skipped)">含 MuJoCo 环境全过；离线必过 297 项（无 MuJoCo 时另 13 项跳过）</div>
       </div>
       <div class="metric-cell">
         <div class="metric-k" data-zh="auto 大图热查询（对 A*）" data-en="auto on Large Map, Warm (vs A*)">auto 大图热查询（对 A*）</div>
@@ -596,9 +596,9 @@
         <div class="metric-sub" data-zh="力矩总变差比 SMC 少 56.3%，仍高于 PID" data-en="Torque variation 56.3% below SMC, still above PID">力矩总变差比 SMC 少 56.3%，仍高于 PID</div>
       </div>
       <div class="metric-cell">
-        <div class="metric-k" data-zh="Sprint 5 工作线" data-en="Sprint 5 Tracks">Sprint 5 工作线</div>
-        <div class="metric-v ice"><span class="ticker" data-target="3">3</span> / 3</div>
-        <div class="metric-sub" data-zh="全部完成，合并零冲突" data-en="All complete, merged without conflicts">全部完成，合并零冲突</div>
+        <div class="metric-k" data-zh="Sprint 5 与阶段 1.5 工作线" data-en="Sprint 5 &amp; Stage 1.5 Tracks">Sprint 5 与阶段 1.5 工作线</div>
+        <div class="metric-v ice"><span class="ticker" data-target="4">4</span> / 4</div>
+        <div class="metric-sub" data-zh="含阶段 1.5 闭环与 Blender 3D 实证，零冲突整合" data-en="Incl. Stage 1.5 closed-loop &amp; Blender 3D showcase, zero-conflict">含阶段 1.5 闭环与 Blender 3D 实证，零冲突整合</div>
       </div>
     </section>
 
@@ -609,8 +609,8 @@
         <button class="tab-btn" data-tab="roadmap" type="button" data-zh="赛程与展示节点" data-en="Milestones">赛程与展示节点</button>
       </div>
       <div class="filter-pills" id="trackFilters">
-        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (12)" data-en="All (12)">全部 (12)</button>
-        <button class="f-pill" data-filter="s5" type="button" data-zh="Sprint 5 (3)" data-en="Sprint 5 (3)">Sprint 5 (3)</button>
+        <button class="f-pill active" data-filter="all" type="button" data-zh="全部 (13)" data-en="All (13)">全部 (13)</button>
+        <button class="f-pill" data-filter="s5" type="button" data-zh="Sprint 5 / 阶段 1.5 (4)" data-en="Sprint 5 / Stage 1.5 (4)">Sprint 5 / 阶段 1.5 (4)</button>
         <button class="f-pill" data-filter="s4" type="button" data-zh="Sprint 4 (6)" data-en="Sprint 4 (6)">Sprint 4 (6)</button>
         <button class="f-pill" data-filter="base" type="button" data-zh="既有基线 (3)" data-en="Baseline (3)">既有基线 (3)</button>
       </div>
@@ -698,10 +698,15 @@
             <div class="mile-title" data-zh="六路整合完成" data-en="Six Tracks Integrated">六路整合完成</div>
             <div class="mile-desc" data-zh="auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。" data-en="Adaptive auto router, software coupling of planning and guard with E2E tests, repo_guard CI, HIL-style software protocol, swept geometry, fault-injection demo and whitepaper (288 tests).">auto 自适应路由、规划与护栏软件耦合及端到端测试、repo_guard 门禁、HIL 风格软件协议、扫掠几何、故障注入演示与技术白皮书（288 项单测）。</div>
           </div>
-          <div class="mile current">
+          <div class="mile">
             <div class="mile-date">2026-12-28 · SPRINT 5</div>
             <div class="mile-title" data-zh="MuJoCo 阶段 1 与协作规范" data-en="MuJoCo Stage 1 and Team Guides">MuJoCo 阶段 1 与协作规范</div>
-            <div class="mile-desc" data-zh="可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。后续阶段仍在规划中。" data-en="Optional MuJoCo rigid-body prototype, AGENTS.md guide, development log and three-stage simulation roadmap (301 tests, 7 of which need MuJoCo). Later stages are still planned.">可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。后续阶段仍在规划中。</div>
+            <div class="mile-desc" data-zh="可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。" data-en="Optional MuJoCo rigid-body prototype, AGENTS.md guide, development log and three-stage simulation roadmap (301 tests, 7 of which need MuJoCo).">可选 MuJoCo 刚体对照原型、AGENTS.md 协作指引、开发日志与三阶段仿真路线（301 项单测，其中 7 项需要 MuJoCo）。</div>
+          </div>
+          <div class="mile current">
+            <div class="mile-date">2026-12-28 · STAGE 1.5</div>
+            <div class="mile-title" data-zh="规划闭环与 Blender 3D 实证" data-en="Planner Closed-Loop &amp; Blender 3D Showcase">规划闭环与 Blender 3D 实证</div>
+            <div class="mile-desc" data-zh="sample_fab 南侧巷道接入 auto 规划、共面湿滑区双轮实测、长封路绕行/短封路等待、PID/HOSMC/PPO 三种子对照及仓库外 Blender 5.3.1 OptiX 雪白洁净室 3D 实证（310 项单测，297 离线必过 / 310 含 MuJoCo 全过）。" data-en="sample_fab south aisle connects the auto planner, coplanar wet-patch two-wheel tests, detour/wait regressions, 3-seed PID/HOSMC/PPO comparison, and off-repo Blender 5.3.1 OptiX snow-white cleanroom 3D showcase (310 tests: 297 offline / 310 with MuJoCo).">sample_fab 南侧巷道接入 auto 规划、共面湿滑区双轮实测、长封路绕行/短封路等待、PID/HOSMC/PPO 三种子对照及仓库外 Blender 5.3.1 OptiX 雪白洁净室 3D 实证（310 项单测，297 离线必过 / 310 含 MuJoCo 全过）。</div>
           </div>
           <div class="mile">
             <div class="mile-date">2027-02-07 &amp; 02-18</div>
@@ -729,6 +734,15 @@
   // Status as measured on 2026-12-28
   const tracks = [
     {
+      group: "s15", zhOwner: "物理仿真 / 3D", enOwner: "Physics / 3D",
+      zhTitle: "MuJoCo 阶段 1.5：auto 规划双轮闭环 + Blender 5.3.1 3D 实证",
+      enTitle: "MuJoCo Stage 1.5: auto Planner Closed-Loop + Blender 5.3.1 3D Showcase",
+      zhDesc: "sample_fab 南侧共面湿滑区实测、长封路绕行/短封路等待、PID/HOSMC/PPO 三种子对照与仓库外 OptiX 实证片",
+      enDesc: "sample_fab south-aisle coplanar wet-patch test, detour/wait regressions, 3-seed PID/HOSMC/PPO comparison and off-repo OptiX showcase",
+      zhDetail: "simulation/mujoco/fab_planner_loop.xml、planner_bridge.py、render_blender_cleanroom.py。在 sample_fab 南侧巷道接入 auto 规划与 500 Hz 刚体/100 Hz 轮驱动闭环；共面湿滑区 μ 0.65 → 0.25 → 0.65（含左右轮跨区实测）；45 s 长封路绕行 A2 → P1 → P2 → A3 → A4（46.48 s 抵达），2 s 短封路等待（停车位移 0.013 m，24.19 s 抵达），9 次绕行与 1 次等待零碰撞接触。三评测种子均值滚转峰值 PID 0.2029°、HOSMC 0.2415°、PPO 0.3833°；力矩 TV 为 91.08 / 1177.05 / 19.12 N·m。Blender 5.3.1 OptiX 直接消费 60 Hz 位姿流渲染 13 s 雪白洁净室实证片与 3 张 1080p 关键帧（均存于仓库外）。边界：限于合成地图南侧摘录与单轴固定载荷托盘，物理参数待实车标定。",
+      enDetail: "simulation/mujoco/fab_planner_loop.xml, planner_bridge.py, render_blender_cleanroom.py. Connects the auto planner to a 500 Hz rigid-body / 100 Hz wheel-drive loop in the sample_fab south aisle; coplanar wet patch μ 0.65 → 0.25 → 0.65 (including cross-boundary two-wheel tests); 45 s blockage detours via A2 → P1 → P2 → A3 → A4 (arrives 46.48 s) and 2 s blockage waits (0.013 m stop drift, arrives 24.19 s), with zero obstacle or wall contacts across 9 detours and 1 wait. Three-seed mean peak roll: PID 0.2029°, HOSMC 0.2415°, PPO 0.3833°; torque TV: 91.08 / 1177.05 / 19.12 N·m. Blender 5.3.1 OptiX consumes the 60 Hz trajectory directly to render a 13 s snow-white cleanroom showcase video and three 1080p stills (kept outside the repository). Limits: synthetic south-aisle excerpt and single-axis fixed-load tray only; physical parameters await real-robot calibration."
+    },
+    {
       group: "s5", zhOwner: "物理仿真", enOwner: "Physics Sim",
       zhTitle: "MuJoCo 阶段 1：可选刚体物理对照原型",
       enTitle: "MuJoCo Stage 1: Optional Rigid-Body Comparison Prototype",
@@ -752,8 +766,8 @@
       enTitle: "docs/DEVLOG.md Development Log and Three-Stage Simulation Roadmap",
       zhDesc: "倒序记录每次迭代；总企划与任务清单写入 MuJoCo、Nav2、3D 渲染三阶段",
       enDesc: "Newest-first log of every iteration; the master plan and task list now cover the MuJoCo, Nav2 and 3D rendering stages",
-      zhDetail: "阶段 1 的 MuJoCo 原型（F1）已完成；完整 HOSMC 与强化学习对照（F2）、ROS 2 Nav2 桥接（F3）与 3D 渲染（F4）仍在规划中，均不阻塞参赛软件。",
-      enDetail: "The stage 1 MuJoCo prototype (F1) is done. The full HOSMC vs RL comparison (F2), the ROS 2 Nav2 bridge (F3) and 3D rendering (F4) are still planned, and none of them blocks the competition software."
+      zhDetail: "阶段 1 / 1.5 的 MuJoCo 闭环与 Blender 3D 实证原型（F1 / F4 雏形）已完成；完整 HOSMC 与强化学习对照（F2）、ROS 2 Nav2 桥接（F3）与完整阶段 3 包装仍在规划中，均不阻塞参赛软件。",
+      enDetail: "The stage 1 / 1.5 MuJoCo closed-loop and Blender 3D showcase prototypes (F1 / F4 preview) are done. The full HOSMC vs RL comparison (F2), the ROS 2 Nav2 bridge (F3) and full stage 3 packaging remain planned, and none of them blocks the competition software."
     },
     {
       group: "base", zhOwner: "主线基线", enOwner: "Baseline",
@@ -912,9 +926,13 @@
 
   function renderTracks() {
     const host = document.getElementById('trackList');
-    const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter);
+    const items = tracks.filter(t => currentFilter === 'all' || t.group === currentFilter || (currentFilter === 's5' && t.group === 's15'));
     host.innerHTML = items.map(t => {
-      const sprint = { s4: 'Sprint 4', s5: 'Sprint 5' }[t.group];
+      const sprint = {
+        s15: lang === 'zh' ? '阶段 1.5' : 'Stage 1.5',
+        s5: 'Sprint 5',
+        s4: 'Sprint 4'
+      }[t.group];
       const status = sprint
         ? sprint + (lang === 'zh' ? ' 已完成' : ' done')
         : (lang === 'zh' ? '既有基线' : 'Baseline');

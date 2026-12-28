@@ -12,7 +12,7 @@
 > **NAISC 2027 · Local Track 03 (Micron Technology)**
 
 **Team**: `LUCA` · `ZOEY` · `YUCHEN` · `AIKO` (3–5 members; role split near the end of this document)<br>
-**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`. The six Sprint 4 tracks (adaptive `auto`, coupled software pipeline, software protocol layer, geometry envelope, repository guard, and the whitepaper with the demo upgrade) are merged into `main`. Sprint 5 is merged into `main` and adds the collaboration guide [`AGENTS.md`](AGENTS.md), the [development log (Chinese)](docs/DEVLOG.md) and an [optional MuJoCo stage 1 rigid-body comparison (Chinese)](simulation/mujoco/README.md). The full suite has 301 unit tests: without MuJoCo 294 pass and 7 are skipped; with it installed all 301 pass.
+**Status**: v0.2 ready. The Python planner core, local API server, benchmarks, bilingual interactive demo and draft deliverable documents are complete; we are waiting to ingest the official case pack at the Micron Challenge Briefing on 2027-02-18. The Corridor-ALT algorithm and the signature feature simulations are tested and merged into `main`. The six Sprint 4 tracks (adaptive `auto`, coupled software pipeline, software protocol layer, geometry envelope, repository guard, and the whitepaper with the demo upgrade) are merged into `main`. Sprint 5 is merged into `main` and adds the collaboration guide [`AGENTS.md`](AGENTS.md), the [development log (Chinese)](docs/DEVLOG.md) and an [optional MuJoCo stage 1 / 1.5 rigid-body comparison and planner closed-loop (Chinese)](simulation/mujoco/README.md). Stage 1.5 connects the `auto` planner to a MuJoCo two-wheel closed loop in the `sample_fab` south aisle with a coplanar spatial wet patch and a Blender 5.3.1 OptiX pure-visual 3D replay script (rendered video and keyframes stay outside the repository). The full suite has 310 unit tests: without MuJoCo 297 pass and 13 are skipped; with it installed all 310 pass.
 
 ---
 
@@ -86,7 +86,7 @@ Yuki/
 ├── simulation/
 │   ├── index.html                    # [Existing] Zero-dependency bilingual 2D demo v0.2, can use the local Python core
 │   ├── dashboard.html                # [Existing] Bilingual team progress board
-│   ├── mujoco/                       # [Existing] Optional MuJoCo stage 1 rigid-body comparison (dependency installed outside the repo)
+│   ├── mujoco/                       # [Existing] Optional MuJoCo stage 1 / 1.5 comparison, planner closed-loop & Blender replay script (deps & media outside repo)
 │   └── assets/                       # [Existing] Team logo SVGs (light, dark, icon)
 ├── docs/
 │   ├── NAISC-2027-Micron-开发计划.md   # [Existing] Competition roadmap & ROS 2 plan
@@ -318,6 +318,17 @@ These modules are software simulations. They are **not connected to the CLI, the
 - HOSMC has the lowest peak roll, and its torque total variation is 63.9% below first-order SMC. Lightweight PPO has the lowest tail error and the smoothest torque, but the highest peak roll.
 - Limits: a single 6 s synthetic scenario; the wet phase is switched by time, the load is fixed on a tray that can only roll, collisions serve only as a disturbance, and the physical parameters still need calibration on a real robot. The scenario differs from the pure-Python simulation above, so do not mix the numbers.
 
+**Added in Stage 1.5: planner closed-loop, spatial wet patch, and Blender 5.3.1 OptiX pure-visual replay** ([details and reproduction, Chinese](simulation/mujoco/README.md)). In the `sample_fab.json` south-aisle excerpt (`A1 → A2 → A3 → A4` and `A2 → P1 → P2 → A3`), the repository `auto` planner drives a MuJoCo 4.2.0 two-wheel closed loop over coplanar dry/wet floor patches (`μ = 0.65 → 0.25 → 0.65`, including cross-boundary two-wheel contact tests), covering both a 45 s blockage detour (`A2 → P1 → P2 → A3 → A4`, arrives 46.48 s) and a 2 s short-blockage wait (0.013 m stop drift, arrives 24.19 s). All 9 detour runs and 1 wait run arrive with zero obstacle or wall contact. Three-seed (41 / 73 / 101) detour means:
+
+| Tray controller | Arrival (s) | Goal error (m) | Path RMSE (m) | Peak roll (°) | Roll MAE (°) | Torque TV (N·m) |
+|---|---:|---:|---:|---:|---:|---:|
+| PID | 46.61 | 0.0181 | 0.1343 | 0.2029 | 0.0441 | 91.08 |
+| HOSMC | 46.58 | 0.0169 | 0.1335 | 0.2415 | 0.0483 | 1177.05 |
+| PPO | 46.61 | 0.0186 | 0.1333 | 0.3833 | 0.0427 | 19.12 |
+
+- [`render_blender_cleanroom.py`](simulation/mujoco/render_blender_cleanroom.py) consumes the 60 Hz physics trajectory directly (no secondary physics in the renderer) and was used off-repo with Blender 5.3.1 OptiX to render a 13 s snow-white cleanroom 3D showcase video and three 1080p keyframes.
+- Limits: covers only the synthetic south-aisle excerpt, one blockage, and two clearing times; the payload stays fixed on a single-axis roll tray, physical parameters await real-robot calibration, and 5 Hz pose corrections and clearing estimates rely on simulated state and known geometry; rendered video and PNG stills stay outside the repository.
+
 ---
 
 ## 4. Original Competition Work vs. Reused Base & Licensing
@@ -438,4 +449,4 @@ python scripts/repo_guard.py
 - [Yuki Micron Track Task Breakdown & Role Sheet (Chinese)](docs/NAISC-2027-Micron-任务拆解与分工清单.md)
 - [Yuki Development Log (Chinese)](docs/DEVLOG.md)
 - [Repository collaboration guide AGENTS.md (Chinese)](AGENTS.md)
-- [Optional MuJoCo stage 1 rigid-body comparison (Chinese)](simulation/mujoco/README.md)
+- [Optional MuJoCo stage 1 / 1.5 rigid-body comparison & planner closed-loop (Chinese)](simulation/mujoco/README.md)
