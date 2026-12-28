@@ -213,6 +213,20 @@ class RiskDecisionTest(unittest.TestCase):
                 self.assertEqual((result.action, result.eta_s), (WAIT, 6))
                 self.assertEqual(result.wait_risk, result.detour_risk)
 
+    def test_eta_tie_tolerance_matches_decide(self):
+        """Rounding noise up to 1e-9 s is a tie and waits; a real difference detours."""
+        graph = risk_graph()  # driving takes 2 s and the detour 6 s, so waiting 4 s is a tie
+        for excess, action in ((-1e-6, WAIT), (0, WAIT), (5e-10, WAIT), (2e-9, DETOUR), (1e-6, DETOUR)):
+            clearing = 4 + excess
+            for sensitivity in (0, 0.5, 1):
+                with self.subTest(excess=excess, sensitivity=sensitivity):
+                    risk = decide_risk(
+                        graph, "S", "G", Blockage("S", "G"), ClearingTime(clearing, clearing, clearing),
+                        sensitivity=sensitivity,
+                    )
+                    exact = decide(graph, "S", "G", [Blockage("S", "G", clearing)])
+                    self.assertEqual((risk.action, exact.action), (action, action))
+
     def test_forecast_zero_and_endpoint_modes(self):
         for forecast, mean, p90 in (
             (ClearingTime(0, 0, 0), 0, 0),

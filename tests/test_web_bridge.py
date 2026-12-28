@@ -48,9 +48,13 @@ class SameDataTest(unittest.TestCase):
     def test_robots(self):
         ids = js_dict("PYTHON_ROBOT_IDS")
         vehicles = re.findall(
-            r'^    id: "(\w+)",.*?width: ([\d.]+),\s+length: ([\d.]+),\s+clearance: ([\d.]+),\s+speed: ([\d.]+)',
+            r'^    id: "(\w+)",.*?pythonSupported: (\w+),'
+            r'.*?width: ([\d.]+),\s+length: ([\d.]+),\s+clearance: ([\d.]+),\s+speed: ([\d.]+)',
             PAGE, re.M | re.S,
         )
+        # The 2x2 showcase runs only in the page's built-in engine and is never sent to the server.
+        self.assertEqual([v[0] for v in vehicles if v[1] == "false"], ["yuki_quad"])
+        vehicles = [(v[0], *v[2:]) for v in vehicles if v[1] == "true"]
         self.assertEqual([ids.get(v[0], v[0]) for v in vehicles], list(ROBOTS))
         for (_, *numbers), robot in zip(vehicles, ROBOTS.values()):
             self.assertEqual(

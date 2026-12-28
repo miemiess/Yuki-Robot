@@ -15,7 +15,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .algorithms import ALGORITHMS, make_planner
+from .algorithms import PLANNERS, make_planner
 from .constraints import explain_shortest
 from .decision import CONTINUE, SAFE_HOLD, Decision, decide
 from .graph import PlanningGraph
@@ -65,7 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--start", required=True, help="start node, or the robot's current node when re-planning")
     parser.add_argument("--goal", required=True, help="goal node")
     parser.add_argument("--arrived-from", help="previous node; fixes the initial heading so the first turn is checked")
-    parser.add_argument("--algo", choices=list(ALGORITHMS), default="astar")
+    parser.add_argument("--algo", "--algorithm", dest="algo", choices=list(PLANNERS), default="astar")
     parser.add_argument("--block-edge", action="append", default=[], metavar="U-V", help="blocked aisle; repeatable")
     parser.add_argument(
         "--clearing-time", action="append", default=[], type=float, metavar="S",

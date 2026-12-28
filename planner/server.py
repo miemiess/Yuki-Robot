@@ -9,7 +9,10 @@ built-in planner when the server runs anything else.
     GET  /api/health    status, Python version, loaded map and robots
     GET  /api/config    the full map (same field names as the map file) and robot specs
     POST /api/plan      {robot, start, goal, algo?, blocked_edges?, clearing_time_s?, arrived_from?}
-    POST /api/compare   same body; answers with all three algorithms
+    POST /api/compare   same body; answers with dijkstra, astar and dstar_lite
+
+`algo` is one of those three or corridor_alt, which prepares its index on the first query
+per robot; that time is not part of `solve_ms`.
 
 `blocked_edges` is a list of ["A2", "A3"] pairs or "A2-A3" strings. `clearing_time_s` is
 one value for all of them or a list with one value each; null means unknown. Values that

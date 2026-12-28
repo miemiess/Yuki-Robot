@@ -17,12 +17,23 @@ def run(*args, module="planner.cli"):
 class CliTest(unittest.TestCase):
     def test_every_robot_and_algorithm(self):
         for robot in ROBOTS:
-            for algorithm in ("astar", "dijkstra", "dstar_lite"):
+            for algorithm in ("astar", "dijkstra", "dstar_lite", "corridor_alt"):
                 done = run(
                     "--map", str(MAP_PATH), "--robot", robot, "--start", "S1", "--goal", "G4", "--algo", algorithm
                 )
                 self.assertEqual(done.returncode, 0, done.stderr)
                 self.assertIn("Travel time", done.stdout)
+
+    def test_algorithm_is_an_alias_of_algo(self):
+        query = ("--robot", "class_b", "--start", "A2", "--goal", "G1", "--arrived-from", "A1", "--json",
+                 "--block-edge", "A2-A3", "--clearing-time", "45")
+        for name in ("astar", "corridor_alt"):
+            short, long = (run(*query, flag, name) for flag in ("--algo", "--algorithm"))
+            self.assertEqual((short.returncode, long.returncode), (0, 0), long.stderr)
+            for done in (short, long):
+                data = json.loads(done.stdout, parse_constant=self.fail)
+                self.assertEqual(data["plan"]["algorithm"], name)
+                self.assertEqual((data["decision"]["action"], data["decision"]["eta_s"]), ("DETOUR", 40))
 
     def test_json_plan(self):
         done = run("--robot", "class_c", "--start", "S1", "--goal", "G3", "--json")

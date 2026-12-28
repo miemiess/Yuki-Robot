@@ -12,8 +12,11 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 
 from benchmarks.benchmark_speed_ace import PLANNERS, corridor_fab, run_map
 from helpers import FAB, ROBOTS, oracle_time, random_map, small_map
+from planner.algorithms import ALGORITHMS, make_planner
 from planner.algorithms.corridor_alt import CorridorAltPlanner, CorridorIndex, corridor_index
+from planner.decision import decide
 from planner.graph import PlanningGraph
+from planner.models import Blockage
 
 CLASSES = ("class_a", "class_b", "class_c")
 
@@ -153,6 +156,35 @@ class OptimalityTest(CorridorTestCase):
                 edge = graph.block(first.path[ahead], first.path[ahead + 1])
                 self.assert_same(graph, first.path[at], goal, first.path[at - 1], planner, [edge])
                 graph.unblock(first.path[ahead], first.path[ahead + 1])
+
+
+class RegistrationTest(CorridorTestCase):
+    def test_make_planner_and_the_three_way_comparison(self):
+        graph = PlanningGraph(FAB, ROBOTS["class_b"])
+        planner = make_planner("corridor_alt", graph, "S1", "G4")
+        self.assertIsInstance(planner, CorridorAltPlanner)
+        self.assertEqual(planner.plan().algorithm, "corridor_alt")
+        # /api/compare, the web page and run_all stay a comparison of these three.
+        self.assertEqual(list(ALGORITHMS), ["dijkstra", "astar", "dstar_lite"])
+
+    def test_decisions_agree_with_dijkstra(self):
+        for robot_id in CLASSES:
+            graph = PlanningGraph(FAB, ROBOTS[robot_id])
+            before = list(graph.time)
+            for start, goal in itertools.permutations(FAB.nodes, 2):
+                path = PLANNERS["dijkstra"](graph, start, goal).plan().path
+                if not path:
+                    continue
+                for clearing in (None, 8, 45):
+                    blockage = [Blockage(path[0], path[1], clearing)]
+                    ours, truth = (decide(graph, start, goal, blockage, None, a) for a in ("corridor_alt", "dijkstra"))
+                    # Equally fast routes may differ, and then only one of them is blocked.
+                    if ours.original.path == truth.original.path:
+                        self.assertEqual((ours.action, ours.hold_node), (truth.action, truth.hold_node))
+                    self.assertEqual(math.isfinite(ours.eta_s), math.isfinite(truth.eta_s))
+                    if math.isfinite(truth.eta_s):
+                        self.assertAlmostEqual(ours.eta_s, truth.eta_s, places=9)
+            self.assertEqual(graph.time, before)
 
 
 class CorridorTest(CorridorTestCase):

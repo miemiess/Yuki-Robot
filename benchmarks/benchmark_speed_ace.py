@@ -35,7 +35,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from benchmarks.run_all import cpu_name, grid_map
-from planner.algorithms import ALGORITHMS
+from planner.algorithms import PLANNERS
 from planner.algorithms.corridor_alt import CorridorAltPlanner, corridor_index
 from planner.graph import PlanningGraph
 from planner.map_loader import load_map, load_robots, parse_map
@@ -43,7 +43,6 @@ from planner.models import FabMap
 
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
 ROBOT_IDS = ("class_a", "class_b", "class_c")
-PLANNERS = {**ALGORITHMS, CorridorAltPlanner.name: CorridorAltPlanner}
 OURS = CorridorAltPlanner.name
 MAX_ERROR_S = 1e-9
 WARM_UP_QUERIES = 5

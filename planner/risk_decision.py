@@ -83,7 +83,8 @@ def decide_risk(
 
     A forecast supersedes the blockage's point estimate. With no forecast use
     planner.decision unchanged. The robot waits only at a safe start node and
-    only before driving. The detour ETA is deterministic and a tie favors WAIT.
+    only before driving. The detour ETA is deterministic and a tie within 1e-9 s
+    favors WAIT, as in planner.decision.
     """
     if (
         isinstance(sensitivity, bool)
@@ -116,7 +117,7 @@ def decide_risk(
         if math.isfinite(mean) and math.isfinite(p90):
             score = mean + sensitivity * (p90 - mean)
             wait_risk = EtaRisk(mean, p90, score)
-            if score <= baseline.t_detour_s:
+            if score <= baseline.t_detour_s + 1e-9:
                 action, route, hold = WAIT, baseline.original, start
 
     return RiskDecision(action, baseline.original, route, baseline.detour, hold, wait_risk, detour_risk)
