@@ -17,20 +17,21 @@ from .corridor_alt import FINITE, TIE_TOLERANCE_S, CorridorAltPlanner, CorridorI
 from .dijkstra import DijkstraPlanner
 
 MIN_NODES = 128
-_choices: WeakKeyDictionary[PlanningGraph, type[DijkstraPlanner]] = WeakKeyDictionary()
-_lattice_errors: WeakKeyDictionary[CorridorIndex, float] = WeakKeyDictionary()
+_lattice_limits: WeakKeyDictionary[CorridorIndex, float] = WeakKeyDictionary()
 
 
-def _choice(graph: PlanningGraph) -> type[DijkstraPlanner]:
+def _choose_backend(graph: PlanningGraph) -> type[DijkstraPlanner]:
+    nodes = len(graph.node_ids)
+    if nodes < MIN_NODES:
+        return AStarPlanner
     # The same test that CorridorIndex uses for a bidirectional through node.
     # Count approaches eliminated by contraction relative to the usable edges,
     # before building hubs or computing any landmark distances.
     succ = graph.succ
-    usable = graph.n_states - len(graph.node_ids)
+    usable = graph.n_states - nodes
     if usable:
         through = 0
         # Directed states are consecutive pairs, relative to the node count.
-        nodes = len(graph.node_ids)
         for leaving in succ[:nodes]:
             if len(leaving) == 2:
                 a, b = leaving
@@ -42,64 +43,71 @@ def _choice(graph: PlanningGraph) -> type[DijkstraPlanner]:
     return AStarPlanner
 
 
+def bind_adaptive_backend(graph: PlanningGraph) -> type[DijkstraPlanner]:
+    """Bind the factory to this topology, independently of live edge times."""
+    planner = _choose_backend(graph)
+    # Store only the class. Graph snapshots can inherit this choice without
+    # inheriting a mutable corridor index or a query's state.
+    setattr(graph, "_adaptive_backend", planner)
+    return planner
+
+
 def adaptive_planner(
     graph: PlanningGraph, start: str, goal: str, arrived_from: str | None = None,
 ) -> DijkstraPlanner:
     """Return the selected backend. Results identify the algorithm that ran."""
-    if len(graph.node_ids) < MIN_NODES:
-        return AStarPlanner(graph, start, goal, arrived_from)
-    planner = _choices.get(graph)
+    planner = getattr(graph, "_adaptive_backend", None)
     if planner is None:
-        planner = _choices[graph] = _choice(graph)
+        planner = bind_adaptive_backend(graph)
     return planner(graph, start, goal, arrived_from)
 
 
 class _PreciseCorridorPlanner(CorridorAltPlanner):
     def __init__(self, graph: PlanningGraph, start: str, goal: str, arrived_from: str | None = None) -> None:
         super().__init__(graph, start, goal, arrived_from)
-        error = _lattice_errors.get(self.index)
-        if error is None:
-            error = _lattice_errors[self.index] = _lattice_error(self.index)
-        self._lattice_error = error
+        limit = _lattice_limits.get(self.index)
+        if limit is None:
+            limit = _lattice_limits[self.index] = _lattice_limit(self.index)
+        self._lattice_limit = limit
 
     def _solve(self, changed_edges: Iterable[int]) -> PlanResult:
         graph, index = self.graph, self.index
         began = time.perf_counter_ns()
         index.sync(graph.time, changed_edges)
         xy = graph.xy[self.goal_node]
-        error = self._lattice_error
-        if math.isfinite(error) and (not index.off_base or all(index.seen[i] == math.inf for i in index.off_base)):
+        limit = self._lattice_limit
+        if limit and (not index.off_base or all(index.seen[i] == math.inf for i in index.off_base)):
             path, expanded = index.solve(self.start, self.goal_node, xy)
             elapsed = time.perf_counter_ns() - began
             result = graph.result(self.name, self.start, self.goal, path, expanded, elapsed)
-            eta = result.travel_time_s
             # Nearby routes on the same lattice point may differ from binary
             # conversion of the mapped costs and rounding the reported sum.
-            if not result.feasible or 2 * (error * eta + math.ulp(eta)) <= 1e-12:
+            if result.travel_time_s <= limit or not result.feasible:
                 return result
         path, expanded = _search(index, self.start, self.goal_node, xy)
         elapsed = time.perf_counter_ns() - began
         return graph.result(self.name, self.start, self.goal, path, expanded, elapsed)
 
 
-def _lattice_error(index: CorridorIndex) -> float:
+def _lattice_limit(index: CorridorIndex) -> float:
     """Certify when the legacy ALT tie shortcut can only skip equivalent routes.
 
     Common mapped travel times are close to rationals with small denominators.
     Distinct rational path costs differ by at least one common tick. The tick
     must dominate the legacy cutoff and worst-case rounding of path, landmark
     and priority sums. The actual ETA then bounds the remaining error between
-    expressions of the *same* lattice point. Speed overrides use strict search.
+    expressions of the *same* lattice point. Return a safe ETA ceiling, or zero
+    when the certificate fails. Speed overrides use strict search.
     """
     if sys.version_info < (3, 12):  # graph.result uses compensated float sum from 3.12
-        return math.inf
+        return 0.0
     costs = {time for time, corridor in zip(index.base, index.corridor_of) if corridor >= 0}
     if not costs or len(costs) > 32 or not all(math.isfinite(cost) for cost in costs):
-        return math.inf
+        return 0.0
     fractions = [Fraction(cost) for cost in costs]
     nominal = [cost.limit_denominator(1000) for cost in fractions]
     if not all(nominal):
-        return math.inf
+        return 0.0
     tick = 1 / math.lcm(*(cost.denominator for cost in nominal))
     relative = float(max(abs(cost - approx) / cost for cost, approx in zip(fractions, nominal)))
     budget = 2 * sum(index.base)  # any simple heading path uses each edge at most twice
@@ -107,8 +115,11 @@ def _lattice_error(index: CorridorIndex) -> float:
     # Leave a margin for both candidate and incumbent, including comparisons
     # in Dijkstra and the ALT landmark arithmetic.
     if tick <= TIE_TOLERANCE_S + 4 * relative * budget + roundoff:
-        return math.inf
-    return math.nextafter(relative, math.inf)
+        return 0.0
+    # For normal etas ulp(eta) <= eta * epsilon. Bound both route sums in
+    # advance, leaving a margin for rounding when computing this ceiling.
+    error_per_second = math.nextafter(relative + sys.float_info.epsilon, math.inf)
+    return math.nextafter(5e-13 / error_per_second, 0.0)
 
 
 def _search(index: CorridorIndex, start: int, goal: int, xy: tuple[float, float]) -> tuple[list[int], int]:

@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from ..graph import PlanningGraph
-from .adaptive import adaptive_planner
+from .adaptive import adaptive_planner, bind_adaptive_backend
 from .astar import AStarPlanner
 from .corridor_alt import CorridorAltPlanner
 from .dijkstra import DijkstraPlanner
@@ -37,4 +37,10 @@ def make_planner(
         planner = PLANNERS[name]
     except KeyError:
         raise ValueError(f"unknown algorithm {name!r}; choose from {', '.join(PLANNERS)}") from None
+    if planner is adaptive_planner:
+        # Skip the registry adapter once the graph's backend is known.
+        try:
+            planner = graph._adaptive_backend  # type: ignore[attr-defined]  # bound lazily
+        except AttributeError:
+            planner = bind_adaptive_backend(graph)
     return planner(graph, start, goal, arrived_from)
