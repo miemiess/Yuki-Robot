@@ -1,0 +1,118 @@
+<mujoco model="fab_amr_tray">
+  <!-- Stage-one nominal SI parameters, pending physical identification. -->
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"
+          cone="elliptic" iterations="35"/>
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.30 0.30 0.30"/>
+    <global azimuth="145" elevation="-28"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.89 0.92 0.95"
+             rgb2="0.75 0.80 0.85" width="128" height="128"/>
+    <material name="epoxy" rgba="0.89 0.91 0.93 1" reflectance="0.16"/>
+    <material name="powder_white" rgba="0.96 0.97 0.98 1"/>
+    <material name="cleanroom_line" rgba="0.43 0.62 0.68 1"/>
+    <material name="wheel_tread" rgba="0.24 0.28 0.31 1"/>
+    <material name="silicon" rgba="0.64 0.74 0.80 1" specular="0.8" shininess="0.7"/>
+  </asset>
+  <default>
+    <geom condim="3" friction="0.45 0.005 0.0001"
+          solref="0.008 1" solimp="0.95 0.99 0.001"/>
+    <default class="visual_only">
+      <geom contype="0" conaffinity="0" group="1"/>
+    </default>
+    <default class="tire">
+      <geom type="cylinder" size="0.08 0.026"
+            quat="0.7071067811865476 0.7071067811865476 0 0" material="wheel_tread"/>
+    </default>
+    <default class="support">
+      <geom type="sphere" size="0.028" material="wheel_tread"
+            priority="1" friction="0.012 0.001 0.0001"/>
+    </default>
+  </default>
+  <worldbody>
+    <light pos="1 0 4" dir="0 0 -1" directional="true" diffuse="0.42 0.42 0.42"/>
+    <light pos="4 0 3" dir="-1 0 -1" directional="true" diffuse="0.22 0.22 0.22"/>
+    <geom name="floor" type="plane" size="6 3 0.1" material="epoxy"/>
+    <geom class="visual_only" name="lane_left" type="box" pos="2 1.05 0.001"
+          size="3.5 0.012 0.001" material="cleanroom_line"/>
+    <geom class="visual_only" name="lane_right" type="box" pos="2 -1.05 0.001"
+          size="3.5 0.012 0.001" material="cleanroom_line"/>
+    <geom name="tool_cabinet_left" type="box" pos="2 1.85 0.65" size="3 0.35 0.65"
+          material="powder_white"/>
+    <geom name="tool_cabinet_right" type="box" pos="2 -1.85 0.65" size="3 0.35 0.65"
+          material="powder_white"/>
+    <geom class="visual_only" type="box" pos="2 1.490 0.83" size="2.95 0.009 0.024"
+          material="cleanroom_line"/>
+    <geom class="visual_only" type="box" pos="2 -1.490 0.83" size="2.95 0.009 0.024"
+          material="cleanroom_line"/>
+    <camera name="aisle" pos="3.5 -2.7 4.6" xyaxes="0.789 0.614 0 -0.482 0.619 0.612"/>
+    <body name="chassis" pos="0 0 0.08">
+      <freejoint name="base_free"/>
+      <inertial pos="0 0 0.040" mass="12" diaginertia="0.19 0.31 0.43"/>
+      <geom name="chassis_shell" type="box" pos="0 0 0.055" size="0.29 0.19 0.054"
+            material="powder_white"/>
+      <geom class="visual_only" type="box" pos="0.288 0 0.064" size="0.006 0.15 0.014"
+            material="cleanroom_line"/>
+      <!-- Low-drag spherical supports approximate passive ball casters. -->
+      <geom name="front_support" class="support" pos="0.23 0 -0.050"/>
+      <geom name="rear_support" class="support" pos="-0.23 0 -0.050"/>
+      <site name="chassis_imu" pos="0 0 0.04" size="0.004"/>
+      <body name="left_wheel" pos="0 0.215 0">
+        <joint name="left_axle" axis="0 1 0" damping="0.025" armature="0.002"/>
+        <inertial pos="0 0 0" mass="0.55" diaginertia="0.0010 0.00176 0.0010"/>
+        <geom name="left_tire" class="tire"/>
+      </body>
+      <body name="right_wheel" pos="0 -0.215 0">
+        <joint name="right_axle" axis="0 1 0" damping="0.025" armature="0.002"/>
+        <inertial pos="0 0 0" mass="0.55" diaginertia="0.0010 0.00176 0.0010"/>
+        <geom name="right_tire" class="tire"/>
+      </body>
+      <body name="tray" pos="0 0 0.14">
+        <joint name="tray_roll" axis="1 0 0" damping="0.4" stiffness="7" range="-0.32 0.32"/>
+        <inertial pos="0 0 0.105" mass="1.5" diaginertia="0.029 0.038 0.061"/>
+        <geom name="tray_deck" type="box" pos="0 0 0.035" size="0.235 0.18 0.018"
+              material="powder_white"/>
+        <geom name="wafer_carrier" type="box" pos="0 0 0.108" size="0.15 0.14 0.055"
+              material="powder_white"/>
+        <geom class="visual_only" type="cylinder" pos="0 0 0.166" size="0.125 0.004"
+              material="silicon"/>
+        <site name="tray_imu" pos="0 0 0.105" size="0.004"/>
+      </body>
+    </body>
+    <body name="aisle_obstacle" pos="-1.15 -1.20 0.112">
+      <freejoint name="obstacle_free"/>
+      <inertial pos="0 0 0" mass="2" diaginertia="0.014 0.017 0.014"/>
+      <geom name="obstacle_shell" type="box" size="0.115 0.10 0.11"
+            material="powder_white"/>
+      <geom class="visual_only" type="box" pos="0 0 0.111" size="0.115 0.10 0.002"
+            material="cleanroom_line"/>
+    </body>
+  </worldbody>
+  <contact>
+    <!-- Explicit pairs bypass geom friction mixing. The evaluator sets both slide axes. -->
+    <pair name="left_floor" geom1="left_tire" geom2="floor" condim="3"
+          friction="0.65 0.65 0.005 0.0001 0.0001" solref="0.008 1"/>
+    <pair name="right_floor" geom1="right_tire" geom2="floor" condim="3"
+          friction="0.65 0.65 0.005 0.0001 0.0001" solref="0.008 1"/>
+  </contact>
+  <actuator>
+    <motor name="left_drive" joint="left_axle" ctrlrange="-6 6" forcerange="-6 6"/>
+    <motor name="right_drive" joint="right_axle" ctrlrange="-6 6" forcerange="-6 6"/>
+    <motor name="tray_drive" joint="tray_roll" ctrlrange="-1.2 1.2" forcerange="-1.2 1.2"/>
+  </actuator>
+  <sensor>
+    <jointpos name="left_encoder" joint="left_axle"/>
+    <jointpos name="right_encoder" joint="right_axle"/>
+    <jointvel name="left_encoder_rate" joint="left_axle"/>
+    <jointvel name="right_encoder_rate" joint="right_axle"/>
+    <jointpos name="tray_encoder" joint="tray_roll"/>
+    <gyro name="base_gyro" site="chassis_imu"/>
+    <accelerometer name="base_accel" site="chassis_imu"/>
+    <gyro name="tray_gyro" site="tray_imu"/>
+    <accelerometer name="tray_accel" site="tray_imu"/>
+    <framepos name="base_position" objtype="xbody" objname="chassis"/>
+    <framequat name="base_attitude" objtype="xbody" objname="chassis"/>
+  </sensor>
+</mujoco>
